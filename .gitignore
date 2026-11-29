@@ -1,0 +1,41 @@
+.shots/
+node_modules/
+graphify-out/cache/
+
+# Flutter / Android
+.dart_tool/
+.flutter-plugins*
+.packages
+build/
+.idea/
+*.iml
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Secrets and personal data (never commit)
+.env
+.env.*
+*.pem
+secrets/
+**/google-services.json
+fixtures-private/
+**/Records.json
+**/Timeline*.json
+**/location-history*.json
+
+# Timeline test data (T-006)
+test/fixtures/timeline/real/
+test/fixtures/timeline/generated/
+
+# Geo raw downloads (T-004)
+tool/geo/raw/
+
+# Geo raw downloads (T-004)
+tool/geo/raw/
+
+# Local secrets and tokens
+env.local.json
+*.local.*

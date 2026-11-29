@@ -1,0 +1,39 @@
+name: summit_tracker
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  mapbox_maps_flutter: ^3.36.0
+  maplibre: ^0.4.0
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - fonts/OFL.txt
+    # T-004. BRN_adm0 and BRN_sites are tool inputs only, not bundled.
+    - assets/geo/MYS_adm2.v20261102.json.gz
+    - assets/geo/BRN_vor.v20261102.json.gz
+    - assets/geo/SOURCES.json
+    # T-003. Natural Earth 110m countries (public domain), nvkelso/natural-earth-vector master, sha256 6866c877...977f.
+    - assets/m0/ne_110m_admin_0_countries.geojson
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: fonts/Inter-SemiBold.ttf
+          weight: 600

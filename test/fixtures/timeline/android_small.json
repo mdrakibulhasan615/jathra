@@ -1,0 +1,5 @@
+{"semanticSegments":[
+{"startTime":"2024-03-01T08:00:00.000+01:00","endTime":"2024-03-01T09:00:00.000+01:00","visit":{"hierarchyLevel":0,"probability":0.9,"topCandidate":{"placeId":"FAKE_PLACE_1","semanticType":"HOME","placeLocation":{"latLng":"10.5000°, 20.2500°"}}}},
+{"startTime":"2024-03-01T09:00:00.000+01:00","endTime":"2024-03-01T09:30:00.000+01:00","activity":{"start":{"latLng":"10.5000°, 20.2500°"},"end":{"latLng":"10.6000°, 20.3500°"},"distanceMeters":"1500.5","topCandidate":{"type":"WALKING","probability":0.8}}},
+{"startTime":"2024-03-01T10:00:00.000+01:00","endTime":"2024-03-01T10:10:00.000+01:00","timelinePath":[{"point":"10.6000°, 20.3500°","time":"2024-03-01T10:00:00.000+01:00"},{"point":"-10.7000°, -20.4500°","time":"2024-03-01T10:05:00.000+01:00"}]}
+]}

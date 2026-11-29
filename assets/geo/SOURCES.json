@@ -1,0 +1,49 @@
+{
+  "MYS_adm2.v20261102.json.gz": {
+    "url": "https://www.geoboundaries.org/api/current/gbOpen/MYS/ADM2/",
+    "downloadUrl": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/MYS/ADM2/geoBoundaries-MYS-ADM2.geojson",
+    "buildDate": "Nov 02, 2026",
+    "licence": "Creative Commons Attribution 3.0 License",
+    "licenceSource": "https://www.citypopulation.de/en/help/termsofuse/",
+    "upstreamSource": "geoBoundaries, citypopulation.de",
+    "fetchDate": "2026-11-29",
+    "featureCount": 159,
+    "admUnitCount": 160,
+    "sha256": "a8f5cf553cca9dd26f13933830526712ab7de00565bc264faaca15bbcb75142e",
+    "assetSha256": "939cdb6b21d14cad61d110a65d572a9f48ab1bec17ad191f97080979b3538156",
+    "credit": "Boundaries: geoBoundaries (www.geoboundaries.org), geoBoundaries, citypopulation.de. Creative Commons Attribution 3.0 License (https://creativecommons.org/licenses/by/3.0/)."
+  },
+  "BRN_adm0.v20261102.json.gz": {
+    "url": "https://www.geoboundaries.org/api/current/gbOpen/BRN/ADM0/",
+    "downloadUrl": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BRN/ADM0/geoBoundaries-BRN-ADM0.geojson",
+    "buildDate": "Nov 02, 2026",
+    "licence": "Public Domain",
+    "licenceSource": "https://commons.wikimedia.org/wiki/File:Brunei_Map_(Blank).png",
+    "upstreamSource": "Wikimedia Commons",
+    "fetchDate": "2026-11-29",
+    "simplifyTolerance": 0,
+    "featureCount": 1,
+    "admUnitCount": 1,
+    "sha256": "05ac981826d846a6c8b099b0f2d77b2173b025d3ea29d735c44a1c693bf08994",
+    "assetSha256": "89507c5a8d8ba1da0c892e1b98861629756be80e96492be4a7f606417a4b00a5",
+    "credit": "Boundaries: geoBoundaries (www.geoboundaries.org), Wikimedia Commons. Public Domain."
+  },
+  "BRN_sites.json": {
+    "url": "https://download.geonames.org/export/dump/BN.zip",
+    "licence": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+    "fetchDate": "2026-11-29",
+    "sha256": "3d9d318c8b14721594bc296062db7eeed27b13e9af4777d683a9c54d9476a648",
+    "assetSha256": "cdd9274762b6a371f8487b3bbd38bd70beb9bc66177b1ebfa8c74bb0678af9bb",
+    "credit": "Places: GeoNames (www.geonames.org), CC BY 4.0."
+  },
+  "BRN_vor.v20261102.json.gz": {
+    "generatedFrom": [
+      "BRN_adm0.v20261102.json.gz",
+      "BRN_sites.json"
+    ],
+    "buildDate": "2026-11-29",
+    "licence": "GeoNames CC BY 4.0; outline Public Domain",
+    "assetSha256": "f39b3622a3a670bc5cebf21cf2d9348b0c7bd0ec8d970b21609464365b418f7b",
+    "credit": "Rough areas made from GeoNames (www.geonames.org, CC BY 4.0) and geoBoundaries (Public Domain outline)."
+  }
+}

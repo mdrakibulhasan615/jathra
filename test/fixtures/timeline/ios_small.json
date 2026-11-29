@@ -1,0 +1,5 @@
+[
+{"startTime":"2024-03-01T08:00:00.000+01:00","endTime":"2024-03-01T09:00:00.000+01:00","visit":{"probability":"0.9","topCandidate":{"placeID":"FAKE_PLACE_1","placeLocation":"geo:10.5,20.25"}}},
+{"startTime":"2024-03-01T09:00:00.000+01:00","endTime":"2024-03-01T09:30:00.000+01:00","activity":{"start":"geo:10.5,20.25","end":"geo:10.6,20.35","topCandidate":{"type":"walking"}}},
+{"startTime":"2024-03-01T10:00:00.000+01:00","endTime":"2024-03-01T10:10:00.000+01:00","timelinePath":[{"point":"geo:10.6,20.35","durationMinutesOffsetFromStartTime":"0"},{"point":"geo:-10.7,-20.45","durationMinutesOffsetFromStartTime":5}]}
+]
