@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable, debugPrint, visibleForTesting;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:maplibre/maplibre.dart' as ml;
 import 'package:material_ui/material_ui.dart';
 
@@ -8,22 +9,39 @@ import 'country_layer.dart';
 import 'map_probe.dart';
 import 'status_colors.dart';
 
-/// MapLibre test probe (T-003). Free keyless tiles: the MapLibre demo style
-/// (https://demotiles.maplibre.org/style.json). It has no dark variant.
+/// Placeholder for the `land` source data in the style assets (T-017).
+const landPlaceholder = '"REPLACE_BY_CODE"';
+
+String styleAssetFor(Brightness b) => b == Brightness.dark
+    ? 'assets/m0/maplibre_style_dark.json'
+    : 'assets/m0/maplibre_style_light.json';
+
+/// Puts the prepared GeoJSON (valid JSON from [prepareCountries]) into the `land` source.
+String injectLand(String style, String geojson) {
+  if (!style.contains(landPlaceholder)) throw StateError('Style has no land placeholder.');
+  return style.replaceFirst(landPlaceholder, geojson);
+}
+
+/// MapLibre test probe (T-017). Own style from assets plus Natural Earth 50m.
+/// No tiles, no key, no network. Flat only.
 class MapLibreProbe implements MapProbe {
   /// maplibre 0.4.0: non-Mercator projections work on web only (StyleController.setProjection docs).
   static const globeNote =
       'MapLibre globe is not supported on Android (maplibre 0.4.0 supports it on web only). Flat map shown.';
 
+  static const mapErrorText = 'Map failed to load.';
+
   final _taps = StreamController<String>.broadcast();
   final _error = ValueNotifier<String?>(null);
+  final _style = ValueNotifier<ml.MapStyle?>(null);
+  final _styles = <Brightness, Future<ml.MapStyle>>{};
   final _status = <String, Status>{};
   ml.FillStyleLayer? _layer;
   Widget? _widget;
   String? _mapError;
-  bool _globe = true;
+  bool _globe = false;
   bool _disposed = false;
-  Brightness _brightness = Brightness.light;
+  Brightness? _brightness;
 
   @override
   Stream<String> get onCountryTap => _taps.stream;
@@ -49,30 +67,54 @@ class MapLibreProbe implements MapProbe {
     final b = Theme.brightnessOf(context);
     if (b != _brightness) {
       _brightness = b;
-      _applyColors();
+      unawaited(_loadStyle(b));
     }
     // Same instance on every page rebuild, so the map is not rebuilt per frame.
-    return _widget ??= ml.MapLibreMap(
-      key: const ValueKey('maplibre-map'),
-      options: const ml.MapOptions(
-        style: ml.MapStyle.demo,
-        initCamera: ml.CameraUpdate.position(center: ml.Geographic(lon: 10, lat: 20), zoom: 1),
-      ),
-      onStyleLoaded: (style) => unawaited(_onStyleLoaded(style).catchError(
-          (Object e) => setMapError('$e'))),
-      onError: (e) => setMapError('${e.kind.name}: ${e.message}'),
+    return _widget ??= ValueListenableBuilder<ml.MapStyle?>(
+      valueListenable: _style,
+      builder: (_, style, _) => style == null
+          ? const SizedBox.expand()
+          : ml.MapLibreMap(
+              key: const ValueKey('maplibre-map'),
+              // A new style object makes the map load it (didUpdateWidget).
+              options: ml.MapOptions(
+                style: style,
+                initCamera: ml.CameraUpdate.position(center: ml.Geographic(lon: 10, lat: 20), zoom: 1),
+              ),
+              onStyleLoaded: (s) => unawaited(_onStyleLoaded(s).catchError((Object e) => setMapError('$e'))),
+              onError: (e) => setMapError('${e.kind.name}: ${e.message}'),
+            ),
     );
   }
 
+  /// Style JSON is built once per theme. The await always yields, so no notifier changes inside build().
+  Future<void> _loadStyle(Brightness b) async {
+    try {
+      final style = await (_styles[b] ??= _makeStyle(b));
+      if (_disposed || b != _brightness) return;
+      _layer = null; // the old style and its layer go away.
+      _style.value = style;
+    } catch (e) {
+      _styles.remove(b); // allow a retry on the next theme change.
+      setMapError('$e');
+    }
+  }
+
+  static Future<ml.MapStyle> _makeStyle(Brightness b) async {
+    final style = await rootBundle.loadString(styleAssetFor(b));
+    final data = await loadCountries(countries50mAsset);
+    return ml.MapStyle.json(injectLand(style, data));
+  }
+
   Future<void> _onStyleLoaded(ml.StyleController style) async {
-    final data = await loadCountries();
     if (_disposed) return;
-    await style.sources.add(ml.GeoJsonSource.data(id: countriesSourceId, data: ml.GeoJsonData.text(data)));
+    // The status fill uses the `land` source of the style: no second copy of the 50m data.
     final layer = ml.FillStyleLayer(
       id: countriesLayerId,
-      sourceId: countriesSourceId,
-      color: ml.Expression<Color>.raw(fillColorExpression(_status, _brightness)),
-      opacity: const ml.Expression.literal(countriesOpacity),
+      sourceId: 'land',
+      color: ml.Expression<Color>.raw(fillColorExpression(_status, _brightness ?? Brightness.light)),
+      // Unmarked = opacity 0: still on the layer, so a tap on it still calls onClick.
+      opacity: ml.Expression<num>.raw(fillOpacityExpression(_status)),
       // Called with the topmost feature of this layer at the tap point. Ocean taps do not call it.
       onClick: (e) {
         final iso3 = e.feature.properties['iso3'];
@@ -80,15 +122,18 @@ class MapLibreProbe implements MapProbe {
       },
     );
     await style.layers.add(layer);
+    if (_disposed) return;
     _layer = layer;
+    _applyColors(); // statuses set while the layer was added.
   }
 
   void _applyColors() {
     if (_disposed) return;
-    _layer?.color = ml.Expression<Color>.raw(fillColorExpression(_status, _brightness));
+    final layer = _layer;
+    if (layer == null) return;
+    layer.color = ml.Expression<Color>.raw(fillColorExpression(_status, _brightness ?? Brightness.light));
+    layer.opacity = ml.Expression<num>.raw(fillOpacityExpression(_status));
   }
-
-  static const mapErrorText = 'No network. Map tiles did not load.';
 
   /// Raw text goes to the log only. The screen shows a fixed message.
   @visibleForTesting
@@ -108,5 +153,6 @@ class MapLibreProbe implements MapProbe {
     _layer = null;
     _taps.close();
     _error.dispose();
+    _style.dispose();
   }
 }

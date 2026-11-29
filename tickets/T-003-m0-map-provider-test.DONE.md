@@ -1,27 +1,28 @@
 ﻿---
 id: T-003
 title: m0-map-provider-test
-status: REVIEWING
+status: DONE
 milestone: MVP
 complexity: high
 tdd: false
 ui: true
 designer_codes: true
 depends_on: [T-002]
-completed:
+completed: 2026-11-29
 fix_loops: 1
 ---
 
 # T-003 m0-map-provider-test
+✅ DONE 2026-11-29
 
 ## Goal
 Test Mapbox against MapLibre. Show a globe and a flat world map. Colour countries by status (Natural Earth). Pick one provider. Check card rule and free-tier limits.
 Spec: PLAN_OVERVIEW.md. Context: PROJECT_CONTEXT.md.
 
 ## Acceptance criteria
-- [ ] Both providers tried, or Mapbox rejected with reason.
-- [ ] Countries colour on tap on the Android phone.
-- [ ] Written choice with reason in the ticket.
+- [x] Both providers tried, or Mapbox rejected with reason.
+- [x] Countries colour on tap on the Android phone.
+- [x] Written choice with reason in the ticket.
 
 ## Plan (Planner)
 Checked on pub.dev 2026-11-29. Uncertain: current docs show no secret download token. Try the build without it. If Gradle gives 401, the developer makes an `sk.` token with DOWNLOADS:READ and puts it in `C:\Users\User\.gradle\gradle.properties` as `MAPBOX_DOWNLOADS_TOKEN`.
@@ -79,6 +80,11 @@ Round 2 PASS with notes (S24+, profile build, 111 tests, analyze clean, no token
 
 Round 1 BLOCKED: phone has a PIN/pattern lock, screenshots black. Only `flutter test` (111 pass), analyze (clean), and profile install+start passed. Steps for render, tap colour, frame timing, failure cases, MYS decode time not run. Developer must unlock and keep the phone awake.
 ## Review verdict (Reviewer)
+Round 2: VERDICT: PASS. BLOCKING: none. CEO_RECOMMENDATION: none.
+Both round 1 blocking items met (Choice section with card rule, limits, pick, reason, risk; new shots show the pinned row in full). Non-blocking fixes are in the code and tested. No token in tracked files (only the pattern text at the Review verdict line). Token is in the ignored `build/` and `.dart_tool/` binaries, as expected for dart-define.
+Non-blocking for M1: `maplibre_probe.dart:91` shows "No network" for every map error (including layer-add failures); fix the text. Decide Kosovo/CYN/SOL codes.
+Not checked: scan for an `sk.` token in build binaries (permission denied); Mapbox theme reload on a device by the reviewer (accepted tester round 3); the free-tier numbers (from the developer's screenshot).
+
 Round 1: VERDICT: NEEDS_FIXES (fix_loops 1).
 BLOCKING: (1) No written provider choice with reason; needs Mapbox card rule and free-tier limits from the developer (Billing page) with source link and date. Owner: developer + CEO. (2) Device shots are older than the Designer fix; take new shots of the pinned top row in light and dark, at 1x and large text scale. Owner: Tester.
 Non-blocking (fix before M1): `mapbox_probe.dart:55-58` style reload runs inside build(); a theme change before onMapCreated keeps the old basemap; a change during `_onStyleLoaded` can call addSource twice ("source exists" banner). `maplibre_probe.dart:63` shows raw exception text. `_error` is never disposed in either probe. Ticket had "## Build notes" twice. Decide Kosovo/CYN/SOL codes before M1.
@@ -86,5 +92,5 @@ Passed: no `pk.eyJ`/`sk.eyJ` in repo, `env.local.json` ignored and untracked, to
 Not checked: APK and build folder for an embedded token (a dart-define token is in the APK by design: keep it a public pk. token with URL restrictions).
 
 ## Developer sign-off
-- [ ] Approved on:
+- [x] Approved on: 2026-11-29
 

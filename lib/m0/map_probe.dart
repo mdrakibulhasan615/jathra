@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'status_colors.dart';
 
-/// Thin adapter that the Mapbox and MapLibre tests implement (T-003).
+/// Thin adapter that the map provider tests implement (T-003).
 abstract class MapProbe {
   /// true = globe, false = flat map.
   void setProjection(bool globe);

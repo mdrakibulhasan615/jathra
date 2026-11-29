@@ -28,6 +28,10 @@ flutter:
     - assets/geo/SOURCES.json
     # T-003. Natural Earth 110m countries (public domain), nvkelso/natural-earth-vector master, sha256 6866c877...977f.
     - assets/m0/ne_110m_admin_0_countries.geojson
+    # T-017. Natural Earth 50m countries (public domain). Source and sha256: assets/m0/SOURCES.md.
+    - assets/m0/ne_50m_admin_0_countries.geojson
+    - assets/m0/maplibre_style_light.json
+    - assets/m0/maplibre_style_dark.json
   fonts:
     - family: Inter
       fonts:

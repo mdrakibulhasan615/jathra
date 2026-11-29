@@ -7,15 +7,17 @@ import 'status_colors.dart';
 
 /// Shared data for both M0 map probes: one GeoJSON source, one fill layer.
 const countriesAsset = 'assets/m0/ne_110m_admin_0_countries.geojson';
+const countries50mAsset = 'assets/m0/ne_50m_admin_0_countries.geojson';
 const countriesSourceId = 'm0-countries';
 const countriesLayerId = 'm0-countries-fill';
 const countriesOpacity = 0.6;
 
 /// ISO_A3 code of a Natural Earth feature.
 /// NE sets ISO_A3 to "-99" for some countries (France, Norway). Fall back to
-/// ISO_A3_EH, then ADM0_A3 (non-ISO codes such as KOS, CYN, SOL).
+/// ADM0_A3 (FRA, NOR, and non-ISO codes such as KOS, CYN, SOL).
+/// ISO_A3_EH is skipped: in the 50m file it gives AUS to two separate territories.
 String? iso3Of(Map<String, Object?> props) {
-  for (final key in const ['ISO_A3', 'ISO_A3_EH', 'ADM0_A3']) {
+  for (final key in const ['ISO_A3', 'ADM0_A3']) {
     final v = props[key];
     if (v is String && v.length == 3 && v != '-99') return v;
   }
@@ -40,15 +42,23 @@ String prepareCountries(String raw) {
   return jsonEncode({'type': 'FeatureCollection', 'features': out});
 }
 
-Future<String>? _countries;
+final _countries = <String, Future<String>>{};
 
-/// Loaded and prepared once, shared by both probes.
-Future<String> loadCountries() =>
-    _countries ??= rootBundle.loadString(countriesAsset).then(prepareCountries);
+/// Loaded and prepared once per asset, shared by both probes.
+Future<String> loadCountries([String asset = countriesAsset]) =>
+    _countries[asset] ??= rootBundle.loadString(asset).then(prepareCountries);
 
 /// `#RRGGBB` for a colour (alpha is dropped; opacity is a layer property).
 String hexOf(Color c) =>
     '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
+/// Data-driven `fill-opacity` for MapLibre: [countriesOpacity] for marked countries, 0 for
+/// unmarked ones, so the own land colour shows. Mapbox keeps a constant opacity.
+List<Object> fillOpacityExpression(Map<String, Status> statuses) {
+  final codes = [for (final e in statuses.entries) if (e.value != Status.unmarked) e.key]..sort();
+  if (codes.isEmpty) return ['literal', 0];
+  return ['match', ['get', 'iso3'], codes, countriesOpacity, 0];
+}
 
 /// Data-driven `fill-color`: one `match` on `iso3`, one branch per used status.
 /// Unmarked countries use the default. Labels are sorted so the output is stable.

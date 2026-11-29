@@ -61,6 +61,9 @@ class _MapTestPageState extends State<MapTestPage> {
     if (mounted) setState(() => _stats = FrameStats(_raster));
   }
 
+  // MapLibre is flat only.
+  bool get _canGlobe => _kind != MapProviderKind.maplibre;
+
   void _select(MapProviderKind k) {
     if (k == _kind) return;
     _tapSub?.cancel();
@@ -75,7 +78,7 @@ class _MapTestPageState extends State<MapTestPage> {
       _raster.clear();
       _stats = FrameStats(const []);
     });
-    p.setProjection(_globe);
+    p.setProjection(_globe && k != MapProviderKind.maplibre);
   }
 
   void _setGlobe(bool g) {
@@ -172,11 +175,14 @@ class _MapTestPageState extends State<MapTestPage> {
                         Padding(
                           padding: EdgeInsets.fromLTRB(pad, pad, pad, Space.s8),
                           child: Wrap(spacing: Space.s8, runSpacing: Space.s8, children: [
-                            for (final k in MapProviderKind.values)
-                              _choice(_labels[k]!, k == _kind,
-                                  widget.probes.containsKey(k) ? () => _select(k) : null),
-                            _choice('Globe', _globe, () => _setGlobe(true), icon: Icons.public_rounded),
-                            _choice('Flat', !_globe, () => _setGlobe(false), icon: Icons.map_outlined),
+                            if (widget.probes.length > 1)
+                              for (final k in MapProviderKind.values)
+                                if (widget.probes.containsKey(k))
+                                  _choice(_labels[k]!, k == _kind, () => _select(k)),
+                            _choice(_canGlobe ? 'Globe' : 'Globe: Mapbox only', _globe && _canGlobe,
+                                _canGlobe ? () => _setGlobe(true) : null,
+                                icon: Icons.public_rounded),
+                            _choice('Flat', !_globe || !_canGlobe,() => _setGlobe(false), icon: Icons.map_outlined),
                             Builder(
                               builder: (btn) => AppButton(
                                 label: dark ? 'Theme: Dark' : 'Theme: Light',

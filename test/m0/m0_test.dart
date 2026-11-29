@@ -73,6 +73,26 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('page: provider switch, MapLibre disables Globe', (t) async {
+    t.view.physicalSize = const Size(360, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final a = FakeProbe(), b = FakeProbe();
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: MapTestPage(probes: {MapProviderKind.mapbox: () => a, MapProviderKind.maplibre: () => b}),
+    ));
+    expect(find.text('Globe'), findsOneWidget);
+    await t.tap(find.text('MapLibre'));
+    await t.pump();
+    expect(b.calls, ['proj:false']);
+    expect(find.text('Globe: Mapbox only'), findsOneWidget);
+    expect(find.text('Globe'), findsNothing);
+    await t.tap(find.text('Mapbox'));
+    await t.pump();
+    expect(find.text('Globe'), findsOneWidget);
+  });
+
   testWidgets('page: first row stays visible, map keeps height at 1.3 text scale', (t) async {
     t.view.physicalSize = const Size(360, 640);
     t.view.devicePixelRatio = 1;
@@ -87,7 +107,7 @@ void main() {
     expect(mapH, greaterThan(150));
     await t.drag(find.text('Tap a country to change its status'), const Offset(0, -400));
     await t.pump();
-    expect(t.getTopLeft(find.text('Mapbox')).dy, greaterThan(t.getBottomLeft(find.byKey(const Key('fake-map'))).dy));
+    expect(t.getTopLeft(find.text('Globe')).dy, greaterThan(t.getBottomLeft(find.byKey(const Key('fake-map'))).dy));
     expect(t.getSize(find.byKey(const Key('fake-map'))).height, mapH);
     expect(t.takeException(), isNull);
   });

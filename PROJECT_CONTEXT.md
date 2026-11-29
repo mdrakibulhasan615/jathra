@@ -35,7 +35,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - D12: Local git repo only. No remote yet.
 - D13: Fallback for countries with no usable local areas = D7.
 - D15: Area data licence: geoBoundaries Malaysia ADM2 is CC BY 3.0 (accepted 2026-11-29, credit line in app). Brunei ADM0 is Public Domain. Area IDs are a hash of name + rounded centroid (shapeIDs are not stable). Legal check before public release.
-- D16: Map provider = Mapbox for M0/M1 beta (globe works, no card, 100 MAU hard cap: 12 testers fit). MapLibre is the fallback (flat only on Android). Before public launch: add a card or switch to MapLibre. Keep the map interface thin.
+- D16: Map provider = Mapbox only (globe works, no card, 100 MAU hard cap: 12 testers fit). Developer dropped MapLibre (2026-11-29: its free demo basemap is multi-colour) and the own-drawn map (T-016: not accurate, too costly). Custom look: use a Mapbox Studio style or an empty style plus our own layers. Before public launch: add a card or re-decide. Keep the map interface thin.
 - D14: Still OPEN (not blocking MVP): app name, lifetime purchase, free Timeline trip vs 3 trips, free view of Premium friend's city view, challenge list rules, summit rule, equal-height rank rule, trip visibility levels, minimum age (PROPOSED 13, legal check before public release), Year in review milestone.
 
 ## Design references
@@ -62,7 +62,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 <!-- T-NNN | title | STATUS | owner-agent | note -->
 - T-001 | Toolchain setup | DONE | ceo | 2026-11-29. Runs on S24+.
 - T-002 | Design system and base components | DONE | ceo | 2026-11-29. 21 tests.
-- T-003 | M0 map provider test | TESTING | tester | ui, high. Code built (111 tests, APK builds). Device test round 2 on S24+.
+- T-003 | M0 map provider test | DONE | ceo | 2026-11-29. 138 tests. Mapbox picked (D16). Mapbox p90 raster 7.9-9.0 ms on S24+.
 - T-004 | M0 Malaysia areas and rough shapes | BLOCKED | ceo | ui, tdd, high. Part A done (tested, review PASS, 92 tests). Part B waits for T-003 (ES2).
 - T-005 | M0 3D terrain route | BACKLOG | - | ui, high
 - T-006 | M0 Timeline parsers | DONE | ceo | 2026-11-29. 52 tests. iOS shape is a guess. Android shape not checked on a real export.
@@ -74,7 +74,19 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-012 | M1 private photos | BACKLOG | - | ui, tdd
 - T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd
 - T-014 | M1 beta APK release | BACKLOG | - | 
+- T-017 | M0 MapLibre custom style (second provider) | TESTING | tester | ui. Built (146 tests, APK builds). Device test on S24+ running.
+- T-016 | M0 own-drawn map spike (hybrid) | CANCELLED | ceo | 2026-11-29. Developer dropped it (not accurate, too costly). Code deleted. ui, high. Rollback: git tag checkpoint-mapbox-m0.
 - T-015 | Theme switch, glass-shatter transition | DONE | ceo | 2026-11-29. 32 tests. Raster p90 4 ms on S24+. Concept changed 3 times.
+
+## RESUME HERE (paused by the developer, 2026-11-29)
+All agents are stopped. The `flutter run` process is stopped. Nothing is running. Nothing since the first checkpoint is committed (tag `checkpoint-mapbox-m0`, commit dddf72d).
+1. T-017 (MapLibre custom style): status TESTING. Built, 146 tests, analyze clean, debug APK builds. The device test on the S24+ did NOT finish (stopped). To resume: developer reconnects the phone (USB debugging, unlocked, stay awake). CEO sends the tester the device test for T-017 (style look light and dark, accuracy zoomed in, tap cycle, 50m parse time, frame times vs Mapbox 7.9-9.0 ms, airplane mode). Then reviewer, then DEV_CHECKIN.
+2. After T-017: ask the developer if Mapbox fill should switch from 110m to 50m (Mapbox draws coarse fill over an accurate basemap).
+3. T-004 Part B (draw and colour Malaysia districts on Mapbox) is free to start (T-003 is DONE). Part A is done. Deferred items for T-004 are in "Deferred Recommendations".
+4. Then T-005 (3D terrain route), T-007 (go/no-go report), then M1 tickets T-008..T-014. Note: Mapbox free tier is 100 monthly active users (D16).
+5. Open decisions: Kosovo/CYN/SOL codes (before M1), MapLibre error text for layer failures, D14 items, legal check before public release.
+6. Cancelled: T-016 (own-drawn map). MapLibre demo style removed; MapLibre now returns only with our own style (T-017).
+Phone: if adb shows no device, ask the developer. Never print env.local.json (Mapbox pk. token).
 
 ## External steps (developer does)
 <!-- ES1 | what | needed by tickets | todo/done -->
@@ -92,6 +104,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-002: align helper text, error text and text buttons flush left (now 16 dp indent). Spinner faint in light mode. No tests for focus ring, hover, reduce-motion, fullWidth button.
 
 ## Changelog (latest 10 only)
+- 2026-11-29: T-003 DONE. Mapbox picked for beta (D16). Own-drawn map spike T-016 started. Checkpoint tag `checkpoint-mapbox-m0`.
 - 2026-11-29: T-006 DONE. Timeline parsers (Android, iOS guess) in lib/timeline/. Old Takeout formats unsupported.
 - 2026-11-29: T-015 DONE. Theme switch with glass-shatter transition (symbiote tar dropped).
 - 2026-11-29: T-001 DONE. Flutter, Android SDK, git installed. App runs on S24+.

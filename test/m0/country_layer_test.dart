@@ -9,14 +9,32 @@ import 'package:summit_tracker/m0/status_colors.dart';
 void main() {
   group('iso3Of', () {
     test('uses ISO_A3 when valid', () {
-      expect(iso3Of({'ISO_A3': 'DEU', 'ISO_A3_EH': 'XXX', 'ADM0_A3': 'YYY'}), 'DEU');
+      expect(
+        iso3Of({'ISO_A3': 'DEU', 'ISO_A3_EH': 'XXX', 'ADM0_A3': 'YYY'}),
+        'DEU',
+      );
     });
-    test('France and Norway (-99) fall back to ISO_A3_EH', () {
-      expect(iso3Of({'ISO_A3': '-99', 'ISO_A3_EH': 'FRA', 'ADM0_A3': 'FRA'}), 'FRA');
-      expect(iso3Of({'ISO_A3': '-99', 'ISO_A3_EH': 'NOR', 'ADM0_A3': 'NOR'}), 'NOR');
+    test('France and Norway (-99) fall back to ADM0_A3', () {
+      expect(
+        iso3Of({'ISO_A3': '-99', 'ISO_A3_EH': 'FRA', 'ADM0_A3': 'FRA'}),
+        'FRA',
+      );
+      expect(
+        iso3Of({'ISO_A3': '-99', 'ISO_A3_EH': 'NOR', 'ADM0_A3': 'NOR'}),
+        'NOR',
+      );
     });
     test('Kosovo falls back to ADM0_A3', () {
-      expect(iso3Of({'ISO_A3': '-99', 'ISO_A3_EH': '-99', 'ADM0_A3': 'KOS'}), 'KOS');
+      expect(
+        iso3Of({'ISO_A3': '-99', 'ISO_A3_EH': '-99', 'ADM0_A3': 'KOS'}),
+        'KOS',
+      );
+    });
+    test('ISO_A3_EH is skipped (50m: Indian Ocean Ter. is not AUS)', () {
+      expect(
+        iso3Of({'ISO_A3': '-99', 'ISO_A3_EH': 'AUS', 'ADM0_A3': 'IOA'}),
+        'IOA',
+      );
     });
     test('no usable code gives null', () {
       expect(iso3Of({'ISO_A3': '-99'}), isNull);
@@ -24,15 +42,34 @@ void main() {
     });
   });
 
-  test('bundled asset: every feature gets a unique iso3', () {
-    final raw = File(countriesAsset).readAsStringSync();
-    final before = (jsonDecode(raw)['features'] as List).length;
-    final out = jsonDecode(prepareCountries(raw)) as Map<String, Object?>;
-    final codes = [for (final f in out['features'] as List) f['properties']['iso3'] as String];
-    expect(codes.length, before);
-    expect(codes.toSet().length, codes.length);
-    expect(codes, containsAll(['FRA', 'NOR', 'MYS', 'IDN', 'RUS', 'FJI']));
-    expect(codes, isNot(contains('-99')));
+  for (final asset in [countriesAsset, countries50mAsset]) {
+    test('bundled asset $asset: every feature gets a unique iso3', () {
+      final raw = File(asset).readAsStringSync();
+      final before = (jsonDecode(raw)['features'] as List).length;
+      final out = jsonDecode(prepareCountries(raw)) as Map<String, Object?>;
+      final codes = [
+        for (final f in out['features'] as List)
+          f['properties']['iso3'] as String,
+      ];
+      expect(codes.length, before);
+      expect(codes.toSet().length, codes.length);
+      expect(codes, containsAll(['FRA', 'NOR', 'MYS', 'IDN', 'RUS', 'FJI']));
+      expect(codes, isNot(contains('-99')));
+      if (asset == countries50mAsset) {
+        expect(codes, containsAll(['KOS', 'CYN', 'SOL', 'IOA', 'ATC', 'AUS']));
+      }
+    });
+  }
+
+  test('fillOpacityExpression: only marked countries fill, unmarked is transparent', () {
+    expect(fillOpacityExpression({}), ['literal', 0]);
+    expect(fillOpacityExpression({'FRA': Status.unmarked}), ['literal', 0]);
+    expect(fillOpacityExpression({'NOR': Status.been, 'DEU': Status.unmarked, 'FRA': Status.wishlist, 'MYS': Status.lived}), [
+      'match',
+      ['get', 'iso3'],
+      ['FRA', 'MYS', 'NOR'], countriesOpacity,
+      0,
+    ]);
   });
 
   group('fillColorExpression', () {
@@ -41,23 +78,37 @@ void main() {
 
     test('no statuses gives a constant colour', () {
       expect(fillColorExpression({}, b), ['to-color', unmarked]);
-      expect(fillColorExpression({'FRA': Status.unmarked}, b), ['to-color', unmarked]);
-    });
-
-    test('one match on iso3, grouped and sorted per status, unmarked default', () {
-      final expr = fillColorExpression(
-          {'NOR': Status.been, 'FRA': Status.been, 'MYS': Status.lived, 'DEU': Status.unmarked}, b);
-      expect(expr, [
-        'match',
-        ['get', 'iso3'],
-        ['FRA', 'NOR'], hexOf(statusColor(Status.been, b)),
-        ['MYS'], hexOf(statusColor(Status.lived, b)),
+      expect(fillColorExpression({'FRA': Status.unmarked}, b), [
+        'to-color',
         unmarked,
       ]);
     });
 
+    test(
+      'one match on iso3, grouped and sorted per status, unmarked default',
+      () {
+        final expr = fillColorExpression({
+          'NOR': Status.been,
+          'FRA': Status.been,
+          'MYS': Status.lived,
+          'DEU': Status.unmarked,
+        }, b);
+        expect(expr, [
+          'match',
+          ['get', 'iso3'],
+          ['FRA', 'NOR'],
+          hexOf(statusColor(Status.been, b)),
+          ['MYS'],
+          hexOf(statusColor(Status.lived, b)),
+          unmarked,
+        ]);
+      },
+    );
+
     test('dark theme uses dark tokens', () {
-      final expr = fillColorExpression({'JPN': Status.wishlist}, Brightness.dark);
+      final expr = fillColorExpression({
+        'JPN': Status.wishlist,
+      }, Brightness.dark);
       expect(expr[3], hexOf(statusColor(Status.wishlist, Brightness.dark)));
       expect(expr.last, hexOf(statusColor(Status.unmarked, Brightness.dark)));
     });

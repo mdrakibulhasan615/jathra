@@ -1,0 +1,12 @@
+{
+  "version": 8,
+  "name": "been-light",
+  "sources": { "land": { "type": "geojson", "data": "REPLACE_BY_CODE" } },
+  "layers": [
+    { "id": "water", "type": "background", "paint": { "background-color": "#D5DAE1" } },
+    { "id": "land", "type": "fill", "source": "land", "paint": { "fill-color": "#FFFFFF" } },
+    { "id": "borders", "type": "line", "source": "land",
+      "layout": { "line-join": "round" },
+      "paint": { "line-color": "#6B7280", "line-width": 0.6, "line-opacity": 0.5 } }
+  ]
+}

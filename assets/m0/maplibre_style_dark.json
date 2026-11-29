@@ -1,0 +1,12 @@
+{
+  "version": 8,
+  "name": "been-dark",
+  "sources": { "land": { "type": "geojson", "data": "REPLACE_BY_CODE" } },
+  "layers": [
+    { "id": "water", "type": "background", "paint": { "background-color": "#0E1116" } },
+    { "id": "land", "type": "fill", "source": "land", "paint": { "fill-color": "#171B22" } },
+    { "id": "borders", "type": "line", "source": "land",
+      "layout": { "line-join": "round" },
+      "paint": { "line-color": "#8A93A3", "line-width": 0.6, "line-opacity": 0.35 } }
+  ]
+}

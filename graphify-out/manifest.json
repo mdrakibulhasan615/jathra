@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "lib/design/demo/design_demo_screen.dart": {
-    "mtime": 1795936968.6979723,
-    "seen": 1795957663.4279275,
-    "ast_hash": "3ba66b0bae73fec80deac35dbcc9e2ff",
+    "mtime": 1795963647.8865342,
+    "seen": 1795963662.9793205,
+    "ast_hash": "6d31e65f5e2ee87d3bf4449399d3170a",
     "semantic_hash": ""
   },
   "lib/design/design.dart": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "pubspec.yaml": {
-    "mtime": 1795931944.6278398,
-    "seen": 1795957663.4279482,
-    "ast_hash": "47265539bea9aded449eb76abee97bbc",
+    "mtime": 1795959904.082115,
+    "seen": 1795963662.979374,
+    "ast_hash": "7c8e1e97798b2f93794e3360bcdb329b",
     "semantic_hash": ""
   },
   "scripts/check.mjs": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   ".claude/agents/designer.md": {
-    "mtime": 1795920365.7815187,
-    "seen": 1795957663.4279692,
-    "ast_hash": "ee93941a5209e22401648d28fb48540a",
+    "mtime": 1795932075.429108,
+    "seen": 1795963662.9794245,
+    "ast_hash": "4dd6d183336d5babc0e7fa081b53c754",
     "semantic_hash": ""
   },
   ".claude/agents/planner.md": {
@@ -312,15 +312,15 @@
     "semantic_hash": ""
   },
   ".claude/agents/reviewer.md": {
-    "mtime": 1795920365.7947106,
-    "seen": 1795957663.4279718,
-    "ast_hash": "02439641d0091b2850c626fca8105fbd",
+    "mtime": 1795932075.4806397,
+    "seen": 1795963662.9794276,
+    "ast_hash": "0ae849bf2b8086efd567938745e3b716",
     "semantic_hash": ""
   },
   ".claude/agents/tester.md": {
-    "mtime": 1795920365.7884932,
-    "seen": 1795957663.427973,
-    "ast_hash": "f048ed28e082d55928445760da1590d0",
+    "mtime": 1795932075.453617,
+    "seen": 1795963662.9794288,
+    "ast_hash": "31a4ada669d062f7c46df22236add5b2",
     "semantic_hash": ""
   },
   ".claude/commands/graph.md": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795931800.2677789,
-    "seen": 1795957663.427979,
-    "ast_hash": "925062a185e6dbb8af60d962b6f77025",
+    "mtime": 1795932075.5862193,
+    "seen": 1795963662.9794369,
+    "ast_hash": "547ec7b706d59f2f4af492a68105d27e",
     "semantic_hash": ""
   },
   "LESSONS.md": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "PROJECT_CONTEXT.md": {
-    "mtime": 1795957654.0058725,
-    "seen": 1795957663.4279826,
-    "ast_hash": "d99845b9575a9bcc5a36add1e8f6c926",
+    "mtime": 1795963652.3866594,
+    "seen": 1795963662.9794412,
+    "ast_hash": "a87e23f43e115b4a6bcb744bbd217889",
     "semantic_hash": ""
   },
   "README.md": {
@@ -401,16 +401,10 @@
     "ast_hash": "8f4a29c4b4c2d3b8e6d47e0732d4ebea",
     "semantic_hash": ""
   },
-  "tickets/T-003-m0-map-provider-test.md": {
-    "mtime": 1795931800.9374285,
-    "seen": 1795957663.4279895,
-    "ast_hash": "a9fb5beec4eaf5652063c4ee030dec08",
-    "semantic_hash": ""
-  },
   "tickets/T-004-m0-areas-and-rough-shapes.md": {
-    "mtime": 1795931800.9394004,
-    "seen": 1795957663.4279907,
-    "ast_hash": "ec579832b8cb08cbeddc523c26f2f0b7",
+    "mtime": 1795962886.2918527,
+    "seen": 1795963662.9794512,
+    "ast_hash": "891e115005ef0549155842c9c71a08e5",
     "semantic_hash": ""
   },
   "tickets/T-005-m0-3d-route.md": {
@@ -480,9 +474,9 @@
     "semantic_hash": ""
   },
   "tickets/_TEMPLATE.md": {
-    "mtime": 1795931800.3685818,
-    "seen": 1795957663.4280055,
-    "ast_hash": "f885b99918c425511884e7ab47a849c0",
+    "mtime": 1795932075.2441971,
+    "seen": 1795963662.9794703,
+    "ast_hash": "f7b8372e3e1b4144257dcba6a33f4509",
     "semantic_hash": ""
   },
   ".shots$1.png": {
@@ -519,6 +513,258 @@
     "mtime": 1795927978.479244,
     "seen": 1795957663.4280138,
     "ast_hash": "57838d52c318faff743130c3fcfae0c6",
+    "semantic_hash": ""
+  },
+  "assets/geo/BRN_sites.json": {
+    "mtime": 1795958932.9985013,
+    "seen": 1795963662.979304,
+    "ast_hash": "38c89a835a02aa3633eb8585dcbd2ac4",
+    "semantic_hash": ""
+  },
+  "assets/geo/SOURCES.json": {
+    "mtime": 1795962784.8558145,
+    "seen": 1795963662.9793065,
+    "ast_hash": "9415d4e58eeff21c2cce925162b0b9b5",
+    "semantic_hash": ""
+  },
+  "lib/geo/area_codec.dart": {
+    "mtime": 1795958615.5619516,
+    "seen": 1795963662.9793346,
+    "ast_hash": "72a0c0e1d805cf182f028a5f8f5dce00",
+    "semantic_hash": ""
+  },
+  "lib/geo/area_id.dart": {
+    "mtime": 1795958615.502187,
+    "seen": 1795963662.9793363,
+    "ast_hash": "8cf95187b95d63e2580fc984a95bb92b",
+    "semantic_hash": ""
+  },
+  "lib/geo/clip.dart": {
+    "mtime": 1795959011.9169848,
+    "seen": 1795963662.9793377,
+    "ast_hash": "fb5f3ed9a2498d9f1c702c0cfc9693b3",
+    "semantic_hash": ""
+  },
+  "lib/geo/geo.dart": {
+    "mtime": 1795962707.3149955,
+    "seen": 1795963662.9793391,
+    "ast_hash": "b7f057f09660507a3c2ecc944d32a18e",
+    "semantic_hash": ""
+  },
+  "lib/geo/geo_types.dart": {
+    "mtime": 1795958615.3005445,
+    "seen": 1795963662.9793403,
+    "ast_hash": "9c5e7f1eb0e51b23bd34f8cecc29b9ca",
+    "semantic_hash": ""
+  },
+  "lib/geo/natural_edges.dart": {
+    "mtime": 1795962693.5460234,
+    "seen": 1795963662.9793415,
+    "ast_hash": "d0b5ef2e498f0405152e6e22106f255e",
+    "semantic_hash": ""
+  },
+  "lib/geo/polygon_math.dart": {
+    "mtime": 1795958615.3564205,
+    "seen": 1795963662.979343,
+    "ast_hash": "d933f20de87f497e9464890b9486c845",
+    "semantic_hash": ""
+  },
+  "lib/geo/voronoi.dart": {
+    "mtime": 1795959023.6637847,
+    "seen": 1795963662.979344,
+    "ast_hash": "bce2f0be2beb5c1aadd57426ecc2eafb",
+    "semantic_hash": ""
+  },
+  "lib/m0/country_layer.dart": {
+    "mtime": 1795959857.1688476,
+    "seen": 1795963662.979345,
+    "ast_hash": "3aedab8b2a1eeb167ad813772e6f3e01",
+    "semantic_hash": ""
+  },
+  "lib/m0/frame_stats.dart": {
+    "mtime": 1795959494.7411225,
+    "seen": 1795963662.9793465,
+    "ast_hash": "45723b0c3911e0ca4183cb3b6c1fd2dc",
+    "semantic_hash": ""
+  },
+  "lib/m0/m0_probes.dart": {
+    "mtime": 1795959904.0095582,
+    "seen": 1795963662.9793475,
+    "ast_hash": "a98c3d99592a7c928a20d4c6407f3e37",
+    "semantic_hash": ""
+  },
+  "lib/m0/map_probe.dart": {
+    "mtime": 1795959551.6136608,
+    "seen": 1795963662.9793484,
+    "ast_hash": "3bb6083ab5e3668b7e62ade58dde0e72",
+    "semantic_hash": ""
+  },
+  "lib/m0/map_test_page.dart": {
+    "mtime": 1795962763.794238,
+    "seen": 1795963662.9793499,
+    "ast_hash": "d20e0c6f9ecf48b7174ab1facc7bdb90",
+    "semantic_hash": ""
+  },
+  "lib/m0/mapbox_probe.dart": {
+    "mtime": 1795962958.8907938,
+    "seen": 1795963662.9793508,
+    "ast_hash": "1d1d799101af2635cb69a84f608a69f9",
+    "semantic_hash": ""
+  },
+  "lib/m0/maplibre_probe.dart": {
+    "mtime": 1795962958.8907938,
+    "seen": 1795963662.9793522,
+    "ast_hash": "a21d6632ec1c5b395e8ac42dac0222b3",
+    "semantic_hash": ""
+  },
+  "lib/m0/status_colors.dart": {
+    "mtime": 1795959494.1048663,
+    "seen": 1795963662.9793537,
+    "ast_hash": "907b53c719a5d911f2253c9b41e07afa",
+    "semantic_hash": ""
+  },
+  "lib/m0_own/own_map_controller.dart": {
+    "mtime": 1795963613.9749503,
+    "seen": 1795963662.9793549,
+    "ast_hash": "0da5d0f02436522996992c8993a6ace3",
+    "semantic_hash": ""
+  },
+  "lib/m0_own/own_map_factory.dart": {
+    "mtime": 1795963647.7779064,
+    "seen": 1795963662.9793558,
+    "ast_hash": "faa66ade899fc4df5b424ebed5f2a679",
+    "semantic_hash": ""
+  },
+  "lib/m0_own/own_map_page.dart": {
+    "mtime": 1795963642.309239,
+    "seen": 1795963662.9793572,
+    "ast_hash": "1e79591b1675323e4421722bf2e3c229",
+    "semantic_hash": ""
+  },
+  "lib/m0_own/paint_styles.dart": {
+    "mtime": 1795963621.5059805,
+    "seen": 1795963662.9793584,
+    "ast_hash": "383b27d3c56bde6ab97a0968ccf53fdb",
+    "semantic_hash": ""
+  },
+  "scripts/shot-device.mjs": {
+    "mtime": 1795932071.7442663,
+    "seen": 1795963662.9793766,
+    "ast_hash": "0f2db48104d2eaf3e0d5acc2b23dba30",
+    "semantic_hash": ""
+  },
+  "test/fixtures/geo/licence_bad.json": {
+    "mtime": 1795958437.43364,
+    "seen": 1795963662.9793851,
+    "ast_hash": "3e15e2f054f998c627f08d280c132c7b",
+    "semantic_hash": ""
+  },
+  "test/fixtures/geo/licence_ok.json": {
+    "mtime": 1795958437.433228,
+    "seen": 1795963662.9793863,
+    "ast_hash": "f252a877d5fb885712056a7419e01baf",
+    "semantic_hash": ""
+  },
+  "test/fixtures/geo/licence_ok_3.json": {
+    "mtime": 1795958866.2019005,
+    "seen": 1795963662.9793873,
+    "ast_hash": "4b52319eb0435ec12634b3e5e9eec5d4",
+    "semantic_hash": ""
+  },
+  "test/geo/area_codec_test.dart": {
+    "mtime": 1795958437.0874815,
+    "seen": 1795963662.9793992,
+    "ast_hash": "94c2bb6a8bfc6c9e26d331fc091aebff",
+    "semantic_hash": ""
+  },
+  "test/geo/fetch_adm2_licence_test.dart": {
+    "mtime": 1795958866.3905873,
+    "seen": 1795963662.9794004,
+    "ast_hash": "9fa9ccd40dcc5f009a0f0fdb0fd474a6",
+    "semantic_hash": ""
+  },
+  "test/geo/geo_assets_test.dart": {
+    "mtime": 1795962828.9927807,
+    "seen": 1795963662.979402,
+    "ast_hash": "0dc0a66306736f5b59e23ac8cdde8cf1",
+    "semantic_hash": ""
+  },
+  "test/geo/geo_fixtures.dart": {
+    "mtime": 1795958436.908956,
+    "seen": 1795963662.9794035,
+    "ast_hash": "5a8cefe3f48a6c91dd982288537e16f1",
+    "semantic_hash": ""
+  },
+  "test/geo/natural_edges_test.dart": {
+    "mtime": 1795962735.084435,
+    "seen": 1795963662.9794044,
+    "ast_hash": "5d29913aad84fbbe0004de62591f6000",
+    "semantic_hash": ""
+  },
+  "test/geo/polygon_math_test.dart": {
+    "mtime": 1795959031.7481248,
+    "seen": 1795963662.9794059,
+    "ast_hash": "cccfb17349320f06c37d4f63b88197b0",
+    "semantic_hash": ""
+  },
+  "test/geo/voronoi_test.dart": {
+    "mtime": 1795958437.0345147,
+    "seen": 1795963662.979407,
+    "ast_hash": "9f1e8f46da208186856837c1d96a4a88",
+    "semantic_hash": ""
+  },
+  "test/m0/country_layer_test.dart": {
+    "mtime": 1795959918.8553324,
+    "seen": 1795963662.9794085,
+    "ast_hash": "2be317b29969663ee4b383abb52d7416",
+    "semantic_hash": ""
+  },
+  "test/m0/m0_test.dart": {
+    "mtime": 1795962772.6635273,
+    "seen": 1795963662.9794095,
+    "ast_hash": "f13fd51e6e5a933cec0b156d0ebdeefd",
+    "semantic_hash": ""
+  },
+  "test/m0/probe_fixes_test.dart": {
+    "mtime": 1795962996.2518468,
+    "seen": 1795963662.979411,
+    "ast_hash": "b259bcf67969ea69d1b5ed20173240df",
+    "semantic_hash": ""
+  },
+  "tool/geo/common.mjs": {
+    "mtime": 1795958677.9485035,
+    "seen": 1795963662.979417,
+    "ast_hash": "321a550e9c1ed4ce9d127bf19f7d54c1",
+    "semantic_hash": ""
+  },
+  "tool/geo/fetch_adm2.mjs": {
+    "mtime": 1795962630.0703852,
+    "seen": 1795963662.979419,
+    "ast_hash": "7dc2249f07e2b1f591a52936325a11de",
+    "semantic_hash": ""
+  },
+  "tool/geo/fetch_geonames.mjs": {
+    "mtime": 1795958695.938646,
+    "seen": 1795963662.9794202,
+    "ast_hash": "16d0eef7c62da876277dda4b847debe5",
+    "semantic_hash": ""
+  },
+  "tool/geo/gen_brn_voronoi.dart": {
+    "mtime": 1795962780.0315323,
+    "seen": 1795963662.9794216,
+    "ast_hash": "91a827d148282d6432c08fe27bbb3380",
+    "semantic_hash": ""
+  },
+  "tickets/T-003-m0-map-provider-test.DONE.md": {
+    "mtime": 1795963648.9240556,
+    "seen": 1795963662.9794495,
+    "ast_hash": "348e3fdf73c8db868f5eca5c447b4f9d",
+    "semantic_hash": ""
+  },
+  "tickets/T-016-m0-own-drawn-map-spike.md": {
+    "mtime": 1795963589.6907926,
+    "seen": 1795963662.9794688,
+    "ast_hash": "7a0316dd85b78713bef98561b3d29976",
     "semantic_hash": ""
   }
 }
