@@ -29,9 +29,10 @@ List<Ring> clipRings(Ring subject, Ring convexClip) {
 /// Calls [f] with the inside test of each edge of a convex ring. Stops when
 /// [f] returns false.
 void _forEachEdge(
-    Ring convex, bool Function(double Function(Pt), double, double) f) {
-  final clip =
-      ringSignedArea(convex) < 0 ? convex.reversed.toList() : convex;
+  Ring convex,
+  bool Function(double Function(Pt), double, double) f,
+) {
+  final clip = ringSignedArea(convex) < 0 ? convex.reversed.toList() : convex;
   for (var i = 0; i < clip.length; i++) {
     final a = clip[i], b = clip[(i + 1) % clip.length];
     final dx = b.x - a.x, dy = b.y - a.y;

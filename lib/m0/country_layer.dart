@@ -30,7 +30,8 @@ String prepareCountries(String raw) {
   final json = jsonDecode(raw) as Map<String, Object?>;
   final out = <Map<String, Object?>>[];
   for (final f in (json['features'] as List).cast<Map<String, Object?>>()) {
-    final props = (f['properties'] as Map?)?.cast<String, Object?>() ?? const {};
+    final props =
+        (f['properties'] as Map?)?.cast<String, Object?>() ?? const {};
     final iso3 = iso3Of(props);
     if (iso3 == null || f['geometry'] == null) continue;
     out.add({
@@ -54,25 +55,52 @@ String hexOf(Color c) =>
 
 /// Data-driven `fill-opacity` for MapLibre: [countriesOpacity] for marked countries, 0 for
 /// unmarked ones, so the own land colour shows. Mapbox keeps a constant opacity.
-List<Object> fillOpacityExpression(Map<String, Status> statuses) {
-  final codes = [for (final e in statuses.entries) if (e.value != Status.unmarked) e.key]..sort();
+/// [key] is the feature property to match: `iso3` for countries, `id` for areas.
+List<Object> fillOpacityExpression(
+  Map<String, Status> statuses, [
+  double opacity = countriesOpacity,
+  String key = 'iso3',
+]) {
+  final codes = [
+    for (final e in statuses.entries)
+      if (e.value != Status.unmarked) e.key,
+  ]..sort();
   if (codes.isEmpty) return ['literal', 0];
-  return ['match', ['get', 'iso3'], codes, countriesOpacity, 0];
+  return [
+    'match',
+    ['get', key],
+    codes,
+    opacity,
+    0,
+  ];
 }
+
+/// Status colours on white land stay under 3:1 at 0.6 (2.4-2.6:1), so MapLibre light uses 0.8.
+double mapLibreOpacity(Brightness b) =>
+    b == Brightness.light ? 0.8 : countriesOpacity;
 
 /// Data-driven `fill-color`: one `match` on `iso3`, one branch per used status.
 /// Unmarked countries use the default. Labels are sorted so the output is stable.
-List<Object> fillColorExpression(Map<String, Status> statuses, Brightness b) {
+List<Object> fillColorExpression(
+  Map<String, Status> statuses,
+  Brightness b, {
+  String key = 'iso3',
+}) {
   final fallback = hexOf(statusColor(Status.unmarked, b));
   final expr = <Object>[
     'match',
-    ['get', 'iso3'],
+    ['get', key],
   ];
   for (final s in Status.values) {
     if (s == Status.unmarked) continue;
-    final codes = [for (final e in statuses.entries) if (e.value == s) e.key]..sort();
+    final codes = [
+      for (final e in statuses.entries)
+        if (e.value == s) e.key,
+    ]..sort();
     if (codes.isEmpty) continue;
-    expr..add(codes)..add(hexOf(statusColor(s, b)));
+    expr
+      ..add(codes)
+      ..add(hexOf(statusColor(s, b)));
   }
   // A match needs at least one branch; with none, use a constant colour.
   if (expr.length == 2) return ['to-color', fallback];

@@ -17,7 +17,9 @@ class AreaFormatException implements Exception {
 /// Gzip JSON. Ring = flat [x0, y0, x1, y1, ...]. Polygon = [outer, ...holes].
 /// tool/geo/fetch_adm2.mjs writes the same format.
 Uint8List encodeAreas(AreaSet s) {
-  List<double> ring(Ring r) => [for (final p in r) ...[p.x, p.y]];
+  List<double> ring(Ring r) => [
+    for (final p in r) ...[p.x, p.y],
+  ];
   final json = {
     'version': areaFormatVersion,
     'source': s.source,
@@ -30,6 +32,8 @@ Uint8List encodeAreas(AreaSet s) {
           'id': a.id,
           'name': a.name,
           if (a.approximate) 'approximate': true,
+          if (a.extraPolygons.isNotEmpty)
+            'extra': a.extraPolygons.toList()..sort(),
           'polygons': [
             for (final p in a.polygons) [ring(p.outer), ...p.holes.map(ring)],
           ],
@@ -37,6 +41,32 @@ Uint8List encodeAreas(AreaSet s) {
     ],
   };
   return Uint8List.fromList(gzip.encode(utf8.encode(jsonEncode(json))));
+}
+
+Area _area(
+  Map a,
+  T Function<T>(Map m, String k) req,
+  Ring Function(Object? r) ring,
+) {
+  final polygons = [
+    for (final p in req<List>(a, 'polygons'))
+      Polygon(
+        outer: ring((p as List).first),
+        holes: [for (final h in p.skip(1)) ring(h)],
+      ),
+  ];
+  // Optional (T-004 Part C): indices of missed-island polygons. Older files have none.
+  final extra = {for (final i in (a['extra'] ?? const []) as List) i as int};
+  if (extra.any((i) => i < 0 || i >= polygons.length)) {
+    throw AreaFormatException('bad "extra" index');
+  }
+  return Area(
+    id: req<String>(a, 'id'),
+    name: req<String>(a, 'name'),
+    approximate: a['approximate'] == true,
+    polygons: polygons,
+    extraPolygons: extra,
+  );
 }
 
 /// Throws [AreaFormatException] for any bad or unknown input.
@@ -74,19 +104,7 @@ AreaSet decodeAreas(Uint8List bytes) {
       licence: req<String>(json, 'licence'),
       legacyIds: Map<String, String>.from(req<Map>(json, 'legacy_ids')),
       areas: [
-        for (final a in req<List>(json, 'areas'))
-          Area(
-            id: req<String>(a as Map, 'id'),
-            name: req<String>(a, 'name'),
-            approximate: a['approximate'] == true,
-            polygons: [
-              for (final p in req<List>(a, 'polygons'))
-                Polygon(
-                  outer: ring((p as List).first),
-                  holes: [for (final h in p.skip(1)) ring(h)],
-                ),
-            ],
-          ),
+        for (final a in req<List>(json, 'areas')) _area(a as Map, req, ring),
       ],
     );
   } on AreaFormatException {

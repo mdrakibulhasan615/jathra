@@ -8,7 +8,8 @@
 import { gzipSync } from 'node:zlib'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { ASSETS, die, download, parseJson, recordSource, sha256, today } from './common.mjs'
+import { buildLegacy, toMatchAreas, previousFor } from './legacy_report.mjs'
+import { ASSETS, areaId, centroid, die, download, dp, parseJson, recordSource, ringArea, sha256, today } from './common.mjs'
 
 let TOLERANCE = 0.0005 // degrees, about 55 m (Douglas-Peucker); argv[2] sets it
 const DECIMALS = 5 // about 1 m
@@ -33,40 +34,6 @@ function checkLicence(meta, what) {
 
 // --- geometry ---------------------------------------------------------
 
-const ringArea = (r) => {
-  let s = 0
-  for (let i = 0, j = r.length - 1; i < r.length; j = i++) s += r[j][0] * r[i][1] - r[i][0] * r[j][1]
-  return s / 2
-}
-
-function centroid(r) {
-  let a = 0, cx = 0, cy = 0
-  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const f = r[j][0] * r[i][1] - r[i][0] * r[j][1]
-    a += f; cx += (r[j][0] + r[i][0]) * f; cy += (r[j][1] + r[i][1]) * f
-  }
-  return [cx / (3 * a), cy / (3 * a)]
-}
-
-function segDist(p, a, b) {
-  const dx = b[0] - a[0], dy = b[1] - a[1]
-  const l = dx * dx + dy * dy
-  const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0
-  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
-}
-
-function dp(pts, tol) {
-  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1
-  const stack = [[0, pts.length - 1]]
-  while (stack.length) {
-    const [s, e] = stack.pop()
-    let max = 0, idx = -1
-    for (let i = s + 1; i < e; i++) { const d = segDist(pts[i], pts[s], pts[e]); if (d > max) { max = d; idx = i } }
-    if (max > tol) { keep[idx] = 1; stack.push([s, idx], [idx, e]) }
-  }
-  return pts.filter((_, i) => keep[i])
-}
-
 const round = (v) => Number(v.toFixed(DECIMALS))
 
 /** Closed GeoJSON ring -> open, simplified, rounded flat array, or null if degenerate. */
@@ -83,15 +50,6 @@ function simplifyRing(ring) {
   if (pts.length < 3 || Math.abs(ringArea(pts)) < 1e-10) return null
   return pts.flat()
 }
-
-// Same hash as areaId() in lib/geo/area_id.dart. IDs never use index or source shapeID:
-// geoBoundaries shapeIDs carry build digits, so they change between releases.
-function fnv1a(str) {
-  let h = 0x811c9dc5
-  for (const b of Buffer.from(str, 'utf8')) h = Math.imul(h ^ b, 0x01000193) >>> 0
-  return h.toString(16).padStart(8, '0')
-}
-const areaId = (iso, name, [x, y]) => `${iso}-H-${fnv1a(`${iso}|${name}|${x.toFixed(3)}|${y.toFixed(3)}`)}`
 
 function buildAreas(gj, iso, stats) {
   if (gj?.type !== 'FeatureCollection' || !Array.isArray(gj.features)) die('not a FeatureCollection')
@@ -151,16 +109,19 @@ async function main(argv) {
   const gj = parseJson(gjDl.buf, 'GeoJSON')
   const areas = buildAreas(gj, iso, stats)
 
+  // Old-to-new ids from the previous asset of this country (T-018). None: empty map.
+  const file = `${iso}_${adm.toLowerCase()}.v${ver}.json.gz`
+  const prev = previousFor(ASSETS, `${iso}_${adm.toLowerCase()}`, file)
+  const lg = prev && buildLegacy(prev.areas, prev.legacy, toMatchAreas(areas))
   const out = {
     version: 1,
     source: 'geoBoundaries',
     dataVersion: ver,
     licence: meta.boundaryLicense,
-    legacy_ids: {}, // fill by hand when an ID changes (CITY-08)
+    legacy_ids: lg?.legacy_ids ?? {}, // lists of unmatched or ambiguous ids: SOURCES.json legacyIdReport (CITY-08)
     areas,
   }
   const gz = gzipSync(Buffer.from(JSON.stringify(out)), { level: 9 })
-  const file = `${iso}_${adm.toLowerCase()}.v${ver}.json.gz`
   mkdirSync(ASSETS, { recursive: true })
   writeFileSync(join(ASSETS, file), gz)
   recordSource(file, {
@@ -176,6 +137,7 @@ async function main(argv) {
     admUnitCount: Number(meta.admUnitCount), // API metadata; can differ from the file
     sha256: gjDl.sha256,
     assetSha256: sha256(gz),
+    ...(lg ? { legacyIdReport: { from: prev.file, ...lg.report } } : {}),
     credit: `Boundaries: geoBoundaries (www.geoboundaries.org), ${meta.boundarySource ?? ''}. ${meta.boundaryLicense}${licenceUrl(meta.boundaryLicense)}.`,
   })
   console.log(`${file}: ${areas.length} areas, ${stats.vertices} vertices, ${stats.droppedRings} rings dropped, ${gz.length} bytes`)

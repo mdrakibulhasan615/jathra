@@ -34,10 +34,15 @@ class Area {
     required this.name,
     required this.polygons,
     this.approximate = false,
+    this.extraPolygons = const {},
   });
   final String id;
   final String name;
   final List<Polygon> polygons;
+
+  /// Indices into [polygons] of missed islands: parts outside the basemap
+  /// country polygon, shown as extra land (T-004 Part C).
+  final Set<int> extraPolygons;
 
   /// True for generated (Voronoi) shapes.
   final bool approximate;

@@ -39,3 +39,6 @@ tool/geo/raw/
 # Local secrets and tokens
 env.local.json
 *.local.*
+
+# Geo tool npm packages (T-004 Part C)
+tool/geo/node_modules/

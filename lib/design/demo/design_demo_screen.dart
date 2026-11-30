@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../m0/m0_probes.dart';
 import '../../m0/map_test_page.dart';
+import '../../m0/route3d/route3d_entry.dart';
+import '../../m0/route3d/route3d_page.dart';
 import '../components/app_pressable.dart';
 import '../design.dart';
 
@@ -46,7 +48,9 @@ class _ThemeSwitchState extends State<_ThemeSwitch> {
       m,
       // No box (should not happen): start at the screen centre.
       r?.center ?? MediaQuery.sizeOf(context).center(Offset.zero),
-      keepGlobal: r == null ? null : RRect.fromRectAndRadius(r, const Radius.circular(Radii.sm)),
+      keepGlobal: r == null
+          ? null
+          : RRect.fromRectAndRadius(r, const Radius.circular(Radii.sm)),
     );
     if (mounted && _target == m) setState(() => _target = null);
   }
@@ -79,9 +83,13 @@ class _ThemeSwitchState extends State<_ThemeSwitch> {
                       selected: m == mode,
                       child: AppPressable(
                         radius: Radii.sm,
-                        onTap: shatter == null ? null : () => _select(m, shatter),
+                        onTap: shatter == null
+                            ? null
+                            : () => _select(m, shatter),
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: Space.minTapTarget),
+                          constraints: const BoxConstraints(
+                            minHeight: Space.minTapTarget,
+                          ),
                           child: _label(icon, label, c.text),
                         ),
                       ),
@@ -124,18 +132,20 @@ class _ThemeSwitchState extends State<_ThemeSwitch> {
   }
 
   Widget _label(IconData icon, String label, Color color) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: Space.chipIconSize, color: color),
-          const SizedBox(width: Space.s4),
-          Flexible(
-            child: Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppType.label.copyWith(color: color)),
-          ),
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Icon(icon, size: Space.chipIconSize, color: color),
+      const SizedBox(width: Space.s4),
+      Flexible(
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppType.label.copyWith(color: color),
+        ),
+      ),
+    ],
+  );
 }
 
 /// Shows every component. Strings here are demo text only.
@@ -169,25 +179,43 @@ class DesignDemoScreen extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: Space.s24),
-            child: Text('Follows system light/dark',
-                style: AppType.body.copyWith(color: c.textMuted)),
+            child: Text(
+              'Follows system light/dark',
+              style: AppType.body.copyWith(color: c.textMuted),
+            ),
           ),
           _section(context, 'Theme', const [_ThemeSwitch()]),
           _section(context, 'Status', [
-            const Wrap(spacing: Space.s8, runSpacing: Space.s8, children: [
-              StatusChip(status: StatusKind.been, label: 'Been'),
-              StatusChip(status: StatusKind.lived, label: 'Lived'),
-              StatusChip(status: StatusKind.wishlist, label: 'Wishlist'),
-              StatusChip(status: StatusKind.unmarked, label: 'Not visited'),
-              StatusChip(status: StatusKind.been, label: 'Been (selected)', selected: true),
-            ]),
+            const Wrap(
+              spacing: Space.s8,
+              runSpacing: Space.s8,
+              children: [
+                StatusChip(status: StatusKind.been, label: 'Been'),
+                StatusChip(status: StatusKind.lived, label: 'Lived'),
+                StatusChip(status: StatusKind.wishlist, label: 'Wishlist'),
+                StatusChip(status: StatusKind.unmarked, label: 'Not visited'),
+                StatusChip(
+                  status: StatusKind.been,
+                  label: 'Been (selected)',
+                  selected: true,
+                ),
+              ],
+            ),
           ]),
           _section(context, 'Buttons', [
             AppButton(label: 'Save country', onPressed: () {}),
             _gap,
-            AppButton(label: 'Add photo', variant: AppButtonVariant.secondary, onPressed: () {}),
+            AppButton(
+              label: 'Add photo',
+              variant: AppButtonVariant.secondary,
+              onPressed: () {},
+            ),
             _gap,
-            AppButton(label: 'Cancel', variant: AppButtonVariant.text, onPressed: () {}),
+            AppButton(
+              label: 'Cancel',
+              variant: AppButtonVariant.text,
+              onPressed: () {},
+            ),
             _gap,
             const AppButton(label: 'Save country', onPressed: null),
             _gap,
@@ -224,7 +252,22 @@ class DesignDemoScreen extends StatelessWidget {
                 icon: Icons.public_rounded,
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute<void>(builder: (_) => MapTestPage(probes: m0Probes)),
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        MapTestPage(probes: m0Probes, areas: m0Areas),
+                  ),
+                ),
+              ),
+              _gap,
+              AppButton(
+                label: 'Open 3D route (M0)',
+                variant: AppButtonVariant.secondary,
+                icon: Icons.terrain_rounded,
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => Route3dPage(controller: m0Route3d()),
+                  ),
                 ),
               ),
             ]),

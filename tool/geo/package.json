@@ -1,0 +1,8 @@
+{
+  "name": "geo-tools",
+  "private": true,
+  "description": "Offline geo scripts (T-004). Not part of the app.",
+  "devDependencies": {
+    "polygon-clipping": "^0.15.7"
+  }
+}

@@ -30,7 +30,8 @@ class MapboxProbe implements MapProbe {
   bool _disposed = false;
   Brightness? _brightness;
   Brightness? _loadedBrightness; // brightness of the style last requested.
-  Brightness? _initialBrightness; // brightness of the style the widget was created with.
+  Brightness?
+  _initialBrightness; // brightness of the style the widget was created with.
 
   @override
   Stream<String> get onCountryTap => _taps.stream;
@@ -66,7 +67,8 @@ class MapboxProbe implements MapProbe {
       styleUri: _styleFor(_initialBrightness!),
       onMapCreated: _onMapCreated,
       onStyleLoadedListener: (_) => _guard(_onStyleLoaded()),
-      onMapLoadErrorListener: (e) => _setError('Mapbox error (${e.type.name}): ${_redact(e.message)}'),
+      onMapLoadErrorListener: (e) =>
+          _setError('Mapbox error (${e.type.name}): ${_redact(e.message)}'),
     );
   }
 
@@ -77,9 +79,12 @@ class MapboxProbe implements MapProbe {
   void _onThemeChanged() {
     final map = _map;
     final b = _brightness;
-    if (map == null || b == null || b == _loadedBrightness || _disposed) return; // _onMapCreated handles map == null.
+    if (map == null || b == null || b == _loadedBrightness || _disposed) {
+      return; // _onMapCreated handles map == null.
+    }
     _loadedBrightness = b;
-    _ready = false; // the reload removes our layer; _onStyleLoaded adds it again.
+    _ready =
+        false; // the reload removes our layer; _onStyleLoaded adds it again.
     _guard(map.loadStyleURI(_styleFor(b)));
   }
 
@@ -88,11 +93,20 @@ class MapboxProbe implements MapProbe {
     _map = map;
     _loadedBrightness = _initialBrightness;
     _onThemeChanged(); // the theme may have changed before the map existed.
-    _guard(map.setCamera(mb.CameraOptions(
-        center: mb.Point(coordinates: mb.Position(10, 20)), zoom: 1)));
+    _guard(
+      map.setCamera(
+        mb.CameraOptions(
+          center: mb.Point(coordinates: mb.Position(10, 20)),
+          zoom: 1,
+        ),
+      ),
+    );
     // Layer-targeted tap = rendered-feature query at the tap point, on our layer only.
     map.addInteraction(
-      mb.TapInteraction(mb.FeaturesetDescriptor(layerId: countriesLayerId), (f, _) {
+      mb.TapInteraction(mb.FeaturesetDescriptor(layerId: countriesLayerId), (
+        f,
+        _,
+      ) {
         final iso3 = f.properties['iso3'];
         if (iso3 is String && !_taps.isClosed) _taps.add(iso3);
       }),
@@ -106,16 +120,25 @@ class MapboxProbe implements MapProbe {
     final data = await loadCountries();
     if (_disposed) return;
     // A second style load can overlap this one: remove first so nothing is added twice.
-    if (await map.styleLayerExists(countriesLayerId)) await map.removeStyleLayer(countriesLayerId);
-    if (await map.styleSourceExists(countriesSourceId)) await map.removeStyleSource(countriesSourceId);
+    if (await map.styleLayerExists(countriesLayerId)) {
+      await map.removeStyleLayer(countriesLayerId);
+    }
+    if (await map.styleSourceExists(countriesSourceId)) {
+      await map.removeStyleSource(countriesSourceId);
+    }
     if (_disposed) return;
     await map.addSource(mb.GeoJsonSource(id: countriesSourceId, data: data));
-    await map.addLayer(mb.FillLayer(
-      id: countriesLayerId,
-      sourceId: countriesSourceId,
-      fillColorExpression: fillColorExpression(_status, _brightness ?? Brightness.light),
-      fillOpacity: countriesOpacity,
-    ));
+    await map.addLayer(
+      mb.FillLayer(
+        id: countriesLayerId,
+        sourceId: countriesSourceId,
+        fillColorExpression: fillColorExpression(
+          _status,
+          _brightness ?? Brightness.light,
+        ),
+        fillOpacity: countriesOpacity,
+      ),
+    );
     _ready = true;
     _applyProjection();
     _applyColors();
@@ -124,18 +147,32 @@ class MapboxProbe implements MapProbe {
   void _applyProjection() {
     final map = _map;
     if (map == null || _disposed) return;
-    _guard(map.setProjection(mb.StyleProjection(
-        name: _globe ? mb.StyleProjectionName.globe : mb.StyleProjectionName.mercator)));
+    _guard(
+      map.setProjection(
+        mb.StyleProjection(
+          name: _globe
+              ? mb.StyleProjectionName.globe
+              : mb.StyleProjectionName.mercator,
+        ),
+      ),
+    );
   }
 
   void _applyColors() {
     final map = _map;
     if (map == null || !_ready || _disposed) return;
-    _guard(map.setStyleLayerProperty(countriesLayerId, 'fill-color',
-        fillColorExpression(_status, _brightness ?? Brightness.light)));
+    _guard(
+      map.setStyleLayerProperty(
+        countriesLayerId,
+        'fill-color',
+        fillColorExpression(_status, _brightness ?? Brightness.light),
+      ),
+    );
   }
 
-  void _guard(Future<void>? f) => f?.catchError((Object e) => _setError('Mapbox call failed: ${_redact('$e')}'));
+  void _guard(Future<void>? f) => f?.catchError(
+    (Object e) => _setError('Mapbox call failed: ${_redact('$e')}'),
+  );
 
   void _setError(String msg) {
     if (!_disposed) _error.value = msg;
@@ -143,7 +180,10 @@ class MapboxProbe implements MapProbe {
 
   /// Error text can hold request URLs. Never show the token.
   static String _redact(String s) {
-    final out = s.replaceAll(RegExp(r'access_token=[^&\s]+'), 'access_token=***');
+    final out = s.replaceAll(
+      RegExp(r'access_token=[^&\s]+'),
+      'access_token=***',
+    );
     return _token.isEmpty ? out : out.replaceAll(_token, '***');
   }
 

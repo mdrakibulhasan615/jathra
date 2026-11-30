@@ -18,7 +18,10 @@ List<Area> naturalAreasIn(List<Site> sites, List<Polygon> country) {
   if (cells.length < 2) return cells;
 
   final ids = {for (final c in cells) c.id};
-  final sitePts = [for (final s in sites) if (ids.contains(s.id)) s.pos];
+  final sitePts = [
+    for (final s in sites)
+      if (ids.contains(s.id)) s.pos,
+  ];
   final outline = [
     for (final p in country) ...[p.outer, ...p.holes],
   ];
@@ -55,15 +58,15 @@ List<Area> naturalAreasIn(List<Site> sites, List<Polygon> country) {
 
   final warped = <Pt, Pt>{};
   Pt warp(Pt p) => warped[p] ??= () {
-        final dO = outlineDist(p);
-        if (dO <= eps) return p; // outline points never move
-        var dS = double.infinity;
-        for (final s in sitePts) {
-          final d = (s.x - p.x) * (s.x - p.x) + (s.y - p.y) * (s.y - p.y);
-          if (d < dS) dS = d;
-        }
-        return _displace(p, math.min(dO, math.sqrt(dS)), h);
-      }();
+    final dO = outlineDist(p);
+    if (dO <= eps) return p; // outline points never move
+    var dS = double.infinity;
+    for (final s in sitePts) {
+      final d = (s.x - p.x) * (s.x - p.x) + (s.y - p.y) * (s.y - p.y);
+      if (d < dS) dS = d;
+    }
+    return _displace(p, math.min(dO, math.sqrt(dS)), h);
+  }();
 
   Ring wavy(Ring ring) {
     final r = <Pt>[];

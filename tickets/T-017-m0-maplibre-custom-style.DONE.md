@@ -1,18 +1,19 @@
 ---
 id: T-017
 title: m0-maplibre-custom-style
-status: TESTING
+status: DONE
 milestone: MVP
 complexity: normal
 tdd: false
 ui: true
 designer_codes: true
 depends_on: [T-003]
-completed:
+completed: 2026-11-30
 fix_loops: 0
 ---
 
 # T-017 m0-maplibre-custom-style
+✅ DONE 2026-11-30
 
 ## Goal
 Developer request (2026-11-29): "if you can use a custom MapLibre map then use it too".
@@ -20,11 +21,11 @@ Bring MapLibre back as a second map provider, but with our OWN style (colours fr
 Earlier code for the MapLibre probe is in git tag `checkpoint-mapbox-m0` (`lib/m0/maplibre_probe.dart`).
 
 ## Acceptance criteria
-- [ ] MapLibre shows a flat world map in our own colours, light and dark (no demo style).
-- [ ] Country fill by status, tap cycle, same `MapProbe` interface as Mapbox.
-- [ ] Style source is free, needs no card, and needs no account (or the developer creates one). Terms and limits are written in the ticket with a link and a date.
-- [ ] Coast and border accuracy is checked against what the developer wants ("accurate" map). The result is written down.
-- [ ] Frame times on the S24+ with the same scenarios as T-003 (flat pan, 10 taps).
+- [x] MapLibre shows a flat world map in our own colours, light and dark (no demo style).
+- [x] Country fill by status, tap cycle, same `MapProbe` interface as Mapbox.
+- [x] Style source is free, needs no card, and needs no account (or the developer creates one). Terms and limits are written in the ticket with a link and a date.
+- [x] Coast and border accuracy is checked against what the developer wants ("accurate" map). The result is written down.
+- [x] Frame times on the S24+ with the same scenarios as T-003 (flat pan, 10 taps).
 
 ## Research (agent, read 2026-11-29)
 Warning: no free tile source is a guaranteed service.
@@ -56,6 +57,11 @@ Warning: no free tile source is a guaranteed service.
 - New widget test with two fake probes. 137 tests pass, analyze clean. No phone build, no screenshot.
 
 ## Design (Designer)
+## Design fix (Designer, after test round 1)
+- Dark land is now token `outline` #2A313B (was `surface`): land vs water 1.44:1 (was 1.10). Dark border opacity 0.5 (was 0.35). Dark status colours on land at 0.6: Been 3.03, Lived 3.16, Wishlist 3.03 (all pass 3:1).
+- Light: land vs water 1.41:1. Status colours on white at 0.6: Been 2.54, Lived 2.56, Wishlist 2.37 (fail 3:1); no token swap helps (white is the lightest land). Ratios and note in `assets/m0/maplibre_style_README.md`.
+- CEO code change (small): `mapLibreOpacity(Brightness)` in `lib/m0/country_layer.dart` gives 0.8 on light and 0.6 on dark; `fillOpacityExpression` takes an opacity argument; used in `maplibre_probe.dart` (both places). New test. 147 tests pass, analyze clean. Mapbox stays at 0.6. Not yet seen on a device.
+
 ## Build notes (Builder)
 - Download (approved): `assets/m0/ne_50m_admin_0_countries.geojson` 3,083,490 bytes, 242 features, from raw.githubusercontent.com/nvkelso/natural-earth-vector (HTTP 200, no redirect), sha256 `3e458fc0...b7fdeb`, recorded in `assets/m0/SOURCES.md`.
 - `pubspec.yaml`: `maplibre ^0.4.0` back (maplibre 0.4.0, maplibre_native 0.4.0, maplibre_native_ffi 0.202611.0; mapbox_maps_flutter 3.36.0) + the 50m asset and two style assets.
@@ -67,10 +73,31 @@ Warning: no free tile source is a guaranteed service.
 - Not verified without a phone: style loads and looks right light and dark; 50m parse time on the S24+; tap gives iso3, ocean tap nothing; theme change puts the fill back; frame times.
 
 ## Test report (Tester)
+Round 2 PASS (re-check after the contrast fix; S24+, profile build, 147 tests, analyze clean, phone settings unchanged, no process left). Shots `.shots/t17b_*.png`.
+- Dark: land clearly lighter than water; borders fine; small islands read as filled shapes. Been (blue, Malaysia), Lived (green, Indonesia), Wishlist (amber, Thailand) readable; Been weakest but fine.
+- Light (0.8 opacity): the three colours strong and clear; borders fine; Wishlist on Eritrea readable. World view readable in both themes.
+- Theme toggle: mark in dark, toggle to light (0.8), tap Cambodia, toggle back (0.6): no stale opacity, no lost marks.
+- Frame times, dark, flat pan 10 s: raster p50 3.6, p90 4.6, p99 5.8 ms, 0 jank; taps p90 5.7-7.0 ms. Not slower than round 1.
+- Not tested: Mapbox page, zoom above 5, Italy and Norway zoom, lower-end phone; pinch (double taps used).
+Round 1 PASS with notes (S24+, profile build; 146 tests, analyze clean; phone settings restored, flutter run stopped). Shots `.shots/t17_*.png`. CEO looked at `t17_ml_dark_borneo.png` and `t17_toggle_pair.png`.
+- Own style PASS: token colours in light and dark, no demo colours; Globe disabled with "Globe: Mapbox only"; unmarked transparent (our land colour shows).
+- Tap cycle PASS on RUS, MYS, IDN, FJI, FRA, NOR (also KAZ, SWE, LBY, EGY); ocean tap changes nothing; theme toggle returns the fill and flips the style.
+- Load: map drawn about 1.2 s after the MapLibre tap on a cold start (first 50m parse), measured with screencap every 0.46 s (+-0.4 s).
+- Airplane mode PASS: cold start with the radio off draws the full map.
+- Frame times (MapLibre, dark): flat pan p50 3.5, p90 4.6, p99 5.4 ms, 0 jank; 10 taps p50 4.0, p90 6.7, p99 8.3 ms. Mapbox p90 was 7.9-9.0, old demo style 5.8-6.1. gfxinfo shows 0 frames (not usable). PSS 713 MB after taps (Mapbox loaded earlier in the same process).
+- Quality: light clean (white land, grey-blue water). Dark: land (#1a1d24) barely lighter than water; the map reads mainly through border lines; small islands are thin outlines only. 50m is fine at world and country zoom (Borneo, Sumatra, Italy decent; Norway main fjords, outer skerries missing); 10m needed for fine detail. Fiji is a dot at world zoom. France fill includes overseas parts (expected for iso3). No labels, quieter than Mapbox.
+- Status colours readable on our land (dark Been is weakest but fine; light Lived and Wishlist slightly muted).
+- Not MapLibre: Mapbox page showed "Mapbox error (TILE): ... ERR_NAME_NOT_RESOLVED" with the radio on (first Mapbox flat view and again later); may be a DNS issue on this network; check if it repeats. Statuses reset when switching providers (design).
+- Not tested: Italy and Norway zoom in dark; Malaysia/Borneo zoom in light; zoom above 5; Wishlist on light land on small countries. No lower-end phone.
 ## Review verdict (Reviewer)
+VERDICT: PASS. BLOCKING: none. fix_loops 0.
+CEO_RECOMMENDATION (done by the CEO, no loop): README said 0.6 and "light under 3:1"; fixed. Light ratios at 0.8 computed: Been 3.62, Lived 3.68, Wishlist 3.29 (pass 3:1). The earlier line "Contrast ... not measured" is superseded by the Design fix section.
+Evidence: gate re-run (analyze clean, 147 tests); sha256 of the 50m file matches SOURCES.md; public domain, one host; no tracked `pk.eyJ`/`sk.eyJ`; lifecycle ok (one style per theme in a cache, layer re-added in `onStyleLoaded`, `_taps`, `_error`, `_style` disposed); expressions sorted and unique, unmarked opacity 0 but tappable; iso3 tests cover ISO_A3_EH removal and KOS, CYN, SOL, IOA, ATC.
+Notes: (1) before real user data, map KOS, CYN, SOL, IOA, ATC to the app's country list (for example SOL to SOM). (2) Small race: an old style's `layers.add` can finish after a theme change; not seen on the device; harmless for M0. (3) On the map colour is the only cue; text cue is "Last tap" and the legend chips with icons. Fine for M0; the production map needs a pattern or icon cue (hatch and dots tokens exist). (4) The developer's own judgement on accuracy is needed at DEV_CHECKIN.
+Not checked: Mapbox regressions, a lower-end phone.
 <!-- VERDICT: PASS | NEEDS_FIXES -->
 <!-- BLOCKING: ... -->
 <!-- CEO_RECOMMENDATION (optional): ... -->
 
 ## Developer sign-off
-- [ ] Approved on:
+- [x] Approved on: 2026-11-30

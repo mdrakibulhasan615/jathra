@@ -1,5 +1,13 @@
 {
-  "MYS_adm2.v20261102.json.gz": {
+  "BRN_sites.json": {
+    "url": "https://download.geonames.org/export/dump/BN.zip",
+    "licence": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+    "fetchDate": "2026-11-29",
+    "sha256": "3d9d318c8b14721594bc296062db7eeed27b13e9af4777d683a9c54d9476a648",
+    "assetSha256": "cdd9274762b6a371f8487b3bbd38bd70beb9bc66177b1ebfa8c74bb0678af9bb",
+    "credit": "Places: GeoNames (www.geonames.org), CC BY 4.0."
+  },
+  "MYS_adm2.v20261130.json.gz": {
     "url": "https://www.geoboundaries.org/api/current/gbOpen/MYS/ADM2/",
     "downloadUrl": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/MYS/ADM2/geoBoundaries-MYS-ADM2.geojson",
     "buildDate": "Nov 02, 2026",
@@ -10,40 +18,64 @@
     "featureCount": 159,
     "admUnitCount": 160,
     "sha256": "a8f5cf553cca9dd26f13933830526712ab7de00565bc264faaca15bbcb75142e",
-    "assetSha256": "939cdb6b21d14cad61d110a65d572a9f48ab1bec17ad191f97080979b3538156",
-    "credit": "Boundaries: geoBoundaries (www.geoboundaries.org), geoBoundaries, citypopulation.de. Creative Commons Attribution 3.0 License (https://creativecommons.org/licenses/by/3.0/)."
+    "assetSha256": "ef809f37c634ad8fa2404c1ed674ab73fadf21f766686afb592bd3820834a5cd",
+    "credit": "Malaysia districts: derived from geoBoundaries (www.geoboundaries.org; upstream author citypopulation.de), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); simplified and clipped to the Natural Earth country shape (public domain).",
+    "simplifyTolerance": 0.0005,
+    "clippedTo": {
+      "file": "assets/m0/ne_50m_admin_0_countries.geojson",
+      "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb"
+    },
+    "polygonClipping": "0.15.7",
+    "areaCount": 159,
+    "countryArea": 26.56594961,
+    "totalArea": 26.56594961,
+    "gapAreaAssigned": 0.36692166,
+    "gapPieces": 253,
+    "cutOutside": 0.65074858,
+    "extraParts": 91,
+    "extraAreaKm2": 707.11,
+    "extraAreas": [
+      "Mersing",
+      "Labuan",
+      "Sandakan",
+      "Kota Kinabalu",
+      "Kudat",
+      "Semporna",
+      "Langkawi",
+      "Marang",
+      "Timur Laut",
+      "Klang",
+      "Besut",
+      "Kunak",
+      "Kota Belud",
+      "Pitas",
+      "Manjung",
+      "Lahad Datu",
+      "Yan",
+      "Rompin",
+      "Kuala Nerus",
+      "Beluran"
+    ]
   },
-  "BRN_adm0.v20261102.json.gz": {
-    "url": "https://www.geoboundaries.org/api/current/gbOpen/BRN/ADM0/",
-    "downloadUrl": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BRN/ADM0/geoBoundaries-BRN-ADM0.geojson",
-    "buildDate": "Nov 02, 2026",
-    "licence": "Public Domain",
-    "licenceSource": "https://commons.wikimedia.org/wiki/File:Brunei_Map_(Blank).png",
-    "upstreamSource": "Wikimedia Commons",
-    "fetchDate": "2026-11-29",
-    "simplifyTolerance": 0,
-    "featureCount": 1,
-    "admUnitCount": 1,
-    "sha256": "05ac981826d846a6c8b099b0f2d77b2173b025d3ea29d735c44a1c693bf08994",
-    "assetSha256": "89507c5a8d8ba1da0c892e1b98861629756be80e96492be4a7f606417a4b00a5",
-    "credit": "Boundaries: geoBoundaries (www.geoboundaries.org), Wikimedia Commons. Public Domain."
-  },
-  "BRN_sites.json": {
-    "url": "https://download.geonames.org/export/dump/BN.zip",
-    "licence": "Creative Commons Attribution 4.0 (CC BY 4.0)",
-    "fetchDate": "2026-11-29",
-    "sha256": "3d9d318c8b14721594bc296062db7eeed27b13e9af4777d683a9c54d9476a648",
-    "assetSha256": "cdd9274762b6a371f8487b3bbd38bd70beb9bc66177b1ebfa8c74bb0678af9bb",
-    "credit": "Places: GeoNames (www.geonames.org), CC BY 4.0."
-  },
-  "BRN_vor.v20261102.json.gz": {
+  "BRN_vor.v20261130.json.gz": {
     "generatedFrom": [
-      "BRN_adm0.v20261102.json.gz",
+      "assets/m0/ne_50m_admin_0_countries.geojson",
       "BRN_sites.json"
     ],
-    "buildDate": "2026-11-29",
-    "licence": "GeoNames CC BY 4.0; outline Public Domain",
-    "assetSha256": "f39b3622a3a670bc5cebf21cf2d9348b0c7bd0ec8d970b21609464365b418f7b",
-    "credit": "Rough areas made from GeoNames (www.geonames.org, CC BY 4.0) and geoBoundaries (Public Domain outline)."
+    "buildDate": "2026-11-30",
+    "licence": "GeoNames CC BY 4.0; outline Natural Earth (public domain)",
+    "clippedTo": {
+      "file": "assets/m0/ne_50m_admin_0_countries.geojson",
+      "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb"
+    },
+    "areaCount": 297,
+    "countryArea": 0.46017806,
+    "totalArea": 0.46017806,
+    "gapAreaAssigned": 0,
+    "sitesMoved": 31,
+    "sitesMaxMoveDeg": 0.06588,
+    "sitesNotPlaced": [],
+    "assetSha256": "a2eeb63485c99b53e25ff4073aab19bf90cecbf15488577a2de2d3e523e060e3",
+    "credit": "Brunei rough areas: derived from GeoNames places (www.geonames.org), CC BY 4.0, cut to the Natural Earth country shape (public domain)."
   }
 }

@@ -36,21 +36,34 @@ void main() {
   });
 
   for (final b in Brightness.values) {
-    test('MapLibre style ${b.name}: water, land, borders on the land source', () {
-      final raw = File(styleAssetFor(b)).readAsStringSync();
-      final style = jsonDecode(raw) as Map<String, Object?>;
-      expect(style['version'], 8);
-      expect((style['sources'] as Map)['land'], {'type': 'geojson', 'data': 'REPLACE_BY_CODE'});
-      final layers = (style['layers'] as List).cast<Map<String, Object?>>();
-      expect([for (final l in layers) l['id']], ['water', 'land', 'borders']);
-      expect([for (final l in layers) l['type']], ['background', 'fill', 'line']);
-      expect(layers[1]['source'], 'land');
-      expect(layers[2]['source'], 'land');
+    test(
+      'MapLibre style ${b.name}: water, land, borders on the land source',
+      () {
+        final raw = File(styleAssetFor(b)).readAsStringSync();
+        final style = jsonDecode(raw) as Map<String, Object?>;
+        expect(style['version'], 8);
+        expect((style['sources'] as Map)['land'], {
+          'type': 'geojson',
+          'data': 'REPLACE_BY_CODE',
+        });
+        final layers = (style['layers'] as List).cast<Map<String, Object?>>();
+        expect([for (final l in layers) l['id']], ['water', 'land', 'borders']);
+        expect(
+          [for (final l in layers) l['type']],
+          ['background', 'fill', 'line'],
+        );
+        expect(layers[1]['source'], 'land');
+        expect(layers[2]['source'], 'land');
 
-      const geo = '{"type":"FeatureCollection","features":[]}';
-      final injected = jsonDecode(injectLand(raw, geo)) as Map<String, Object?>;
-      expect((injected['sources'] as Map)['land']['data'], {'type': 'FeatureCollection', 'features': []});
-    });
+        const geo = '{"type":"FeatureCollection","features":[]}';
+        final injected =
+            jsonDecode(injectLand(raw, geo)) as Map<String, Object?>;
+        expect((injected['sources'] as Map)['land']['data'], {
+          'type': 'FeatureCollection',
+          'features': [],
+        });
+      },
+    );
   }
 
   test('injectLand fails without the placeholder', () {

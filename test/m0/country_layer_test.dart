@@ -64,10 +64,31 @@ void main() {
   test('fillOpacityExpression: only marked countries fill, unmarked is transparent', () {
     expect(fillOpacityExpression({}), ['literal', 0]);
     expect(fillOpacityExpression({'FRA': Status.unmarked}), ['literal', 0]);
-    expect(fillOpacityExpression({'NOR': Status.been, 'DEU': Status.unmarked, 'FRA': Status.wishlist, 'MYS': Status.lived}), [
+    expect(
+      fillOpacityExpression({
+        'NOR': Status.been,
+        'DEU': Status.unmarked,
+        'FRA': Status.wishlist,
+        'MYS': Status.lived,
+      }),
+      [
+        'match',
+        ['get', 'iso3'],
+        ['FRA', 'MYS', 'NOR'],
+        countriesOpacity,
+        0,
+      ],
+    );
+  });
+
+  test('mapLibreOpacity: 0.8 on light land, shared 0.6 on dark', () {
+    expect(mapLibreOpacity(Brightness.light), 0.8);
+    expect(mapLibreOpacity(Brightness.dark), countriesOpacity);
+    expect(fillOpacityExpression({'FRA': Status.been}, 0.8), [
       'match',
       ['get', 'iso3'],
-      ['FRA', 'MYS', 'NOR'], countriesOpacity,
+      ['FRA'],
+      0.8,
       0,
     ]);
   });

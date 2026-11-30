@@ -1,0 +1,54 @@
+{
+  "note": "Made-up demo routes for T-005. No real trips, no personal data.",
+  "routes": [
+    {
+      "id": "demo-a",
+      "title": "Demo A: KUL to Kinabalu",
+      "legs": [
+        { "kind": "flight", "coords": [[101.7, 2.75], [116.05, 5.94]] },
+        {
+          "kind": "hike",
+          "coords": [
+            [116.544, 6.031, 1866],
+            [116.548, 6.040, 2300],
+            [116.552, 6.050, 2700],
+            [116.555, 6.058, 3270],
+            [116.557, 6.066, 3500],
+            [116.559, 6.073, 3800],
+            [116.560, 6.077, 4000],
+            [116.562, 6.080, 4095]
+          ]
+        }
+      ],
+      "stops": [
+        { "name": "KUL demo airport", "lon": 101.7, "lat": 2.75 },
+        { "name": "BKI demo airport", "lon": 116.05, "lat": 5.94 },
+        { "name": "Kinabalu demo gate", "lon": 116.544, "lat": 6.031 },
+        { "name": "Kinabalu demo summit", "lon": 116.562, "lat": 6.080 }
+      ]
+    },
+    {
+      "id": "demo-b",
+      "title": "Demo B: Fuji hike",
+      "legs": [
+        {
+          "kind": "hike",
+          "coords": [
+            [138.734, 35.395, 2305],
+            [138.737, 35.387, 2700],
+            [138.738, 35.381, 3000],
+            [138.737, 35.375, 3250],
+            [138.735, 35.370, 3450],
+            [138.732, 35.366, 3600],
+            [138.729, 35.362, 3710],
+            [138.727, 35.361, 3776]
+          ]
+        }
+      ],
+      "stops": [
+        { "name": "Fuji demo station", "lon": 138.734, "lat": 35.395 },
+        { "name": "Fuji demo summit", "lon": 138.727, "lat": 35.361 }
+      ]
+    }
+  ]
+}

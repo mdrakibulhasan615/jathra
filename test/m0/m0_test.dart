@@ -18,13 +18,15 @@ class FakeProbe extends MapProbe {
   @override
   void setProjection(bool globe) => calls.add('proj:$globe');
   @override
-  void setStatus(String iso3, Status status) => calls.add('$iso3:${status.name}');
+  void setStatus(String iso3, Status status) =>
+      calls.add('$iso3:${status.name}');
   @override
   Stream<String> get onCountryTap => taps.stream;
   @override
   ValueListenable<String?> get error => err;
   @override
-  Widget build(BuildContext context) => const SizedBox.expand(key: Key('fake-map'));
+  Widget build(BuildContext context) =>
+      const SizedBox.expand(key: Key('fake-map'));
   @override
   void dispose() => taps.close();
 }
@@ -52,10 +54,12 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final fake = FakeProbe();
-    await t.pumpWidget(MaterialApp(
-      theme: buildTheme(Brightness.light),
-      home: MapTestPage(probes: {MapProviderKind.mapbox: () => fake}),
-    ));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: MapTestPage(probes: {MapProviderKind.mapbox: () => fake}),
+      ),
+    );
     expect(find.byKey(const Key('fake-map')), findsOneWidget);
     expect(fake.calls, ['proj:true']);
     for (final n in ['Been', 'Lived', 'Wishlist', 'Not visited']) {
@@ -78,10 +82,17 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final a = FakeProbe(), b = FakeProbe();
-    await t.pumpWidget(MaterialApp(
-      theme: buildTheme(Brightness.light),
-      home: MapTestPage(probes: {MapProviderKind.mapbox: () => a, MapProviderKind.maplibre: () => b}),
-    ));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: MapTestPage(
+          probes: {
+            MapProviderKind.mapbox: () => a,
+            MapProviderKind.maplibre: () => b,
+          },
+        ),
+      ),
+    );
     expect(find.text('Globe'), findsOneWidget);
     await t.tap(find.text('MapLibre'));
     await t.pump();
@@ -93,22 +104,38 @@ void main() {
     expect(find.text('Globe'), findsOneWidget);
   });
 
-  testWidgets('page: first row stays visible, map keeps height at 1.3 text scale', (t) async {
-    t.view.physicalSize = const Size(360, 640);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(
-      theme: buildTheme(Brightness.light),
-      builder: (c, w) => MediaQuery(
-          data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(1.3)), child: w!),
-      home: MapTestPage(probes: {MapProviderKind.mapbox: () => FakeProbe()}),
-    ));
-    final mapH = t.getSize(find.byKey(const Key('fake-map'))).height;
-    expect(mapH, greaterThan(150));
-    await t.drag(find.text('Tap a country to change its status'), const Offset(0, -400));
-    await t.pump();
-    expect(t.getTopLeft(find.text('Globe')).dy, greaterThan(t.getBottomLeft(find.byKey(const Key('fake-map'))).dy));
-    expect(t.getSize(find.byKey(const Key('fake-map'))).height, mapH);
-    expect(t.takeException(), isNull);
-  });
+  testWidgets(
+    'page: first row stays visible, map keeps height at 1.3 text scale',
+    (t) async {
+      t.view.physicalSize = const Size(360, 640);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          builder: (c, w) => MediaQuery(
+            data: MediaQuery.of(c)
+                .copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: w!,
+          ),
+          home: MapTestPage(
+            probes: {MapProviderKind.mapbox: () => FakeProbe()},
+          ),
+        ),
+      );
+      final mapH = t.getSize(find.byKey(const Key('fake-map'))).height;
+      expect(mapH, greaterThan(150));
+      await t.drag(
+        find.text('Tap a country to change its status'),
+        const Offset(0, -400),
+      );
+      await t.pump();
+      expect(
+        t.getTopLeft(find.text('Globe')).dy,
+        greaterThan(t.getBottomLeft(find.byKey(const Key('fake-map'))).dy),
+      );
+      expect(t.getSize(find.byKey(const Key('fake-map'))).height, mapH);
+      expect(t.takeException(), isNull);
+    },
+  );
 }

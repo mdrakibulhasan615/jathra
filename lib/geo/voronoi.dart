@@ -13,8 +13,9 @@ List<Area> voronoiAreas(List<Site> sites, Polygon country) =>
 List<Area> voronoiAreasIn(List<Site> sites, List<Polygon> country) {
   final seen = <Pt>{};
   final uniq = [...sites]..sort((a, b) => a.id.compareTo(b.id));
-  uniq.retainWhere((s) =>
-      country.any((p) => pointInPolygon(s.pos, p)) && seen.add(s.pos));
+  uniq.retainWhere(
+    (s) => country.any((p) => pointInPolygon(s.pos, p)) && seen.add(s.pos),
+  );
   if (uniq.isEmpty) return const [];
 
   var x0 = double.infinity, y0 = double.infinity;
@@ -27,8 +28,10 @@ List<Area> voronoiAreasIn(List<Site> sites, List<Polygon> country) {
   }
   final pad = (x1 - x0) + (y1 - y0) + 1;
   final Ring box = [
-    Pt(x0 - pad, y0 - pad), Pt(x1 + pad, y0 - pad),
-    Pt(x1 + pad, y1 + pad), Pt(x0 - pad, y1 + pad),
+    Pt(x0 - pad, y0 - pad),
+    Pt(x1 + pad, y0 - pad),
+    Pt(x1 + pad, y1 + pad),
+    Pt(x0 - pad, y1 + pad),
   ];
 
   final out = <Area>[];
@@ -56,12 +59,14 @@ List<Area> voronoiAreasIn(List<Site> sites, List<Polygon> country) {
       }
     }
     if (polys.isEmpty) continue;
-    out.add(Area(
-      id: s.id,
-      name: s.name.isEmpty ? s.id : s.name,
-      polygons: polys,
-      approximate: true,
-    ));
+    out.add(
+      Area(
+        id: s.id,
+        name: s.name.isEmpty ? s.id : s.name,
+        polygons: polys,
+        approximate: true,
+      ),
+    );
   }
   return out;
 }
