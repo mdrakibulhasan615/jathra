@@ -15,7 +15,9 @@ class _Probe extends MapProbe {
   @override
   void setProjection(bool globe) {}
   @override
-  void setStatus(String iso3, Status status) {}
+  void setStatuses(Map<String, Status> statuses) {}
+  @override
+  void focus(double lon, double lat, double zoom) {}
   @override
   Stream<String> get onCountryTap => const Stream.empty();
   @override

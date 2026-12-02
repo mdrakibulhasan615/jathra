@@ -13,6 +13,34 @@ import 'route_data.dart';
 
 const routesAsset = 'assets/m0/routes_demo.json';
 
+const tileNotePrefix = 'Map tiles did not load (slow or offline): ';
+
+/// Quiet time after the last tile error before the tile note can go away.
+const tileNoteQuiet = Duration(seconds: 2);
+
+/// True when the tile note must go: the map was idle after the last tile error,
+/// and [tileNoteQuiet] has passed with no new tile error.
+bool clearTileNote(
+  String? note,
+  DateTime? lastTileError,
+  DateTime? lastIdle,
+  DateTime now,
+) =>
+    note != null &&
+    note.startsWith(tileNotePrefix) &&
+    (lastTileError == null ||
+        (lastIdle != null &&
+            lastIdle.isAfter(lastTileError) &&
+            now.difference(lastTileError) >= tileNoteQuiet));
+
+/// Fit padding in logical pixels: 48, but at most 15 % of the short side, so a small
+/// map (for example under a tall banner) still has room for the route.
+double fitPadding(double width, double height) {
+  final short = width < height ? width : height;
+  final p = short * 0.15;
+  return p < 48 ? (p < 0 ? 0 : p) : 48;
+}
+
 /// Mapbox 3D terrain route for T-005. Token and error redaction follow MapboxProbe.
 class MapboxRoute3d implements Route3dController {
   MapboxRoute3d({String asset = routesAsset}) {
@@ -43,7 +71,13 @@ class MapboxRoute3d implements Route3dController {
   List<TripRoute> _routes = const [];
   mb.MapboxMap? _map;
   Widget? _widget;
-  bool _ready = false; // our sources and layers are in the current style.
+  final _readyN = ValueNotifier<bool>(false);
+  // Our sources and layers are in the current style.
+  bool get _ready => _readyN.value;
+  set _ready(bool v) {
+    if (!_disposed) _readyN.value = v;
+  }
+
   bool _styleLoaded = false; // one style setup has ended (for the first fit).
   bool _fitted = false;
   bool _disposed = false;
@@ -58,11 +92,17 @@ class MapboxRoute3d implements Route3dController {
   Timer? _slowTimer;
   Future<void> _styleJob = Future.value(); // style setups run one at a time.
   Completer<void>? _idle;
+  Timer? _noteTimer;
+  DateTime? _tileErrAt; // time of the last tile load error.
+  DateTime? _idleAt; // time of the last map idle event.
+  Size? _mapSize; // last layout size of the map area.
 
   @override
   ValueListenable<List<RouteInfo>> get routes => _routeInfo;
   @override
   ValueListenable<String?> get selectedRouteId => _selected;
+  @override
+  ValueListenable<bool> get ready => _readyN;
   @override
   ValueListenable<String?> get error => _error;
   @override
@@ -101,6 +141,21 @@ class MapboxRoute3d implements Route3dController {
       // No side effect in build(): run the reload after the frame.
       WidgetsBinding.instance.addPostFrameCallback((_) => _onThemeChanged());
     }
+    return LayoutBuilder(
+      builder: (_, c) {
+        final size = c.biggest;
+        final old = _mapSize;
+        _mapSize = size;
+        // The map area changed size (a banner came or went): fit again after the frame.
+        if (old != null && old != size && _fitted && !_replaying.value) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _guard(_fit()));
+        }
+        return _mapWidget();
+      },
+    );
+  }
+
+  Widget _mapWidget() {
     return _widget ??= mb.MapWidget(
       key: const ValueKey('mapbox-route3d'),
       styleUri: _styleFor(_initialBrightness!),
@@ -109,9 +164,8 @@ class MapboxRoute3d implements Route3dController {
       onMapIdleListener: (_) => _onIdle(),
       onMapLoadErrorListener: (e) {
         if (e.sourceId == _demId || e.type == mb.MapLoadErrorType.TILE) {
-          _setNote(
-            'Map tiles did not load (slow or offline): ${_redact(e.message)}',
-          );
+          _tileErrAt = DateTime.now();
+          _setNote('$tileNotePrefix${_redact(e.message)}');
         } else {
           _setError('Mapbox error (${e.type.name}): ${_redact(e.message)}');
         }
@@ -275,9 +329,21 @@ class MapboxRoute3d implements Route3dController {
   void _onIdle() {
     _slowTimer?.cancel();
     if (!_disposed && _note.value == _slowNote) _note.value = null;
+    _idleAt = DateTime.now();
+    // Idle can come less than 2 s after a tile error: check again when 2 s have passed.
+    _noteTimer?.cancel();
+    _noteTimer = Timer(tileNoteQuiet, _maybeClearTileNote);
+    _maybeClearTileNote();
     final idle = _idle;
     _idle = null;
     if (idle != null && !idle.isCompleted) idle.complete();
+  }
+
+  void _maybeClearTileNote() {
+    if (_disposed) return;
+    if (clearTileNote(_note.value, _tileErrAt, _idleAt, DateTime.now())) {
+      _note.value = null;
+    }
   }
 
   Future<void> _applyTerrain() async {
@@ -326,10 +392,14 @@ class MapboxRoute3d implements Route3dController {
         for (final c in legLine(l))
           mb.Point(coordinates: mb.Position(c[0], c[1])),
     ];
+    // Use the current native map size, so the fit is right after the map area changes.
+    final size = await map.getSize();
+    final p = fitPadding(size.width, size.height);
+    if (_disposed) return;
     final cam = await map.cameraForCoordinatesPadding(
       pts,
       mb.CameraOptions(pitch: _pitch, bearing: 0),
-      mb.MbxEdgeInsets(top: 48, left: 48, bottom: 48, right: 48),
+      mb.MbxEdgeInsets(top: p, left: p, bottom: p, right: p),
       replayMaxZoom,
       null,
     );
@@ -417,7 +487,9 @@ class MapboxRoute3d implements Route3dController {
     if (_disposed) return;
     _replayGen++;
     _replaying.value = false;
-    _guard(_map?.cancelCameraAnimation());
+    final map = _map;
+    if (map == null) return;
+    _guard(map.cancelCameraAnimation().then((_) => _fit()));
   }
 
   void _guard(Future<void>? f) => f?.catchError(
@@ -446,10 +518,12 @@ class MapboxRoute3d implements Route3dController {
     _disposed = true;
     _replayGen++;
     _slowTimer?.cancel();
+    _noteTimer?.cancel();
     _map = null;
     _error.dispose();
     _note.dispose();
     _replaying.dispose();
+    _readyN.dispose();
     _routeInfo.dispose();
     _selected.dispose();
   }

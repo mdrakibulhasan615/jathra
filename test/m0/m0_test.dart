@@ -18,8 +18,12 @@ class FakeProbe extends MapProbe {
   @override
   void setProjection(bool globe) => calls.add('proj:$globe');
   @override
-  void setStatus(String iso3, Status status) =>
-      calls.add('$iso3:${status.name}');
+  void setStatuses(Map<String, Status> statuses) => calls.add(
+    [for (final e in statuses.entries) '${e.key}:${e.value.name}'].join(','),
+  );
+  @override
+  void focus(double lon, double lat, double zoom) =>
+      calls.add('focus:$lon,$lat,$zoom');
   @override
   Stream<String> get onCountryTap => taps.stream;
   @override

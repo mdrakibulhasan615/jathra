@@ -43,12 +43,16 @@ class MapLibreProbe implements MapProbe {
 
   static const mapErrorText = 'Map failed to load.';
 
+  /// Flat map: pan and zoom only. No rotate, no tilt (developer, T-010).
+  static const flatMovements = ml.MapMovements(rotate: false, pitch: false);
+
   final _taps = StreamController<String>.broadcast();
   final _error = ValueNotifier<String?>(null);
   final _style = ValueNotifier<ml.MapStyle?>(null);
   final _styles = <Brightness, Future<ml.MapStyle>>{};
   final _status = <String, Status>{};
   ml.FillStyleLayer? _layer;
+  ml.MapController? _controller;
   Widget? _widget;
   String? _mapError;
   bool _globe = false;
@@ -69,9 +73,31 @@ class MapLibreProbe implements MapProbe {
   }
 
   @override
-  void setStatus(String iso3, Status status) {
-    _status[iso3] = status;
+  void setStatuses(Map<String, Status> statuses) {
+    _status
+      ..clear()
+      ..addAll(statuses);
     _applyColors();
+  }
+
+  @visibleForTesting
+  Map<String, Status> get statuses => Map.unmodifiable(_status);
+
+  @override
+  void focus(double lon, double lat, double zoom) {
+    final c = _controller;
+    if (c == null || _disposed) return;
+    unawaited(
+      c
+          .animateCamera(
+            ml.CameraUpdate.position(
+              center: ml.Geographic(lon: lon, lat: lat),
+              zoom: zoom,
+            ),
+          )
+          .then<void>((_) {})
+          .catchError((Object e) => debugPrint('MapLibre camera: $e')),
+    );
   }
 
   @override
@@ -94,8 +120,13 @@ class MapLibreProbe implements MapProbe {
                 initCamera: ml.CameraUpdate.position(
                   center: ml.Geographic(lon: 10, lat: 20),
                   zoom: 1,
+                  bearing: 0,
+                  pitch: 0,
                 ),
+                maxPitch: 0,
+                movements: flatMovements,
               ),
+              onMapCreated: (c) => _controller = c,
               onStyleLoaded: (s) => unawaited(
                 _onStyleLoaded(s).catchError((Object e) => setMapError('$e')),
               ),
@@ -119,7 +150,10 @@ class MapLibreProbe implements MapProbe {
 
   static Future<ml.MapStyle> _makeStyle(Brightness b) async {
     final style = await rootBundle.loadString(styleAssetFor(b));
-    final data = await loadCountries(countries50mAsset);
+    final data = await loadCountries(
+      countries50mAsset,
+      clampForMercator: true,
+    );
     return ml.MapStyle.json(injectLand(style, data));
   }
 
@@ -189,6 +223,7 @@ class MapLibreProbe implements MapProbe {
   void dispose() {
     _disposed = true;
     _layer = null;
+    _controller = null;
     areas?.detach();
     _taps.close();
     _error.dispose();

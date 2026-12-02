@@ -263,12 +263,16 @@ class DesignDemoScreen extends StatelessWidget {
                 label: 'Open 3D route (M0)',
                 variant: AppButtonVariant.secondary,
                 icon: Icons.terrain_rounded,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => Route3dPage(controller: m0Route3d()),
-                  ),
-                ),
+                // One controller per open. The route builder runs again on a theme change.
+                onPressed: () {
+                  final c = m0Route3d();
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => Route3dPage(controller: c),
+                    ),
+                  );
+                },
               ),
             ]),
         ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, visibleForTesting;
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
 import 'package:material_ui/material_ui.dart';
 
@@ -46,9 +47,28 @@ class MapboxProbe implements MapProbe {
   }
 
   @override
-  void setStatus(String iso3, Status status) {
-    _status[iso3] = status;
+  void setStatuses(Map<String, Status> statuses) {
+    _status
+      ..clear()
+      ..addAll(statuses);
     _applyColors();
+  }
+
+  @visibleForTesting
+  Map<String, Status> get statuses => Map.unmodifiable(_status);
+
+  @override
+  void focus(double lon, double lat, double zoom) {
+    if (_disposed) return;
+    _guard(
+      _map?.flyTo(
+        mb.CameraOptions(
+          center: mb.Point(coordinates: mb.Position(lon, lat)),
+          zoom: zoom,
+        ),
+        mb.MapAnimationOptions(duration: 800),
+      ),
+    );
   }
 
   @override
@@ -93,6 +113,9 @@ class MapboxProbe implements MapProbe {
     _map = map;
     _loadedBrightness = _initialBrightness;
     _onThemeChanged(); // the theme may have changed before the map existed.
+    // Full-bleed map: the top ornaments sit under the status bar. Logo and attribution stay (licence).
+    _guard(map.scaleBar.updateSettings(mb.ScaleBarSettings(enabled: false)));
+    _guard(map.compass.updateSettings(mb.CompassSettings(enabled: false)));
     _guard(
       map.setCamera(
         mb.CameraOptions(
@@ -117,7 +140,11 @@ class MapboxProbe implements MapProbe {
   Future<void> _onStyleLoaded() async {
     final map = _map;
     if (map == null || _disposed) return;
-    final data = await loadCountries();
+    // shortcut: Antarctica clamped to +-85.05 on both maps; the Mapbox style draws its own pale pole cap; revisit if the globe pole matters
+    final data = await loadCountries(
+      countries50mAsset,
+      clampForMercator: true,
+    );
     if (_disposed) return;
     // A second style load can overlap this one: remove first so nothing is added twice.
     if (await map.styleLayerExists(countriesLayerId)) {

@@ -50,7 +50,7 @@ void main() {
     t.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await t.pumpWidget(const MainApp());
+    await t.pumpWidget(const MainApp(home: DesignDemoScreen()));
     expect(brightness(t), Brightness.light);
     await tapMode(t, 'Dark');
     await t.pumpAndSettle();
@@ -64,7 +64,7 @@ void main() {
     t.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await t.pumpWidget(const MainApp());
+    await t.pumpWidget(const MainApp(home: DesignDemoScreen()));
     await tapMode(t, 'Dark');
     await t.pump();
     expect(brightness(t), Brightness.dark);

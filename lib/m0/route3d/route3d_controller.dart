@@ -16,6 +16,9 @@ abstract class Route3dController {
   ValueListenable<String?> get note;
   ValueListenable<bool> get replaying;
 
+  /// true when the map style is set up. Replay needs it.
+  ValueListenable<bool> get ready;
+
   void setTerrain(bool on);
   void setExaggeration(double value);
   void setPitch(double degrees);

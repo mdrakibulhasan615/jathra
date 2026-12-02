@@ -1,0 +1,14 @@
+[
+ {"iso3":"MYS","name":"Malaysia","continent":"Asia","un_member":true,"observer":false,"territory":false,"counts_by_default":true},
+ {"iso3":"BRN","name":"Brunei","continent":"Asia","un_member":true,"observer":false,"territory":false,"counts_by_default":true},
+ {"iso3":"JPN","name":"Japan","continent":"Asia","un_member":true,"observer":false,"territory":false,"counts_by_default":true},
+ {"iso3":"FRA","name":"France","continent":"Europe","un_member":true,"observer":false,"territory":false,"counts_by_default":true},
+ {"iso3":"DEU","name":"Germany","continent":"Europe","un_member":true,"observer":false,"territory":false,"counts_by_default":true},
+ {"iso3":"KEN","name":"Kenya","continent":"Africa","un_member":true,"observer":false,"territory":false,"counts_by_default":true},
+ {"iso3":"BRA","name":"Brazil","continent":"South America","un_member":true,"observer":false,"territory":false,"counts_by_default":true},
+ {"iso3":"USA","name":"United States","continent":"North America","un_member":true,"observer":false,"territory":false,"counts_by_default":true},
+ {"iso3":"AUS","name":"Australia","continent":"Oceania","un_member":true,"observer":false,"territory":false,"counts_by_default":true},
+ {"iso3":"KOS","name":"Kosovo","continent":"Europe","un_member":false,"observer":false,"territory":true,"counts_by_default":true},
+ {"iso3":"CYN","name":"N. Cyprus","continent":"Asia","un_member":false,"observer":false,"territory":true,"counts_by_default":false},
+ {"iso3":"ATA","name":"Antarctica","continent":"Antarctica","un_member":false,"observer":false,"territory":false,"counts_by_default":false}
+]

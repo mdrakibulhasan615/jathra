@@ -20,6 +20,9 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - Devices: Android phone for tests. iPhone and iPad exist but cannot run builds (no Mac, no Apple account).
 - Never commit secrets or personal location files. Use made-up fixtures.
 
+## Milestone log
+<!-- M0 | YYYY-MM-DD | what works (one line). The CEO adds a line when a milestone ends. -->
+
 ## Wayfinder map
 <!-- Path of the active map, e.g. wayfinder/<effort>/MAP.md. Empty if wayfinder is not in use. -->
 
@@ -40,6 +43,8 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - D15: Area data licence: geoBoundaries Malaysia ADM2 is CC BY 3.0 (accepted 2026-11-29, credit line in app). Brunei ADM0 is Public Domain. Area IDs are a hash of name + rounded centroid (shapeIDs are not stable). Legal check before public release.
 - D16: Mapbox: free tier, no card, 100 MAU hard cap (12 testers fit). The own-drawn map (T-016) was dropped (not accurate, too costly). The MapLibre demo style was dropped (multi-colour); MapLibre returns with our own style (T-017). Keep the map interface thin.
 - D17 (2026-11-30, supersedes the "Mapbox only" part of D16): FLAT map = MapLibre with our own style (offline, no user cap, fastest: p90 4.6 ms). GLOBE = Mapbox (the only option with a globe on Android). The globe screen is the only place that starts the Mapbox SDK, so only users who open the globe count towards the 100 MAU cap. Rule for M1: marks (statuses) must be one shared state, not per provider (today they reset when the provider switches). 3D terrain route (T-005) stays on Mapbox. Districts (T-004 Part B) go on the flat MapLibre map first. Mapbox fill is still 110m: decide later whether to use 50m on the globe too.
+- D18 (2026-12-01, M0 report T-007): KEEP the stack (Flutter, Supabase, Mapbox for globe and 3D, MapLibre flat, RevenueCat, local DB). The unmet M0 gate is ACCEPTED: iOS waived (D2), real Timeline import moved to M5; the real Android Timeline export is needed before M5 (private, never in git). Mapbox: stay under 100 MAU for the beta; decide about a card before the public release. Globe fill: switch to 50m if it does not match the basemap (it does not: T-019). Codes for Kosovo, North Cyprus, Somaliland and two territories (KOS, CYN, SOL, IOA, ATC): decide in T-009. M1 starts; T-008 waits for the Supabase account (ES4).
+- D19 (2026-12-01, T-009): default country total is 197 = 193 UN members + Vatican + Palestine + Taiwan (TWN) + Kosovo (KOS). Northern Cyprus (CYN), Somaliland (SOL), Indian Ocean Territories (IOA), Ashmore and Cartier (ATC) and other territories count only with the "include territories" switch. Antarctica is not in the total. Ids are kept forever. Local DB: drift (SQLite), `dirty` flag + soft delete for sync (T-011). Guest back-up prompt: at 10 entries, then again after each 10 more after "not now".
 - D14: Still OPEN (not blocking MVP): app name, lifetime purchase, free Timeline trip vs 3 trips, free view of Premium friend's city view, challenge list rules, summit rule, equal-height rank rule, trip visibility levels, minimum age (PROPOSED 13, legal check before public release), Year in review milestone.
 
 ## Design references
@@ -61,6 +66,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - Build command: `flutter build apk --debug` (first build about 4 min)
 - `scripts/check.mjs` exits 2 (no package.json). Run the three commands above instead.
 - Quality gate: `node scripts/check.mjs`
+- Generated DB code: `dart run build_runner build --delete-conflicting-outputs` (drift; commit `*.g.dart` and `drift_schemas/`). Country list: `node scripts/build_countries.mjs` (deterministic). Area data scripts: `node --test tool/geo/*.test.mjs`. Never run `dart format` on the project.
 
 ## Ticket Board
 <!-- T-NNN | title | STATUS | owner-agent | note -->
@@ -69,12 +75,15 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-003 | M0 map provider test | DONE | ceo | 2026-11-29. 138 tests. Mapbox picked (D16). Mapbox p90 raster 7.9-9.0 ms on S24+.
 - T-004 | M0 Malaysia areas and rough shapes | DONE | ceo | 2026-11-30. 179 tests. Areas clipped to NE 50m land, gaps filled, missed islands kept (extras). MYS 159 districts, BRN 297 rough cells. Load under 120 ms.
 - T-018 | M1 legacy area IDs (auto legacy_ids) | DONE | ceo | 2026-11-30. 200 Dart tests, node 24. Matcher untuned on real upstream data; fetch_adm2.mjs not run end to end.
-- T-005 | M0 3D terrain route | BLOCKED | ceo | ui, high. Mapbox (D17: 3D stays on Mapbox). Device test round 1 FAILED (theme switch, start camera, repaint, black map end); builder fixed (197 tests). Round 2 waits for an unlocked phone (ES1).
+- T-005 | M0 3D terrain route | DONE | ceo | 2026-12-01. 208 tests. Terrain + hillshade + route + replay on Mapbox. Raster p90 4.6-8.0 ms, UI p90 up to 13 ms (idle). Video: possible by screen record. RAM page-bound. Usage page not read yet.
 - T-006 | M0 Timeline parsers | DONE | ceo | 2026-11-29. 52 tests. iOS shape is a guess. Android shape not checked on a real export.
-- T-007 | M0 report: stack go/no-go | BACKLOG | - | 
-- T-008 | M1 database schema and access rules | BACKLOG | - | tdd, high
-- T-009 | M1 local database and guest mode | BACKLOG | - | tdd
-- T-010 | M1 country logging and stats | BACKLOG | - | ui
+- T-007 | M0 report: stack go/no-go | DONE | ceo | 2026-12-01. Report: GO WITH CONDITIONS; M0 gate NOT MET (no trip imported and shown, iOS untested): accepted by the developer. Stack kept (D18).
+- T-008 | M1 database schema and access rules | BLOCKED | ceo | tdd, high. Needs ES4 (Supabase account, developer).
+- T-009 | M1 local database and guest mode | DONE | ceo | 2026-12-01. 267 tests. drift local DB, guest mode, 197 countries (D19), phone smoke PASS. Notes in the ticket for T-010, T-011, T-013.
+- T-019 | M1 Mapbox globe fill: 50m shapes | DONE | ceo | 2026-12-01. 207 tests. Globe and flat Mapbox use NE 50m (2.27 MB prepared). Load 1.4-1.65 s cold. Globe idle p90 9.8 ms (110m was 9.7): device drift; baseline now about 9.8.
+- T-010 | M1 country logging and stats | DONE | ceo | 2026-12-02. Part a of 3: shell, shared marks (D17), tap, country sheet. 306 tests. Flat map: no rotate/tilt. Globe pole: small pale disc (accepted shortcut). Memory about 900 MB after the globe (risk for T-014). First real app screen (the "vision version").
+- T-020 | M1 search, stats, settings (country logging part b) | BACKLOG | - | ui. After T-010.
+- T-021 | M1 quick pick, share image, back-up banner (part c) | BACKLOG | - | ui. After T-020. Adds share_plus.
 - T-011 | M1 sign-in and offline sync | BACKLOG | - | tdd, high
 - T-012 | M1 private photos | BACKLOG | - | ui, tdd
 - T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd
@@ -83,32 +92,38 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-016 | M0 own-drawn map spike (hybrid) | CANCELLED | ceo | 2026-11-29. Developer dropped it (not accurate, too costly). Code deleted. ui, high. Rollback: git tag checkpoint-mapbox-m0.
 - T-015 | Theme switch, glass-shatter transition | DONE | ceo | 2026-11-29. 32 tests. Raster p90 4 ms on S24+. Concept changed 3 times.
 
-## RESUME HERE (paused by the developer, 2026-12-01)
-All agents are stopped. No flutter, gradle or adb process runs. Done and approved: T-001, T-002, T-003, T-004, T-006, T-015, T-017, T-018. Cancelled: T-016.
-Git: tags `checkpoint-mapbox-m0` and `checkpoint-t017-built` exist. Everything after (T-004 B and C, T-005 work, T-017 final, T-018, the 3 DONE renames) is NOT committed (66 files). Ask the developer if a third checkpoint commit is wanted.
-1. T-005 (3D terrain route, Mapbox): status BLOCKED. Built (197 tests), UI and logic done. Device round 1 FAILED on 4 points (theme switch, start camera, repaint, black map at replay end); the Builder fixed them (hillshade added, replay zoom capped, `triggerRepaint`, serial style setup; causes of the theme bug and the black map are NOT proven). Round 2 device re-test did not start: the phone was locked, then not connected. To resume: developer connects the S24+ (USB debugging, unlocked, stay awake, plugged in); then SendMessage the tester (ac2484c9bcaf6b19e or a new tester) with the 8-step re-test in the ticket's history (theme switch x3 and during replay; start camera fit; terrain/exaggeration/pitch update without touch; hillshade relief at Kinabalu and Fuji dark and light; replay A and B plus 30 s: black map?; frame times + RAM + idle battery; light style on both routes). Also minor Designer fix: Replay stays enabled when there is no map (no-token build). Then reviewer, DEV_CHECKIN. Pass line: raster p90 about the Mapbox globe (7.9-9.0 ms); round 1 UI-thread p90 was 14-15 ms.
-2. Developer must read the Mapbox account usage page after the 3D test: do terrain tile requests show up? (free tier 100 MAU, D16).
-3. Then T-007 (M0 go/no-go report: stack choice, Mapbox cap, MapLibre flat, own-drawn dropped, Timeline iOS shape is a guess, Android Timeline not checked on a real export), then M1 tickets T-008..T-014 (all depend on T-007).
-4. Open decisions: Mapbox globe fill 110m vs 50m; Kosovo/CYN/SOL/IOA/ATC codes before real user data; shared marks across providers (D17, M1); production map needs a pattern or icon cue (hatch tokens exist); D14 items; legal check before public release (licences CC BY 3.0 geoBoundaries, CC BY 4.0 GeoNames, Natural Earth public domain).
-5. Deferred Recommendations list holds the T-002, T-015 polish items.
-Phone: if adb shows no device or the screen is locked, ask the developer; never try to unlock. Never print env.local.json (Mapbox pk. token). Tickets: edit only with the Edit tool.
+## RESUME HERE (handoff written 2026-12-02, after T-010)
+- Done: M0 complete (T-001..T-007, T-015, T-017, T-018, T-019; T-016 cancelled; M0 gate NOT MET but accepted, D18). M1 so far: T-009 (local DB, guest mode) and T-010 (first real app: map home, shared marks flat/globe, country sheet) DONE. All agents stopped.
+- Next: T-020 (`tickets/T-020-m1-search-stats-settings.md`: search, stats, territory switch, settings with the theme control, credits, delete all), then T-021 (quick pick, share image with `share_plus`, back-up banner). T-008 and T-011 are BLOCKED on ES4 (Supabase account); T-011 also needs ES5 (Google Cloud). Then T-012, T-013, T-014 (T-014 must depend on T-020: credits + `showLicensePage`).
+- Read first: this file, `LESSONS.md`, the T-020 ticket. T-010 ticket only if T-020 needs its notes (Plan has the shared T-010/T-020/T-021 design; `lib/app/` holds the shell, map tab, sheet, bootstrap).
+- Watch out: memory about 900 MB after the globe (dispose-globe mitigation for T-014); globe pole pale disc accepted (shortcut comment); no agent may run `dart format` on the project; `safeError` for every error log (no personal data in logs); TalkBack never tested (needs the developer); the phone DB holds test marks (some are the developer's own).
+- Git: tags `checkpoint-mapbox-m0`, `checkpoint-t017-built`, `checkpoint-t005-built`. Everything after the third tag (T-005 fixes, T-007, T-009, T-010, T-019, CLAUDE.md rules) is not committed until the developer says yes. Never commit `.shots$1.png` or env.local.json.
+- Phone: if adb shows no device or the screen is locked, ask the developer; never try to unlock. Never print env.local.json (Mapbox pk. token). Tickets: edit only with the Edit tool.
 
 ## External steps (developer does)
 <!-- ES1 | what | needed by tickets | todo/done -->
 - ES1 | Start Android emulator or connect phone with USB debugging (for screenshots) | UI tickets | todo
 - ES2 | Mapbox public token (pk.) saved in env.local.json (git-ignored). Mapbox account done, no card asked. | T-003 | done (pk. token present)
-- ES3 | Mapbox secret token (sk., DOWNLOADS:READ) in C:\Users\User\.gradle\gradle.properties, only if the build gives 401 | T-003 | todo (maybe)
+- ES3 | Mapbox secret token (sk., DOWNLOADS:READ) in C:\Users\User\.gradle\gradle.properties, only if the build gives 401 | T-003 | not needed (no 401)
+- ES4 | Supabase account (free plan), project created, URL and anon key in env.local.json (developer creates; CEO never creates accounts; never paste keys in chat) | T-008, T-011 | todo
+- ES5 | Google Cloud project and OAuth client for Google sign-in (check if a card is required; stop if yes) | T-011 | todo
+- ES6 | Read the Mapbox account usage page: do terrain tile requests show up? Developer said "not checked yet" (2026-12-01) | M0 report open item | todo
 
 ## Open Questions / Risks
 - Accounts the developer must create (free): Supabase, Mapbox (check card rule), Google Cloud (Google sign-in). The CEO never creates accounts.
 - Free tier limits may break sync or storage. See D8.
 
 ## Deferred Recommendations
+- T-005 (for M5 real flights): fix `legLine` in `lib/m0/route3d/route_data.dart` (about lines 209-213): a flight leg with 3 or more points crossing 180 gets a 360-degree jump at segment joins; carry the last unwrapped longitude forward (about 5 lines + 1 test). Minor: the "Terrain tiles are slow" note shows during replay B while terrain is visible; the theme test (`route3d_page_test.dart` line 263) tests a copy of the demo-screen code; hike line can hide behind the summit at pitch 60/75; the map renders at idle (battery cost unmeasured).
 - T-004 Part A (decide at Part B check-in): auto-fill `legacy_ids` in fetch_adm2.mjs (about 40 lines + 1 test). Minor: stream size cap in common.mjs, fetchDate in BRN sites asset, missing BRN_vor sha, doubled .gitignore block, add "simplified" to MYS credit, test JS fnv1a equals Dart areaId, S24+ load time.
 - T-015: lite mode never turns on by itself (no weak-phone test). Old overlay snaps away on a tap during a run. Capture frame has a 28-31 ms build spike (hidden by overlay). System dark-mode toggle while app runs not tested.
 - T-002: align helper text, error text and text buttons flush left (now 16 dp indent). Spinner faint in light mode. No tests for focus ring, hover, reduce-motion, fullWidth button.
 
 ## Changelog (latest 10 only)
+- 2026-12-02: T-010 DONE. First real app: map home, shared marks flat/globe, country sheet. Error logs are private (safeError). Next: T-020 (search, stats, settings).
+- 2026-12-01: T-009 DONE. Local DB (drift) and guest mode. T-019 DONE (globe fill 50m). Next: T-010 (country logging screen). T-008 waits for the Supabase account (ES4).
+- 2026-12-01: T-007 DONE. M0 report: GO WITH CONDITIONS, gate NOT MET but accepted. Stack kept (D18). M1 starts: T-009 and T-019 now; T-008 waits for the Supabase account (ES4).
+- 2026-12-01: T-005 DONE. 3D terrain route on Mapbox (4 device rounds). Next: T-007 (M0 go/no-go report). Mapbox usage page still to read.
 - 2026-11-30: T-018 DONE. Automatic old-to-new area ID map (`legacy_ids`) when area data updates (CITY-08). T-005 device re-test waits for an unlocked phone.
 - 2026-11-30: T-004 DONE. Areas on the flat MapLibre map; edges equal the NE 50m shape; missed islands kept as land-coloured extras (developer rule). T-018 (legacy IDs) created.
 - 2026-11-30: T-017 DONE. Flat map = MapLibre with own style (offline, no cap). Globe = Mapbox (D17).

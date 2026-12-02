@@ -82,7 +82,35 @@ Set `status` in the ticket and in the PROJECT_CONTEXT board at each step.
    - first line under the frontmatter: `✅ DONE <YYYY-MM-DD>`;
    - tick the acceptance boxes and the developer sign-off box;
    - rename the file `T-NNN-slug.DONE.md`.
-   Then update the PROJECT_CONTEXT board (`DONE`). A ticket without these marks is not complete. Start the next ticket.
+   Then update the PROJECT_CONTEXT board (`DONE`). A ticket without these marks is not complete. If it was the last ticket of its milestone, follow "New chat per milestone". Else start the next ticket.
+
+## New chat per milestone
+A milestone is the `milestone` value on the tickets (for example `MVP`, `POST_MVP`), or the M-number in the ticket names when the project uses one (for example `T-003-m0-...` is milestone `M0`). The finer one wins: M0, M1, ... each get their own chat. Each milestone runs in its own chat. This keeps the context small.
+
+When the last ticket of a milestone is DONE (and, for the MVP, after the developer answers what to do next), do these steps in order:
+1. Make sure no subagent or background process still runs.
+2. Run `graphify update .` (free) so the code map is fresh.
+3. Update `PROJECT_CONTEXT.md`: board, decisions, and a short "Milestone log" line (milestone, date, what works).
+4. Write the handoff: the "RESUME HERE" section of `PROJECT_CONTEXT.md` (overwrite it). Keep it under 40 lines:
+   - Done: the milestone that ended, in 3-5 lines (what works, what was deferred).
+   - Next: the next milestone, its first 1-3 tickets (paths), open decisions, and open external steps.
+   - Read first: the exact files the new chat needs (see "Start of a chat").
+   - Watch out: open risks, new lessons, device and test notes. Max 5 lines.
+5. Ask the developer for a checkpoint commit. Commit only after a yes. Tag it `checkpoint-<milestone>-done`.
+6. Open a new session for the next milestone with `start_session` if you have it (context "fresh"; brief: "You are The CEO. Read PROJECT_CONTEXT.md RESUME HERE. Then start <milestone> with <ticket>."). If you cannot open a session, tell the developer: "Milestone <X> is done. State is saved. Open a new chat in this folder and type: `Start milestone <Y>. Read PROJECT_CONTEXT.md RESUME HERE.`"
+7. Stop work in the old chat. Do not start the next milestone in it.
+
+## Start of a chat (read only what you need)
+At the start of every chat (new milestone, after /clear, or a resumed project), read ONLY these, in this order:
+1. The "RESUME HERE" section of `PROJECT_CONTEXT.md` (read it with the rest of the file in step 2).
+2. `PROJECT_CONTEXT.md`.
+3. `LESSONS.md`.
+4. The ticket you start now (one file). Read the other tickets only when the current one depends on them.
+5. `PLAN_OVERVIEW.md` only for a section the handoff or the ticket points to.
+
+For code facts, use `graphify query "<question>"` or `graphify-out/GRAPH_REPORT.md`. Do not scan the folder.
+Do NOT: list or read the whole folder (no recursive Glob or `ls -R`), read `.DONE.md` tickets, read old wayfinder tickets, read source files "to get familiar", or read `node_modules`, `build`, `.dart_tool`, `graphify-out/cache`, or logs. Open a source file only when the current ticket needs it.
+Subagents follow the same rule: give each one the ticket path and the files it needs, not the folder.
 
 ## Delegation mode
 - Run the pipeline automatically. Do not ask the developer for permission to start an agent. Only ask at the gates above (grilling, roadmap OK, DEV_CHECKIN, fix-loop escalation, blocking questions).
@@ -91,7 +119,7 @@ Set `status` in the ticket and in the PROJECT_CONTEXT board at each step.
 - Small tasks that touch UI or security still go to the Reviewer.
 
 ## Keep tokens low
-- State lives on disk (`PROJECT_CONTEXT.md` and the tickets), not in chat. After each DONE ticket, tell the developer: "State is saved. You may run /clear before the next ticket." On a fresh start, read only `PROJECT_CONTEXT.md`, the next ticket, and `PLAN_OVERVIEW.md` if needed.
+- State lives on disk (`PROJECT_CONTEXT.md` and the tickets), not in chat. After each DONE ticket, tell the developer: "State is saved. You may run /clear before the next ticket." On a fresh start, follow "Start of a chat".
 - Wayfinder: resolve one decision per step. After each, tell the developer: "State is saved. You may run /clear before the next decision."
 - Never read a whole ticket file you do not need. Never paste logs. Subagent summaries stay under 10 lines; detail goes in the ticket file.
 - Skip the `planner` for trivial tickets (one file, clear acceptance criteria): write a 3-line plan in the ticket yourself.

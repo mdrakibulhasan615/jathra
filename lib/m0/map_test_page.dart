@@ -54,7 +54,8 @@ class _MapTestPageState extends State<MapTestPage> {
   bool _globe = true;
   String? _areaIso; // null = Country view
   bool _lastApprox = false;
-  final _status = <String, Status>{};
+  final _status = <String, Status>{}; // countries
+  final _areaStatus = <String, Status>{};
   String? _lastTap;
   final _raster = <double>[];
   FrameStats _stats = FrameStats(const []);
@@ -102,6 +103,7 @@ class _MapTestPageState extends State<MapTestPage> {
       _kind = k;
       _probe = p;
       _status.clear();
+      _areaStatus.clear();
       _lastTap = null;
       _raster.clear();
       _stats = FrameStats(const []);
@@ -119,26 +121,25 @@ class _MapTestPageState extends State<MapTestPage> {
     _probe?.setProjection(g);
   }
 
-  Status _advance(String id) {
-    final cur = _status[id] ?? Status.unmarked;
-    return _status[id] = _cycle[(_cycle.indexOf(cur) + 1) % _cycle.length];
+  Status _advance(Map<String, Status> m, String id) {
+    final cur = m[id] ?? Status.unmarked;
+    return m[id] = _cycle[(_cycle.indexOf(cur) + 1) % _cycle.length];
   }
 
   void _onTap(String iso3) {
-    late Status next;
     setState(() {
-      next = _advance(iso3);
+      final next = _advance(_status, iso3);
       _lastTap = '$iso3: ${_names[next]}';
       _lastApprox = false;
     });
-    _probe?.setStatus(iso3, next);
+    _probe?.setStatuses(Map.of(_status));
   }
 
   void _onAreaTap(AreaTap t) {
     if (_areaIso == null) return;
     late Status next;
     setState(() {
-      next = _advance(t.id);
+      next = _advance(_areaStatus, t.id);
       _lastTap = '${t.name}: ${_names[next]}';
       _lastApprox = t.approximate;
     });

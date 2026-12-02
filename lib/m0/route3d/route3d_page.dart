@@ -22,6 +22,7 @@ class _Route3dPageState extends State<Route3dPage> {
   bool _terrain = true;
   double _exaggeration = 1.5;
   double _pitch = 60;
+  String? _dismissed; // note text the user closed.
   final _raster = <double>[];
   final _ui = <double>[];
   FrameStats _rasterStats = FrameStats(const []);
@@ -96,25 +97,48 @@ class _Route3dPageState extends State<Route3dPage> {
       body: SafeArea(
         child: Column(
           children: [
-            ValueListenableBuilder<String?>(
-              valueListenable: ctl.error,
-              builder: (_, msg, _) => msg == null
-                  ? const SizedBox.shrink()
-                  : _Banner(msg, error: true),
-            ),
-            ValueListenableBuilder<String?>(
-              valueListenable: ctl.note,
-              builder: (_, msg, _) =>
-                  msg == null ? const SizedBox.shrink() : _Banner(msg),
-            ),
             Expanded(
               child: ColoredBox(
                 color: c.surface,
-                child: RepaintBoundary(child: ctl.buildMap(context)),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: RepaintBoundary(child: ctl.buildMap(context)),
+                    ),
+                    // Overlay: a banner never takes height from the map.
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      child: Column(
+                        children: [
+                          ValueListenableBuilder<String?>(
+                            valueListenable: ctl.error,
+                            builder: (_, msg, _) => msg == null
+                                ? const SizedBox.shrink()
+                                : _Banner(msg, error: true),
+                          ),
+                          ValueListenableBuilder<String?>(
+                            valueListenable: ctl.note,
+                            builder: (_, msg, _) =>
+                                msg == null || msg == _dismissed
+                                ? const SizedBox.shrink()
+                                : _Banner(
+                                    msg,
+                                    onClose: () =>
+                                        setState(() => _dismissed = msg),
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: h * .5),
+              // Small panel: the map keeps at least 45% of the height (banners overlay it).
+              constraints: BoxConstraints(maxHeight: h * .44),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: c.background,
@@ -129,12 +153,8 @@ class _Route3dPageState extends State<Route3dPage> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Pinned: route, replay, stop and theme stay reachable.
-                        // Very large text: scrolls inside its cap; the lower area keeps 120 dp.
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: math.max(h * .5 - 120, h * .25),
-                          ),
+                        // One scroll area: header, then controls. Stats stay pinned below.
+                        Flexible(
                           child: SingleChildScrollView(
                             padding: EdgeInsets.fromLTRB(
                               pad,
@@ -142,7 +162,10 @@ class _Route3dPageState extends State<Route3dPage> {
                               pad,
                               Space.s8,
                             ),
-                            child: ListenableBuilder(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ListenableBuilder(
                               listenable: Listenable.merge([
                                 ctl.routes,
                                 ctl.selectedRouteId,
@@ -182,10 +205,34 @@ class _Route3dPageState extends State<Route3dPage> {
                                             variant: AppButtonVariant.secondary,
                                             onPressed: ctl.stop,
                                           )
-                                        : AppButton(
-                                            label: 'Replay',
-                                            icon: Icons.play_arrow_rounded,
-                                            onPressed: ctl.replay,
+                                        : ValueListenableBuilder<bool>(
+                                            valueListenable: ctl.ready,
+                                            builder: (_, ok, _) => Tooltip(
+                                              message: ok
+                                                  ? 'Replay the route'
+                                                  : 'Map is not ready',
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  AppButton(
+                                                    label: 'Replay',
+                                                    icon:
+                                                        Icons.play_arrow_rounded,
+                                                    onPressed: ok
+                                                        ? ctl.replay
+                                                        : null,
+                                                  ),
+                                                  if (!ok)
+                                                    Text(
+                                                      'Map not ready',
+                                                      style: AppType.label
+                                                          .copyWith(
+                                                            color: c.textMuted,
+                                                          ),
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
                                           ),
                                   ),
                                   Builder(
@@ -206,19 +253,7 @@ class _Route3dPageState extends State<Route3dPage> {
                                 ],
                               ),
                             ),
-                          ),
-                        ),
-                        Flexible(
-                          child: SingleChildScrollView(
-                            padding: EdgeInsets.fromLTRB(
-                              pad,
-                              Space.s8,
-                              pad,
-                              pad,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
+                                const SizedBox(height: Space.s8),
                                 _SwitchRow(
                                   label: 'Terrain',
                                   value: _terrain,
@@ -254,15 +289,14 @@ class _Route3dPageState extends State<Route3dPage> {
                                 ),
                                 const SizedBox(height: Space.s8),
                                 const _Legend(),
-                                const SizedBox(height: Space.s16),
-                                _StatsCard(
-                                  raster: _rasterStats,
-                                  ui: _uiStats,
-                                  onClear: _clear,
-                                ),
                               ],
                             ),
                           ),
+                        ),
+                        _StatsCard(
+                          raster: _rasterStats,
+                          ui: _uiStats,
+                          onClear: _clear,
                         ),
                       ],
                     ),
@@ -278,9 +312,10 @@ class _Route3dPageState extends State<Route3dPage> {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner(this.message, {this.error = false});
+  const _Banner(this.message, {this.error = false, this.onClose});
   final String message;
   final bool error;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -289,26 +324,48 @@ class _Banner extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       container: true,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(Space.s12),
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(tone.withValues(alpha: .12), c.surface),
-          border: Border(bottom: BorderSide(color: tone, width: 2)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              error ? Icons.error_outline_rounded : Icons.info_outline_rounded,
-              size: Space.iconSize,
-              color: tone,
-            ),
-            const SizedBox(width: Space.s12),
-            Expanded(
-              child: Text(message, style: AppType.body.copyWith(color: c.text)),
-            ),
-          ],
+      child: ConstrainedBox(
+        // Max height: a long message must not squash the map.
+        constraints: const BoxConstraints(maxHeight: Space.minTapTarget + 2),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.only(left: Space.s12),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(tone.withValues(alpha: .12), c.background),
+            border: Border(bottom: BorderSide(color: tone, width: 2)),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                error
+                    ? Icons.error_outline_rounded
+                    : Icons.info_outline_rounded,
+                size: Space.iconSize,
+                color: tone,
+              ),
+              const SizedBox(width: Space.s12),
+              Expanded(
+                child: Text(
+                  message,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.label.copyWith(color: c.text),
+                ),
+              ),
+              if (onClose != null)
+                IconButton(
+                  tooltip: 'Close',
+                  icon: const Icon(Icons.close_rounded),
+                  constraints: const BoxConstraints.tightFor(
+                    width: Space.minTapTarget,
+                    height: Space.minTapTarget,
+                  ),
+                  onPressed: onClose,
+                )
+              else
+                const SizedBox(width: Space.s12),
+            ],
+          ),
         ),
       ),
     );
@@ -468,33 +525,53 @@ class _StatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+    final pad = Space.screenPadding(MediaQuery.sizeOf(context).width);
     final num = AppType.label.copyWith(
       color: c.text,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    String ms(double v) => '${v.toStringAsFixed(1)} ms';
-    Widget rows(String name, FrameStats s) => Padding(
-      padding: const EdgeInsets.only(bottom: Space.s8),
-      child: Text(
-        '$name, last ${s.count} frames\n'
-        'p50 ${ms(s.p50)}   p90 ${ms(s.p90)}   p99 ${ms(s.p99)}\n'
-        'Janky: ${s.over16} over 16.7 ms, ${s.over8} over 8.3 ms',
-        style: num,
-      ),
+    String ms(double v) => v.toStringAsFixed(1);
+    Widget rows(String name, FrameStats s) => Text(
+      '$name, ${s.count} frames\n'
+      'p50 ${ms(s.p50)}  p90 ${ms(s.p90)}  p99 ${ms(s.p99)} ms\n'
+      '>16.7 ms: ${s.over16}   >8.3 ms: ${s.over8}',
+      style: num,
     );
-    return AppCard(
-      title: 'Frame time',
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          rows('Raster', raster),
-          rows('UI thread', ui),
-          AppButton(
-            label: 'Clear stats',
-            variant: AppButtonVariant.text,
-            onPressed: onClear,
-          ),
-        ],
+    // Pinned, always visible: this is the key measurement.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.outline)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(left: pad, top: Space.s8, bottom: Space.s8),
+        child: Row(
+          children: [
+            Expanded(
+              // Debug numbers: text scale is capped so both rows always fit.
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    rows('Raster', raster),
+                    const SizedBox(height: Space.s4),
+                    rows('UI thread', ui),
+                  ],
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Clear stats',
+              icon: const Icon(Icons.delete_sweep_outlined),
+              constraints: const BoxConstraints.tightFor(
+                width: Space.minTapTarget,
+                height: Space.minTapTarget,
+              ),
+              onPressed: onClear,
+            ),
+          ],
+        ),
       ),
     );
   }

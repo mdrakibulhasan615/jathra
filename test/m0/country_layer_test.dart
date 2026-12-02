@@ -42,24 +42,22 @@ void main() {
     });
   });
 
-  for (final asset in [countriesAsset, countries50mAsset]) {
-    test('bundled asset $asset: every feature gets a unique iso3', () {
-      final raw = File(asset).readAsStringSync();
-      final before = (jsonDecode(raw)['features'] as List).length;
-      final out = jsonDecode(prepareCountries(raw)) as Map<String, Object?>;
-      final codes = [
-        for (final f in out['features'] as List)
-          f['properties']['iso3'] as String,
-      ];
-      expect(codes.length, before);
-      expect(codes.toSet().length, codes.length);
-      expect(codes, containsAll(['FRA', 'NOR', 'MYS', 'IDN', 'RUS', 'FJI']));
-      expect(codes, isNot(contains('-99')));
-      if (asset == countries50mAsset) {
-        expect(codes, containsAll(['KOS', 'CYN', 'SOL', 'IOA', 'ATC', 'AUS']));
-      }
-    });
-  }
+  test('bundled 50m asset: every feature gets a unique iso3', () {
+    final raw = File(countries50mAsset).readAsStringSync();
+    final before = (jsonDecode(raw)['features'] as List).length;
+    final prepared = prepareCountries(raw);
+    // ignore: avoid_print
+    print('prepared 50m size: ${prepared.length} bytes (raw ${raw.length})');
+    final out = jsonDecode(prepared) as Map<String, Object?>;
+    final codes = [
+      for (final f in out['features'] as List) f['properties']['iso3'] as String,
+    ];
+    expect(codes.length, before);
+    expect(codes.toSet().length, codes.length);
+    expect(codes, containsAll(['FRA', 'NOR', 'MYS', 'IDN', 'RUS', 'FJI']));
+    expect(codes, isNot(contains('-99')));
+    expect(codes, containsAll(['KOS', 'CYN', 'SOL', 'IOA', 'ATC', 'AUS']));
+  });
 
   test('fillOpacityExpression: only marked countries fill, unmarked is transparent', () {
     expect(fillOpacityExpression({}), ['literal', 0]);

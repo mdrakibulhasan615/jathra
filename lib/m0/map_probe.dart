@@ -8,8 +8,11 @@ abstract class MapProbe {
   /// true = globe, false = flat map.
   void setProjection(bool globe);
 
-  /// Colour one country by its ISO_A3 code.
-  void setStatus(String iso3, Status status);
+  /// Replaces all country colours. Key = ISO_A3 code. Absent or unmarked = no colour.
+  void setStatuses(Map<String, Status> statuses);
+
+  /// Moves the camera to a point. No-op before the map exists.
+  void focus(double lon, double lat, double zoom);
 
   /// ISO_A3 code of a tapped country. Not emitted for an ocean tap.
   Stream<String> get onCountryTap;
