@@ -1,7 +1,7 @@
 ﻿---
 id: T-008
 title: m1-database-and-access-rules
-status: BLOCKED
+status: BACKLOG
 milestone: MVP
 complexity: high
 tdd: true

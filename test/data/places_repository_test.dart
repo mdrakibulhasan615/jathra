@@ -363,11 +363,15 @@ void main() {
     });
 
     test('5000 pairs in one transaction under 300 ms', () async {
-      await db.batch((b) => b.insertAll(db.areaMarks, [
+      Future<void> seed(String p) => db.batch((b) => b.insertAll(db.areaMarks, [
             for (var i = 0; i < 5000; i++)
               AreaMarksCompanion.insert(
-                  id: 'mark:o$i', areaId: 'o$i', countryId: 'MYS', status: PlaceStatus.been, updatedAt: DateTime.utc(2026)),
+                  id: 'mark:$p$i', areaId: '$p$i', countryId: 'MYS', status: PlaceStatus.been, updatedAt: DateTime.utc(2026)),
           ]));
+      // Untimed warm-up on separate ids: the JIT and SQLite are warm before the timed run.
+      await seed('w');
+      expect((await repo.remapAreaIds({for (var i = 0; i < 5000; i++) 'w$i': 'v$i'})).remapped, 5000);
+      await seed('o');
       final sw = Stopwatch()..start();
       final r = await repo.remapAreaIds({for (var i = 0; i < 5000; i++) 'o$i': 'n$i'});
       expect(r.remapped, 5000);
@@ -376,6 +380,15 @@ void main() {
   });
 
   test('performance: 1000 marks insert + list + stats under 1 s', () async {
+    // Untimed warm-up on a fresh DB: the JIT and SQLite are warm before the timed run.
+    final warm = await memDb(countries: smallFixture());
+    final warmRepo = DriftPlacesRepository(warm, now: fakeClock());
+    for (var i = 0; i < 1000; i++) {
+      await warmRepo.setAreaStatus('A$i', 'MYS', PlaceStatus.been);
+    }
+    await warmRepo.list();
+    await warmRepo.watchStats().first;
+    await warm.close();
     final sw = Stopwatch()..start();
     for (var i = 0; i < 1000; i++) {
       await repo.setAreaStatus('A$i', 'MYS', PlaceStatus.been);

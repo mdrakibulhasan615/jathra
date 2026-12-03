@@ -43,3 +43,6 @@ env.local.json
 # Geo tool npm packages (T-004 Part C)
 tool/geo/node_modules/
 .refs/
+
+# Wayfinder prototypes (separate apps + raw map data, ~10 GB). Approved spec copied to wayfinder/glass-redesign/SPEC.md.
+wayfinder/glass-redesign/proto/

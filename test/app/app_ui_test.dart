@@ -9,7 +9,6 @@ import 'package:summit_tracker/app/map/country_sheet_rules.dart';
 import 'package:summit_tracker/app/map/map_tab_view.dart';
 import 'package:summit_tracker/app/shell.dart';
 import 'package:summit_tracker/data/place_status.dart';
-import 'package:summit_tracker/design/components/app_button.dart';
 import 'package:summit_tracker/design/theme.dart';
 
 Widget app(Widget home, {double scale = 1}) => MaterialApp(
@@ -72,14 +71,8 @@ void main() {
       app(
         const Shell(
           mapTab: Counter(),
-          statsTab: PlaceholderTab(
-            title: 'Stats',
-            text: 'Coming in the next step',
-          ),
-          settingsTab: PlaceholderTab(
-            title: 'Settings',
-            text: 'Coming in the next step',
-          ),
+          statsTab: Text('stats body'),
+          settingsTab: Text('settings body'),
         ),
       ),
     );
@@ -91,7 +84,7 @@ void main() {
     expect(find.text('count 1'), findsOneWidget);
     await t.tap(find.text('Settings'));
     await t.pumpAndSettle();
-    expect(find.text('Coming in the next step'), findsOneWidget);
+    expect(find.text('settings body'), findsOneWidget);
     await t.tap(find.text('Map'));
     await t.pumpAndSettle();
     expect(find.text('count 1'), findsOneWidget);
@@ -315,29 +308,6 @@ void main() {
       expect(find.text('Japan'), findsOneWidget);
       expect(find.byKey(const Key('country-sheet-JPN')), findsOneWidget);
     });
-  });
-
-  testWidgets('placeholder tab: action button is a normal height', (t) async {
-    small(t);
-    await t.pumpWidget(
-      app(
-        PlaceholderTab(
-          title: 'Settings',
-          text: 'Settings come in a later version.',
-          action: AppButton(
-            label: 'Debug screens (M0)',
-            icon: Icons.bug_report_outlined,
-            variant: AppButtonVariant.secondary,
-            onPressed: () {},
-          ),
-        ),
-        scale: 1.3,
-      ),
-    );
-    final size = t.getSize(find.byType(AppButton));
-    expect(size.height, lessThanOrEqualTo(60));
-    expect(size.height, greaterThanOrEqualTo(48));
-    expect(t.takeException(), isNull);
   });
 
   testWidgets('bootstrap error: retry', (t) async {

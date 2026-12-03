@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 
 const SRC = 'assets/m0/ne_50m_admin_0_countries.geojson';
 const OUT = 'assets/geo/countries.v1.json';
+const CENTERS_OUT = 'assets/geo/country_centers.v1.json'; // {iso3: [lon, lat, zoom]} for search (T-020)
 
 // 193 UN member states (ISO3). Typed by hand: NE has no UN flag.
 const UN = `AFG ALB DZA AND AGO ATG ARG ARM AUS AUT AZE BHS BHR BGD BRB BLR BEL BLZ BEN BTN BOL BIH BWA BRA BRN BGR BFA BDI
@@ -73,6 +74,17 @@ if (bad.length) fail(`rows keep the continent "Seven seas": ${bad.join(' ')}; ad
 const n = rows.filter((r) => r.counts_by_default).length;
 if (n !== 197) fail(`counts_by_default is ${n}, need 197`);
 
+const centers = rows.map(({ iso3 }) => {
+  const p = byId.get(iso3);
+  // NE label point: inside the main land, so no overseas-bbox or 180° problems.
+  if (![p.LABEL_X, p.LABEL_Y, p.MIN_LABEL].every(Number.isFinite)) fail(`no label point for ${iso3}`);
+  const zoom = Math.min(7, Math.max(2, p.MIN_LABEL + 0.5));
+  return `"${iso3}":[${+p.LABEL_X.toFixed(4)},${+p.LABEL_Y.toFixed(4)},${+zoom.toFixed(1)}]`;
+});
+const centersText = '{\n' + centers.join(',\n') + '\n}\n'; // rows are sorted, so the keys are sorted
+writeFileSync(CENTERS_OUT, centersText);
+
 const text = '[\n' + rows.map((r) => ' ' + JSON.stringify(r)).join(',\n') + '\n]\n';
 writeFileSync(OUT, text);
 console.log(`${rows.length} rows, ${n} counted, sha256 ${createHash('sha256').update(text).digest('hex')}`);
+console.log(`${centers.length} centers, sha256 ${createHash('sha256').update(centersText).digest('hex')}`);

@@ -21,6 +21,12 @@ class SettingsService {
   Future<void> setIncludeTerritories(bool v) =>
       _set('include_territories', '$v');
 
+  /// Sends the current value, then each change. Missing row = false.
+  Stream<bool> watchIncludeTerritories() =>
+      (_db.select(_db.meta)..where((m) => m.key.equals('include_territories')))
+          .watchSingleOrNull()
+          .map((m) => m?.value == 'true');
+
   Future<bool> get quickPickDone async =>
       await _get('quick_pick_done') == 'true';
   Future<void> setQuickPickDone(bool v) => _set('quick_pick_done', '$v');

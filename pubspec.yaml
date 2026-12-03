@@ -14,6 +14,7 @@ dependencies:
   mapbox_maps_flutter: ^3.36.0
   maplibre: ^0.4.0
   material_ui: ^1.1.0
+  share_plus: ^13.3.1
   uuid: ^4.6.0
 
 dev_dependencies:
@@ -34,6 +35,9 @@ flutter:
     - assets/geo/SOURCES.json
     # T-009. Country list made by scripts/build_countries.mjs from NE 50m.
     - assets/geo/countries.v1.json
+    - assets/geo/country_centers.v1.json
+    # T-021. Share image shapes: NE 50m simplified by scripts/build_world_simple.mjs.
+    - assets/geo/world_simple.v1.json
     # T-017. Natural Earth 50m countries (public domain). Source and sha256: assets/m0/SOURCES.md.
     - assets/m0/ne_50m_admin_0_countries.geojson
     - assets/m0/maplibre_style_light.json

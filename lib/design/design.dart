@@ -3,6 +3,7 @@ export 'components/app_card.dart';
 export 'components/app_scaffold.dart';
 export 'components/app_text_field.dart';
 export 'components/status_chip.dart';
+export 'components/theme_switch.dart';
 export 'components/shatter_transition.dart';
 export 'demo/design_demo_screen.dart';
 export 'theme.dart';

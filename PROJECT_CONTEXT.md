@@ -25,6 +25,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 
 ## Wayfinder map
 <!-- Path of the active map, e.g. wayfinder/<effort>/MAP.md. Empty if wayfinder is not in use. -->
+- `wayfinder/glass-redesign/MAP.md` (2026-12-03): dark liquid-glass redesign + green map. Open: glass recipe, green map look, font, design system spec, green map data, rollout.
 
 ## Decisions (settled in grilling)
 - D1: MVP = M0 + M1. M2-M5 and iOS are POST_MVP.
@@ -45,6 +46,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - D17 (2026-11-30, supersedes the "Mapbox only" part of D16): FLAT map = MapLibre with our own style (offline, no user cap, fastest: p90 4.6 ms). GLOBE = Mapbox (the only option with a globe on Android). The globe screen is the only place that starts the Mapbox SDK, so only users who open the globe count towards the 100 MAU cap. Rule for M1: marks (statuses) must be one shared state, not per provider (today they reset when the provider switches). 3D terrain route (T-005) stays on Mapbox. Districts (T-004 Part B) go on the flat MapLibre map first. Mapbox fill is still 110m: decide later whether to use 50m on the globe too.
 - D18 (2026-12-01, M0 report T-007): KEEP the stack (Flutter, Supabase, Mapbox for globe and 3D, MapLibre flat, RevenueCat, local DB). The unmet M0 gate is ACCEPTED: iOS waived (D2), real Timeline import moved to M5; the real Android Timeline export is needed before M5 (private, never in git). Mapbox: stay under 100 MAU for the beta; decide about a card before the public release. Globe fill: switch to 50m if it does not match the basemap (it does not: T-019). Codes for Kosovo, North Cyprus, Somaliland and two territories (KOS, CYN, SOL, IOA, ATC): decide in T-009. M1 starts; T-008 waits for the Supabase account (ES4).
 - D19 (2026-12-01, T-009): default country total is 197 = 193 UN members + Vatican + Palestine + Taiwan (TWN) + Kosovo (KOS). Northern Cyprus (CYN), Somaliland (SOL), Indian Ocean Territories (IOA), Ashmore and Cartier (ATC) and other territories count only with the "include territories" switch. Antarctica is not in the total. Ids are kept forever. Local DB: drift (SQLite), `dirty` flag + soft delete for sync (T-011). Guest back-up prompt: at 10 entries, then again after each 10 more after "not now".
+- D20 (2026-12-03, grilling): redesign to a dark liquid-glass style (developer's Instagram references); dark only (light theme, theme switch and T-015 transition go); whole app; font Outfit (OFL, 200-500) replaces Inter (D11 font part superseded); bottom glass pill (3 tabs) + round glass map buttons; Phosphor light icons; third map look = dark green/grey terrain on MapLibre (bundled NASA/NE raster + Mapterhorn hillshade). Built inside the MVP before T-014. Details: `wayfinder/glass-redesign/MAP.md`.
 - D14: Still OPEN (not blocking MVP): app name, lifetime purchase, free Timeline trip vs 3 trips, free view of Premium friend's city view, challenge list rules, summit rule, equal-height rank rule, trip visibility levels, minimum age (PROPOSED 13, legal check before public release), Year in review milestone.
 
 ## Design references
@@ -78,12 +80,12 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-005 | M0 3D terrain route | DONE | ceo | 2026-12-01. 208 tests. Terrain + hillshade + route + replay on Mapbox. Raster p90 4.6-8.0 ms, UI p90 up to 13 ms (idle). Video: possible by screen record. RAM page-bound. Usage page not read yet.
 - T-006 | M0 Timeline parsers | DONE | ceo | 2026-11-29. 52 tests. iOS shape is a guess. Android shape not checked on a real export.
 - T-007 | M0 report: stack go/no-go | DONE | ceo | 2026-12-01. Report: GO WITH CONDITIONS; M0 gate NOT MET (no trip imported and shown, iOS untested): accepted by the developer. Stack kept (D18).
-- T-008 | M1 database schema and access rules | BLOCKED | ceo | tdd, high. Needs ES4 (Supabase account, developer).
+- T-008 | M1 database schema and access rules | BACKLOG | ceo | tdd, high. ES4 done 2026-12-03.
 - T-009 | M1 local database and guest mode | DONE | ceo | 2026-12-01. 267 tests. drift local DB, guest mode, 197 countries (D19), phone smoke PASS. Notes in the ticket for T-010, T-011, T-013.
 - T-019 | M1 Mapbox globe fill: 50m shapes | DONE | ceo | 2026-12-01. 207 tests. Globe and flat Mapbox use NE 50m (2.27 MB prepared). Load 1.4-1.65 s cold. Globe idle p90 9.8 ms (110m was 9.7): device drift; baseline now about 9.8.
 - T-010 | M1 country logging and stats | DONE | ceo | 2026-12-02. Part a of 3: shell, shared marks (D17), tap, country sheet. 306 tests. Flat map: no rotate/tilt. Globe pole: small pale disc (accepted shortcut). Memory about 900 MB after the globe (risk for T-014). First real app screen (the "vision version").
-- T-020 | M1 search, stats, settings (country logging part b) | BACKLOG | - | ui. After T-010.
-- T-021 | M1 quick pick, share image, back-up banner (part c) | BACKLOG | - | ui. After T-020. Adds share_plus.
+- T-020 | M1 search, stats, settings (country logging part b) | DONE | ceo | 2026-12-03. 341 tests. Search, stats tab, settings tab, credits, delete all. 3 fix loops (screenshots, old timing tests got a warm-up). Shots: `.shots/t20_*.png` (`flutter test test/app/t020_shots_test.dart --dart-define=SHOTS=true`).
+- T-021 | M1 quick pick, share image, back-up banner (part c) | DONE | ceo | 2026-12-03. 379 tests. Quick pick, share image (share_plus 13.3.1), back-up banner. AppScope moved above the Navigator.
 - T-011 | M1 sign-in and offline sync | BACKLOG | - | tdd, high
 - T-012 | M1 private photos | BACKLOG | - | ui, tdd
 - T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd
@@ -94,18 +96,19 @@ MVP = M0 (prototype) + M1 (core). Android only.
 
 ## RESUME HERE (handoff written 2026-12-02, after T-010)
 - Done: M0 complete (T-001..T-007, T-015, T-017, T-018, T-019; T-016 cancelled; M0 gate NOT MET but accepted, D18). M1 so far: T-009 (local DB, guest mode) and T-010 (first real app: map home, shared marks flat/globe, country sheet) DONE. All agents stopped.
-- Next: T-020 (`tickets/T-020-m1-search-stats-settings.md`: search, stats, territory switch, settings with the theme control, credits, delete all), then T-021 (quick pick, share image with `share_plus`, back-up banner). T-008 and T-011 are BLOCKED on ES4 (Supabase account); T-011 also needs ES5 (Google Cloud). Then T-012, T-013, T-014 (T-014 must depend on T-020: credits + `showLicensePage`).
+- Update 2026-12-03: T-020 and T-021 DONE. Glass redesign map DONE (`wayfinder/glass-redesign/MAP.md`, spec `wayfinder/glass-redesign/SPEC.md`). Checkpoint tag `checkpoint-t021-done`. Next: write T-022..T-026 (glass redesign) from D-006, then T-022. Prototypes (git-ignored) in `wayfinder/glass-redesign/proto/` hold the shader, components and green map tools to copy from.
+- Old next (done): T-021 (quick pick, share image with `share_plus`, back-up banner). T-008 is now free (ES4 done 2026-12-03). T-011 still needs ES5 (Google Cloud). Then T-012, T-013, T-014 (T-014 must depend on T-020: credits + `showLicensePage`).
 - Read first: this file, `LESSONS.md`, the T-020 ticket. T-010 ticket only if T-020 needs its notes (Plan has the shared T-010/T-020/T-021 design; `lib/app/` holds the shell, map tab, sheet, bootstrap).
 - Watch out: memory about 900 MB after the globe (dispose-globe mitigation for T-014); globe pole pale disc accepted (shortcut comment); no agent may run `dart format` on the project; `safeError` for every error log (no personal data in logs); TalkBack never tested (needs the developer); the phone DB holds test marks (some are the developer's own).
-- Git: tags `checkpoint-mapbox-m0`, `checkpoint-t017-built`, `checkpoint-t005-built`. Everything after the third tag (T-005 fixes, T-007, T-009, T-010, T-019, CLAUDE.md rules) is not committed until the developer says yes. Never commit `.shots$1.png` or env.local.json.
+- Git: latest tag `checkpoint-t010-done` (commit 722d377: M0 done, T-009, T-010, T-019, CLAUDE.md rules). Only this note edit comes after it. Never commit `.shots$1.png` or env.local.json.
 - Phone: if adb shows no device or the screen is locked, ask the developer; never try to unlock. Never print env.local.json (Mapbox pk. token). Tickets: edit only with the Edit tool.
 
 ## External steps (developer does)
 <!-- ES1 | what | needed by tickets | todo/done -->
-- ES1 | Start Android emulator or connect phone with USB debugging (for screenshots) | UI tickets | todo
+- ES1 | Start Android emulator or connect phone with USB debugging (for screenshots) | UI tickets | done (2026-12-03; S24+ on adb)
 - ES2 | Mapbox public token (pk.) saved in env.local.json (git-ignored). Mapbox account done, no card asked. | T-003 | done (pk. token present)
 - ES3 | Mapbox secret token (sk., DOWNLOADS:READ) in C:\Users\User\.gradle\gradle.properties, only if the build gives 401 | T-003 | not needed (no 401)
-- ES4 | Supabase account (free plan), project created, URL and anon key in env.local.json (developer creates; CEO never creates accounts; never paste keys in chat) | T-008, T-011 | todo
+- ES4 | Supabase account (free plan, region Southeast Asia (Singapore)), project created; in env.local.json add `"SUPABASE_URL"` (https://<ref>.supabase.co) and `"SUPABASE_ANON_KEY"` (the public anon or publishable key; NEVER the service_role or secret key); DB password kept in the developer's password manager, not in the project (developer creates; CEO never creates accounts; never paste keys in chat) | T-008, T-011 | done (2026-12-03; key is publishable, file git-ignored)
 - ES5 | Google Cloud project and OAuth client for Google sign-in (check if a card is required; stop if yes) | T-011 | todo
 - ES6 | Read the Mapbox account usage page: do terrain tile requests show up? Developer said "not checked yet" (2026-12-01) | M0 report open item | todo
 
@@ -114,12 +117,15 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - Free tier limits may break sync or storage. See D8.
 
 ## Deferred Recommendations
+- T-020 (POST_MVP): ThemeSwitch shows "Sys..." at 200% text. Wrap the label or show icons only at a large text scale.
 - T-005 (for M5 real flights): fix `legLine` in `lib/m0/route3d/route_data.dart` (about lines 209-213): a flight leg with 3 or more points crossing 180 gets a 360-degree jump at segment joins; carry the last unwrapped longitude forward (about 5 lines + 1 test). Minor: the "Terrain tiles are slow" note shows during replay B while terrain is visible; the theme test (`route3d_page_test.dart` line 263) tests a copy of the demo-screen code; hike line can hide behind the summit at pitch 60/75; the map renders at idle (battery cost unmeasured).
 - T-004 Part A (decide at Part B check-in): auto-fill `legacy_ids` in fetch_adm2.mjs (about 40 lines + 1 test). Minor: stream size cap in common.mjs, fetchDate in BRN sites asset, missing BRN_vor sha, doubled .gitignore block, add "simplified" to MYS credit, test JS fnv1a equals Dart areaId, S24+ load time.
 - T-015: lite mode never turns on by itself (no weak-phone test). Old overlay snaps away on a tap during a run. Capture frame has a 28-31 ms build spike (hidden by overlay). System dark-mode toggle while app runs not tested.
 - T-002: align helper text, error text and text buttons flush left (now 16 dp indent). Spinner faint in light mode. No tests for focus ring, hover, reduce-motion, fullWidth button.
 
 ## Changelog (latest 10 only)
+- 2026-12-03: Small task: country search ignores Latin accents (`fold()` in `lib/app/search/country_search.dart`; "Cote" finds "Côte d'Ivoire"). 1 new test.
+- 2026-12-03: T-020 DONE. Search, stats, settings, credits, delete all. Next: T-021 (quick pick, share image, back-up banner). T-008 is free.
 - 2026-12-02: T-010 DONE. First real app: map home, shared marks flat/globe, country sheet. Error logs are private (safeError). Next: T-020 (search, stats, settings).
 - 2026-12-01: T-009 DONE. Local DB (drift) and guest mode. T-019 DONE (globe fill 50m). Next: T-010 (country logging screen). T-008 waits for the Supabase account (ES4).
 - 2026-12-01: T-007 DONE. M0 report: GO WITH CONDITIONS, gate NOT MET but accepted. Stack kept (D18). M1 starts: T-009 and T-019 now; T-008 waits for the Supabase account (ES4).

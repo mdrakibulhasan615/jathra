@@ -18,6 +18,7 @@ class MapTabView extends StatefulWidget {
     this.error,
     this.note,
     this.banner,
+    this.onSearch,
   });
 
   final Widget mapSlot;
@@ -28,6 +29,9 @@ class MapTabView extends StatefulWidget {
 
   /// Bottom slot for the back-up banner (T-021).
   final Widget? banner;
+
+  /// Opens country search. Null: no search button.
+  final VoidCallback? onSearch;
 
   @override
   State<MapTabView> createState() => _MapTabViewState();
@@ -51,15 +55,37 @@ class _MapTabViewState extends State<MapTabView> {
               if (widget.note != null) _BannerFor(widget.note!),
               Padding(
                 padding: EdgeInsets.fromLTRB(pad, Space.s8, pad, 0),
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: _Legend(
-                    open: _legendOpen,
-                    onToggle: () => setState(() => _legendOpen = !_legendOpen),
-                  ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: _Legend(
+                          open: _legendOpen,
+                          onToggle: () => setState(() => _legendOpen = !_legendOpen),
+                        ),
+                      ),
+                    ),
+                    if (widget.onSearch != null) ...[
+                      const SizedBox(width: Space.s8),
+                      RoundIconButton(
+                        floating: true,
+                        icon: Icons.search_rounded,
+                        label: 'Search countries',
+                        onPressed: widget.onSearch,
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const Spacer(),
+              // Bottom area: globe button, then the banner. At a large text scale
+              // the banner shrinks and scrolls inside.
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(pad, 0, pad, Space.s16),
                 child: Align(
@@ -75,7 +101,10 @@ class _MapTabViewState extends State<MapTabView> {
                   ),
                 ),
               ),
-              if (widget.banner != null) widget.banner!,
+              if (widget.banner != null) Flexible(child: widget.banner!),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

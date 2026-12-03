@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,8 +9,11 @@ import 'app/bootstrap.dart';
 import 'app/bootstrap_error_view.dart';
 import 'app/map/map_session.dart';
 import 'app/map/map_tab.dart';
+import 'app/quick_pick/quick_pick_screen.dart';
 import 'app/safe_error.dart';
+import 'app/settings/settings_tab.dart';
 import 'app/shell.dart';
+import 'app/stats/stats_tab.dart';
 import 'design/design.dart';
 import 'm0/mapbox_probe.dart';
 import 'm0/maplibre_probe.dart';
@@ -24,10 +27,13 @@ void main() {
 }
 
 class MainApp extends StatefulWidget {
-  const MainApp({super.key, this.home});
+  const MainApp({super.key, this.home, this.boot = bootstrap});
 
   /// Test seam: a fixed home screen. Skips the bootstrap (no DB, no maps).
   final Widget? home;
+
+  /// Test seam: the service loader.
+  final Future<AppServices> Function() boot;
 
   @override
   State<MainApp> createState() => _MainAppState();
@@ -38,6 +44,7 @@ class _MainAppState extends State<MainApp> {
   late Future<AppServices> _boot;
   AppServices? _services;
   MapSession? _session;
+  bool _quickPickDone = false;
 
   @override
   void initState() {
@@ -47,8 +54,9 @@ class _MainAppState extends State<MainApp> {
   }
 
   void _start() {
-    _boot = bootstrap().then((s) async {
+    _boot = widget.boot().then((s) async {
       _theme.setMode(await s.settings.themeMode); // before _services: no save of the loaded value.
+      _quickPickDone = await s.settings.quickPickDone;
       _services = s;
       _session = MapSession(
         flatFactory: MapLibreProbe.new,
@@ -56,6 +64,7 @@ class _MainAppState extends State<MainApp> {
         globeFactory: MapboxProbe.new,
         knownIds: s.countryNames.keys.toSet(),
       );
+      if (mounted) setState(() {}); // MaterialApp.builder now puts AppScope above the Navigator.
       return s;
     });
   }
@@ -83,12 +92,12 @@ class _MainAppState extends State<MainApp> {
       }
       final s = snap.data;
       if (s == null) return const SizedBox.expand();
-      return AppScope(
-        services: s,
-        child: Shell(
+      return FirstRunGate(
+        quickPickDone: _quickPickDone,
+        shell: (_) => Shell(
           mapTab: MapTab(session: _session!),
-          statsTab: const PlaceholderTab(title: 'Stats', text: 'Stats come in a later version.'),
-          settingsTab: const _SettingsTab(),
+          statsTab: const StatsTab(),
+          settingsTab: const SettingsTab(),
         ),
       );
     },
@@ -111,34 +120,12 @@ class _MainAppState extends State<MainApp> {
           child: ShatterTransition(
             mode: _theme.mode,
             onModeChanged: _theme.setMode,
-            child: child!,
+            // Above the Navigator: every pushed route, sheet, and dialog sees the services.
+            child: _services == null ? child! : AppScope(services: _services!, child: child!),
           ),
         ),
         home: widget.home ?? _home(),
       ),
-    );
-  }
-}
-
-/// Settings placeholder until T-020. Non-release builds add a button to the M0 debug screens.
-class _SettingsTab extends StatelessWidget {
-  const _SettingsTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return PlaceholderTab(
-      title: 'Settings',
-      text: 'Settings come in a later version.',
-      action: kReleaseMode
-          ? null
-          : AppButton(
-              label: 'Debug screens (M0)',
-              icon: Icons.bug_report_outlined,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const DesignDemoScreen()),
-              ),
-            ),
     );
   }
 }

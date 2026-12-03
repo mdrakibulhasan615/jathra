@@ -17,6 +17,7 @@ fix_loops: 0
 ## Goal
 SAFE-03 and SAFE-04: free data export and in-app account deletion. Tell the user that deletion does not cancel a store subscription.
 Spec: PLAN_OVERVIEW.md. Context: PROJECT_CONTEXT.md.
+Note from T-020 (2026-12-03): `repo.deleteAll()` hard-deletes local rows. After T-011 sync, server rows stay. Change it to soft delete + dirty, or add a server delete.
 
 ## Acceptance criteria
 - [ ] Export file holds all user data.

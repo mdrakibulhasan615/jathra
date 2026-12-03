@@ -5,7 +5,8 @@ import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
 import 'app_pressable.dart';
 
-enum AppButtonVariant { primary, secondary, text }
+/// [destructive]: error colour, outline, for actions that delete data. Pair it with an icon.
+enum AppButtonVariant { primary, secondary, text, destructive }
 
 /// Button. [label] comes from the caller. Use one primary per screen.
 class AppButton extends StatelessWidget {
@@ -17,6 +18,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.loading = false,
     this.fullWidth = false,
+    this.autofocus = false,
   });
 
   final String label;
@@ -27,12 +29,14 @@ class AppButton extends StatelessWidget {
   /// Shows a spinner, keeps the width, turns taps off.
   final bool loading;
   final bool fullWidth;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final primary = variant == AppButtonVariant.primary;
-    final fg = primary ? c.onPrimary : c.text;
+    final danger = variant == AppButtonVariant.destructive;
+    final fg = primary ? c.onPrimary : (danger ? c.error : c.text);
     final tap = loading ? null : onPressed;
     // A loading button keeps full opacity; only a disabled one dims.
     final dim = onPressed == null;
@@ -81,9 +85,12 @@ class AppButton extends StatelessWidget {
           scaleOnPress: true,
           dimWhenDisabled: dim,
           fill: primary ? c.primary : null,
-          border: variant == AppButtonVariant.secondary
-              ? BorderSide(color: c.outlineStrong, width: 1.5)
-              : null,
+          autofocus: autofocus,
+          border: switch (variant) {
+            AppButtonVariant.secondary => BorderSide(color: c.outlineStrong, width: 1.5),
+            AppButtonVariant.destructive => BorderSide(color: c.error, width: 1.5),
+            _ => null,
+          },
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: Space.minTapTarget),
             child: Padding(

@@ -17,6 +17,9 @@ class AppTextField extends StatelessWidget {
     this.readOnly = false,
     this.keyboardType,
     this.onChanged,
+    this.autofocus = false,
+    this.textInputAction,
+    this.hintText,
   });
 
   final String label;
@@ -30,6 +33,11 @@ class AppTextField extends StatelessWidget {
   final bool readOnly;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
+  final bool autofocus;
+  final TextInputAction? textInputAction;
+
+  /// Example text inside the field. Never the only label.
+  final String? hintText;
 
   @override
   Widget build(BuildContext context) {
@@ -49,9 +57,13 @@ class AppTextField extends StatelessWidget {
         readOnly: readOnly,
         keyboardType: keyboardType,
         onChanged: onChanged,
+        autofocus: autofocus,
+        textInputAction: textInputAction,
         style: AppType.body.copyWith(color: c.text),
         cursorColor: c.text,
         decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: AppType.body.copyWith(color: c.textMuted),
           filled: true,
           fillColor: c.surface,
           contentPadding: const EdgeInsets.all(Space.s16),

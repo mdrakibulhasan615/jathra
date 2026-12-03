@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../design/components/app_scaffold.dart';
 import '../design/tokens/colors.dart';
 import '../design/tokens/typography.dart';
 
@@ -77,36 +76,6 @@ class _ShellState extends State<Shell> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Stand-in tab body until the real screen exists.
-class PlaceholderTab extends StatelessWidget {
-  const PlaceholderTab({super.key, required this.title, required this.text, this.action});
-
-  final String title;
-  final String text;
-
-  /// Optional widget under the text, for example a debug button.
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return AppScaffold(
-      title: title,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(text, style: AppType.body.copyWith(color: c.textMuted)),
-          if (action != null) ...[
-            const SizedBox(height: 24),
-            // Align gives the button loose width. The scroll view gives it free height.
-            Align(alignment: Alignment.centerLeft, child: action),
-          ],
-        ],
       ),
     );
   }

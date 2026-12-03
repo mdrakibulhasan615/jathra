@@ -1,0 +1,13 @@
+# Grilling round 1 answers (developer, 2026-12-03)
+- Q1 Copy the style exactly (glass, font, line icons, chips, numerals, map lines, button rules); own icons and content, no studio screens/logos/bus art. YES.
+- Q2 Dark glass only; remove the theme switch and the glass-crack transition (T-015). YES.
+- Q3 Whole app restyle; one new design system replaces T-002. YES.
+- Q4 Replace Inter with a free OFL geometric font (Outfit/Urbanist class, 200-500), chosen from a prototype. YES.
+- Q5 Keep 3 status colours tuned for dark glass; orange = Wishlist + warning accent; never colour alone. YES.
+- Q6 Navigation: (b) floating glass PILL at the BOTTOM (the phone reference has it; the vertical bar is the large-screen iPhone Duo).
+- Q7 Map choice: (a) round glass button on the map, remembered. Developer note: match the reference green + grey aesthetic exactly; the reference map looks 3D with shadows, maybe flat with shading.
+- Q8 Lines: thin white borders, dashed disputed borders, (CORRECTED 2026-12-03: no ring on locate; the dashed circle is for the M5 trip position marker), white solid/dashed route style (used in M5), round glass zoom/locate/compass buttons. YES.
+- Q9 Build inside the MVP, before the beta APK (T-014); T-008 can run in parallel. YES.
+- Q10 Use the connected phone; ES1 done. YES.
+- Q11 Green map source: (a) bundled NASA Blue Marble / Natural Earth raster tinted dark green + Mapterhorn hillshade on MapLibre; dark green vector + hillshade at closer zoom. Mapbox satellite only on globe and 3D route. YES.
+- Q12 Green map 3D: (a) tilt + hillshade on MapLibre, mountains flat. Real 3D stays on Mapbox (M5 replay). YES.

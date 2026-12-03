@@ -16,6 +16,7 @@ class AppPressable extends StatefulWidget {
     this.shadows,
     this.scaleOnPress = false,
     this.dimWhenDisabled = true,
+    this.autofocus = false,
   });
 
   final VoidCallback? onTap;
@@ -26,6 +27,7 @@ class AppPressable extends StatefulWidget {
   final List<BoxShadow>? shadows;
   final bool scaleOnPress;
   final bool dimWhenDisabled;
+  final bool autofocus;
 
   @override
   State<AppPressable> createState() => _AppPressableState();
@@ -50,6 +52,7 @@ class _AppPressableState extends State<AppPressable> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: widget.onTap,
+          autofocus: widget.autofocus,
           borderRadius: r,
           onHighlightChanged: (v) => setState(() => _down = v),
           onFocusChange: (v) => setState(() => _focused = v),
