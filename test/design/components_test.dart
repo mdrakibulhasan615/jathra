@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/design/design.dart';
 
-Widget wrap(Widget child, {Brightness b = Brightness.light}) => MaterialApp(
-      theme: buildTheme(b),
+Widget wrap(Widget child) => MaterialApp(
+      theme: buildTheme(),
       home: Scaffold(body: Center(child: child)),
     );
 
@@ -11,7 +11,7 @@ void main() {
   testWidgets('AppButton: height >= 48, tap works, disabled and loading ignore taps', (t) async {
     var n = 0;
     await t.pumpWidget(wrap(AppButton(label: 'Save', onPressed: () => n++)));
-    expect(t.getSize(find.byType(AppButton)).height, greaterThanOrEqualTo(48));
+    expect(t.getSize(find.byType(AppButton)).height, greaterThanOrEqualTo(52));
     await t.tap(find.text('Save'));
     expect(n, 1);
 
@@ -40,7 +40,7 @@ void main() {
     )));
     expect(find.text('Email (required)'), findsOneWidget);
     expect(find.text('Bad email'), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Ph.warningCircle), findsOneWidget);
     expect(t.getSize(find.byType(TextField)).height, greaterThanOrEqualTo(56));
   });
 
@@ -51,7 +51,7 @@ void main() {
 
   testWidgets('AppScaffold: back button has a default tooltip', (t) async {
     await t.pumpWidget(MaterialApp(
-      theme: buildTheme(Brightness.light),
+      theme: buildTheme(),
       home: Builder(
         builder: (c) => TextButton(
           onPressed: () => Navigator.push(c,
@@ -109,7 +109,7 @@ void main() {
 
   testWidgets('AppScaffold: title and body', (t) async {
     await t.pumpWidget(MaterialApp(
-      theme: buildTheme(Brightness.dark),
+      theme: buildTheme(),
       home: const AppScaffold(title: 'Hi', body: Text('Body')),
     ));
     expect(find.text('Hi'), findsOneWidget);

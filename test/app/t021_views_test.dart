@@ -1,44 +1,16 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
-import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:summit_tracker/app/backup/backup_banner.dart';
-import 'package:summit_tracker/app/map/map_tab_view.dart';
-import 'package:summit_tracker/app/quick_pick/quick_pick_page.dart';
 import 'package:summit_tracker/app/share/share_card.dart';
 import 'package:summit_tracker/app/share/share_page.dart';
 import 'package:summit_tracker/app/stats/stats_tab_view.dart';
 import 'package:summit_tracker/data/place_status.dart';
-import 'package:summit_tracker/data/stats.dart';
 import 'package:summit_tracker/data/world_shapes.dart';
-import 'package:summit_tracker/design/design.dart' show ThemeController;
+import 'package:summit_tracker/design/design.dart' show StatusKind, StatusStyle;
 
-import 't020_views_test.dart' show app, small, expectTargets;
-
-const List<QuickPickSection> sampleSections = [
-  (continent: 'Africa', rows: [(iso3: 'EGY', name: 'Egypt'), (iso3: 'KEN', name: 'Kenya'), (iso3: 'MAR', name: 'Morocco')]),
-  (
-    continent: 'Asia',
-    rows: [
-      (iso3: 'IDN', name: 'Indonesia'),
-      (iso3: 'JPN', name: 'Japan'),
-      (iso3: 'MYS', name: 'Malaysia'),
-      (iso3: 'SGP', name: 'Singapore'),
-      (iso3: 'THA', name: 'Thailand'),
-    ],
-  ),
-  (
-    continent: 'Europe',
-    rows: [(iso3: 'FRA', name: 'France'), (iso3: 'ISL', name: 'Iceland'), (iso3: 'ITA', name: 'Italy')],
-  ),
-];
-
-const sampleExisting = {'MYS': PlaceStatus.lived, 'ISL': PlaceStatus.wishlist, 'JPN': PlaceStatus.been};
-
-const sampleText = StatsText(countries: '12 of 197', percent: '6%', continents: '4 of 6');
+import 'helpers.dart';
 
 Int32List _box(int x0, int y0, int x1, int y1) => Int32List.fromList([x0, y0, x1, y0, x1, y1, x0, y1]);
 
@@ -52,30 +24,6 @@ final WorldShapes handShapes = {
 };
 
 const handStatuses = {'AAA': PlaceStatus.been, 'BBB': PlaceStatus.lived, 'CCC': PlaceStatus.wishlist};
-
-Widget quickPick({
-  Set<String> picked = const {},
-  ValueChanged<String>? onToggle,
-  VoidCallback? onSkip,
-  VoidCallback? onDone,
-  bool busy = false,
-}) => QuickPickView(
-  sections: sampleSections,
-  existing: sampleExisting,
-  picked: picked,
-  onToggle: onToggle ?? (_) {},
-  onSkip: onSkip ?? () {},
-  onDone: onDone ?? () {},
-  busy: busy,
-);
-
-Widget mapWithBanner(VoidCallback onNotNow) => MapTabView(
-  mapSlot: const ColoredBox(color: Color(0xFFB8C4D0)),
-  globe: ValueNotifier(false),
-  onToggleGlobe: () {},
-  onSearch: () {},
-  banner: BackupBanner(entries: 10, onNotNow: onNotNow),
-);
 
 Widget shareView({ShareCard? card, String? error, bool busy = false, VoidCallback? onShare}) => ShareView(
   captureKey: GlobalKey(),
@@ -103,13 +51,7 @@ Future<void> go(WidgetTester t, Widget w) async {
 }
 
 void main() {
-  setUpAll(() async {
-    final f = FontLoader('Inter');
-    for (final n in ['Regular', 'Medium', 'SemiBold']) {
-      f.addFont(Future.value(ByteData.sublistView(File('fonts/Inter-$n.ttf').readAsBytesSync())));
-    }
-    await f.load();
-  });
+  setUpAll(loadAppFont);
 
   group('quick pick', () {
     testWidgets('labels, count, Done off at 0, Skip works', (t) async {
@@ -179,11 +121,9 @@ void main() {
       await expectTargets(t);
     });
 
-    testWidgets('no overflow at 360x640, 200% text, light and dark', (t) async {
+    testWidgets('no overflow at 360x640, 200% text', (t) async {
       small(t);
       await go(t, app(quickPick(picked: {'EGY', 'KEN', 'FRA'}), scale: 2));
-      await scrollLazy(t);
-      await go(t, app(quickPick(picked: {'EGY'}), scale: 2, theme: ThemeController()..setMode(ThemeMode.dark)));
       await scrollLazy(t);
     });
   });
@@ -229,7 +169,7 @@ void main() {
         expect(find.text(l), findsOneWidget);
       }
       final legend = find.ancestor(of: find.text('Lived'), matching: find.byType(Row)).first;
-      expect(find.descendant(of: legend, matching: find.byIcon(Icons.home_rounded)), findsOneWidget);
+      expect(find.descendant(of: legend, matching: find.byIcon(StatusStyle.of(StatusKind.lived).icon!)), findsOneWidget);
       final h = t.ensureSemantics();
       expect(find.bySemanticsLabel(RegExp('World map image. 12 of 197 countries')), findsOneWidget);
       h.dispose();

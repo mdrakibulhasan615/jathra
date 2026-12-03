@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/colors.dart';
+import '../tokens/glass_tokens.dart';
 import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
 
@@ -43,7 +44,7 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     OutlineInputBorder b(Color color, double w) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.sm),
+          borderRadius: BorderRadius.circular(Corners.md),
           borderSide: BorderSide(color: color, width: w),
         );
     const none = OutlineInputBorder(borderSide: BorderSide.none);
@@ -65,12 +66,12 @@ class AppTextField extends StatelessWidget {
           hintText: hintText,
           hintStyle: AppType.body.copyWith(color: c.textMuted),
           filled: true,
-          fillColor: c.surface,
+          fillColor: Palette.fillSecondary,
           contentPadding: const EdgeInsets.all(Space.s16),
           constraints: const BoxConstraints(minHeight: 56),
-          enabledBorder: readOnly ? none : b(c.outlineStrong, 1),
-          disabledBorder: b(c.outlineStrong, 1),
-          focusedBorder: readOnly ? none : b(c.focusRing, 2),
+          enabledBorder: readOnly ? none : b(Palette.rimStrong, Line.hairline),
+          disabledBorder: b(Palette.rim, Line.hairline),
+          focusedBorder: readOnly ? none : b(Palette.focus, Line.focus),
           errorBorder: b(c.error, 2),
           focusedErrorBorder: b(c.error, 2),
           error: errorText == null
@@ -78,7 +79,7 @@ class AppTextField extends StatelessWidget {
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.error_outline_rounded, size: 16, color: c.error),
+                    Icon(Ph.warningCircle, size: IconSize.scaled(context, IconSize.sm), color: c.error),
                     const SizedBox(width: Space.s4),
                     Expanded(
                       child: Text(errorText!, style: AppType.caption.copyWith(color: c.error)),
@@ -100,7 +101,7 @@ class AppTextField extends StatelessWidget {
           ExcludeSemantics(
             child: Text(
               fullLabel,
-              style: AppType.label.copyWith(color: c.text),
+              style: TextStyles.bodySm.copyWith(color: Palette.ink2),
             ),
           ),
           const SizedBox(height: Space.s8),

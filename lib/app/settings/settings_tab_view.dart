@@ -1,10 +1,9 @@
-import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/components/app_pressable.dart';
 import '../../design/design.dart';
 
-/// Settings tab, view only. Licences and the M0 debug screens open from here directly.
+/// Settings tab, view only. Licences open from here directly.
 class SettingsTabView extends StatelessWidget {
   const SettingsTabView({
     super.key,
@@ -37,9 +36,6 @@ class SettingsTabView extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _Header('Appearance'),
-          const ThemeSwitch(),
-          const SizedBox(height: Space.s32),
           const _Header('Countries'),
           _Group(
             children: [
@@ -87,21 +83,6 @@ class SettingsTabView extends StatelessWidget {
               onPressed: onDeleteAll,
             ),
           ),
-          if (!kReleaseMode) ...[
-            const SizedBox(height: Space.s32),
-            const _Header('Debug'),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: AppButton(
-                label: 'Debug screens (M0)',
-                icon: Icons.bug_report_outlined,
-                variant: AppButtonVariant.secondary,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const DesignDemoScreen()),
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );

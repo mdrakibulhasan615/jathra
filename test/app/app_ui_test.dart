@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/app/bootstrap_error_view.dart';
@@ -11,8 +8,10 @@ import 'package:summit_tracker/app/shell.dart';
 import 'package:summit_tracker/data/place_status.dart';
 import 'package:summit_tracker/design/theme.dart';
 
+import 'helpers.dart' show loadAppFont;
+
 Widget app(Widget home, {double scale = 1}) => MaterialApp(
-  theme: buildTheme(Brightness.light),
+  theme: buildTheme(Brightness.dark),
   builder: (c, w) => MediaQuery(
     data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
     child: w!,
@@ -40,17 +39,7 @@ class _CounterState extends State<Counter> {
 }
 
 void main() {
-  setUpAll(() async {
-    final f = FontLoader('Inter');
-    for (final n in ['Regular', 'Medium', 'SemiBold']) {
-      f.addFont(
-        Future.value(
-          ByteData.sublistView(File('fonts/Inter-$n.ttf').readAsBytesSync()),
-        ),
-      );
-    }
-    await f.load();
-  });
+  setUpAll(loadAppFont);
 
   group('yearError', () {
     test('empty is fine', () => expect(yearError('', 2026), isNull));

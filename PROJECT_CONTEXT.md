@@ -57,10 +57,9 @@ MVP = M0 (prototype) + M1 (core). Android only.
 
 ## Design system
 - NEW (D20, approved 2026-12-03): dark liquid glass, Outfit, Phosphor Light, concentric radii. Spec `wayfinder/glass-redesign/SPEC.md`; summary in PLAN_OVERVIEW §8 "Visual design". Built in T-022; the T-002 notes below are replaced by it.
-- OLD (T-002, 2026-11-29):
-- Style: flat, minimal, calm, map-first. Inter 400/500/600 (bundled, about 1 MB). Material Symbols Rounded. Accent is neutral ink, so status colours are the only chroma.
-- Status (light / dark): Been #0072B2 / #56B4E9 check_circle solid. Lived #007A5A / #2FC79A home hatch. Wishlist #B35F00 / #E69F00 star dots. Unmarked #6B7280 / #8A93A3 no icon.
-- Contrast >= 4.34:1 for every status colour. Tap target 48. Motion 120/200/300 ms, 0 with reduce-motion.
+- Code (T-022): tokens `lib/design/tokens/glass_tokens.dart`; glass `lib/design/glass/glass.dart` + `shaders/glass.frag` (null program = frosted fallback). Old token files are a dark-only compatibility layer until T-023/T-025.
+- Glass rules: never put Opacity, ImageFiltered or an overscroll stretch above a Glass (offscreen layer = black backdrop). No per-item RepaintBoundary behind Glass. App scroll: overscroll off, clamping.
+- Light theme, ThemeSwitch, ShatterTransition, Inter, debug screens and route3d removed (tag `pre-glass-theme-removal`; route3d `legLine` fix: restore from the tag in M5).
 
 ## Conventions
 - Env (PowerShell): JAVA_HOME, ANDROID_HOME=C:\dev\android-sdk, and Path with C:\dev\flutter\bin and platform-tools are set for the user. Open a new terminal to load them.
@@ -88,8 +87,8 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-010 | M1 country logging and stats | DONE | ceo | 2026-12-02. Part a of 3: shell, shared marks (D17), tap, country sheet. 306 tests. Flat map: no rotate/tilt. Globe pole: small pale disc (accepted shortcut). Memory about 900 MB after the globe (risk for T-014). First real app screen (the "vision version").
 - T-020 | M1 search, stats, settings (country logging part b) | DONE | ceo | 2026-12-03. 341 tests. Search, stats tab, settings tab, credits, delete all. 3 fix loops (screenshots, old timing tests got a warm-up). Shots: `.shots/t20_*.png` (`flutter test test/app/t020_shots_test.dart --dart-define=SHOTS=true`).
 - T-021 | M1 quick pick, share image, back-up banner (part c) | DONE | ceo | 2026-12-03. 379 tests. Quick pick, share image (share_plus 13.3.1), back-up banner. AppScope moved above the Navigator.
-- T-022 | M1 glass design system foundation | PLANNING | - | ui, high. Next. Deletes light theme, ThemeSwitch, ShatterTransition, Inter (tag first).
-- T-023 | M1 map screen and navigation (glass pill, map buttons, fills by zoom) | BACKLOG | - | ui, high. After T-022.
+- T-022 | M1 glass design system foundation | DONE 2026-12-03 | - | ui, high. Tag `pre-glass-theme-removal` keeps the removed code.
+- T-023 | M1 map screen and navigation (glass pill, map buttons, fills by zoom) | BACKLOG | - | ui, high. Next.
 - T-024 | M1 green map (Moss, RICH pmtiles, map choice sheet) | BACKLOG | - | ui, tdd. After T-023; parallel with T-025.
 - T-025 | M1 screens restyle (sheet, search, stats, settings, quick pick, banner, dialogs) | BACKLOG | - | ui. After T-023; parallel with T-024.
 - T-026 | M1 share card in glass style | BACKLOG | - | ui. After T-025.
@@ -131,6 +130,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-002: align helper text, error text and text buttons flush left (now 16 dp indent). Spinner faint in light mode. No tests for focus ring, hover, reduce-motion, fullWidth button.
 
 ## Changelog (latest 10 only)
+- 2026-12-03: T-022 DONE (glass tokens, shader, 15 components; light theme and Inter removed). Open: dialog button order (Cancel first vs Delete first).
 - 2026-12-03: T-021 DONE. Glass redesign map DONE (D20): Outfit, own glass shader, bottom pill, green Moss map, status fills by zoom. Tickets T-022..T-026 before T-014. Checkpoint tag `checkpoint-t021-done`.
 - 2026-12-03: Small task: country search ignores Latin accents (`fold()` in `lib/app/search/country_search.dart`; "Cote" finds "Côte d'Ivoire"). 1 new test.
 - 2026-12-03: T-020 DONE. Search, stats, settings, credits, delete all. Next: T-021 (quick pick, share image, back-up banner). T-008 is free.

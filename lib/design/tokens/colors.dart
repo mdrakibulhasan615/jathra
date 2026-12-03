@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colour tokens, one set per mode (T-002 design spec).
+import 'glass_tokens.dart';
+
+/// Old T-002 colour names, mapped to the glass [Palette].
 class AppColors {
   const AppColors({
     required this.background,
@@ -28,39 +30,29 @@ class AppColors {
   final Color focusRing;
   final Brightness brightness;
 
-  static const light = AppColors(
-    brightness: Brightness.light,
-    background: Color(0xFFF7F8FA),
-    surface: Color(0xFFFFFFFF),
-    outline: Color(0xFFD5DAE1),
-    outlineStrong: Color(0xFF6B7280),
-    text: Color(0xFF14181F),
-    textMuted: Color(0xFF505A68),
-    primary: Color(0xFF14181F),
-    onPrimary: Color(0xFFFFFFFF),
-    error: Color(0xFFB3261E),
-    focusRing: Color(0xFF0072B2),
-  );
-
+  // shortcut: dark only, T-023/T-025 remove this layer. Values come from the glass Palette.
   static const dark = AppColors(
     brightness: Brightness.dark,
-    background: Color(0xFF0E1116),
-    surface: Color(0xFF171B22),
-    outline: Color(0xFF2A313B),
-    outlineStrong: Color(0xFF8A93A3),
-    text: Color(0xFFEEF1F5),
-    textMuted: Color(0xFFA3ADBB),
-    primary: Color(0xFFEEF1F5),
-    onPrimary: Color(0xFF0E1116),
-    error: Color(0xFFFF8A80),
-    focusRing: Color(0xFF56B4E9),
+    background: Palette.bg,
+    surface: Palette.bgRaised,
+    outline: Palette.mapLand,
+    outlineStrong: Palette.unmarked,
+    text: Palette.ink,
+    textMuted: Palette.ink2,
+    primary: Palette.ink,
+    onPrimary: Palette.onPrimary,
+    error: Palette.danger,
+    focusRing: Palette.focus,
   );
 
-  static AppColors forBrightness(Brightness b) =>
-      b == Brightness.dark ? dark : light;
+  /// The light theme is gone (D20). Kept as a name so old callers build.
+  static const light = dark;
+
+  /// [b] is ignored: the app is dark only.
+  static AppColors forBrightness(Brightness b) => dark;
 
   static AppColors of(BuildContext context) =>
-      forBrightness(Theme.brightnessOf(context));
+      dark;
 }
 
 /// WCAG contrast ratio between two opaque colours.

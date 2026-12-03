@@ -1,3 +1,5 @@
+import 'glass_tokens.dart';
+
 /// 4pt spacing scale, radius, sizes.
 abstract final class Space {
   static const double s4 = 4, s8 = 8, s12 = 12, s16 = 16, s24 = 24, s32 = 32, s48 = 48;
@@ -9,6 +11,7 @@ abstract final class Space {
   static double screenPadding(double width) => width >= 600 ? 24 : 16;
 }
 
+// shortcut: dark only, T-023/T-025 remove this layer (use Gap and Corners).
 abstract final class Radii {
-  static const double sm = 8, md = 12, lg = 16;
+  static const double sm = Corners.sm, md = Corners.md, lg = Corners.lg;
 }

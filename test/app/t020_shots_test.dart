@@ -1,6 +1,6 @@
 // T-020 off-device screenshots. Skipped in the normal run.
 // Run: flutter test test/app/t020_shots_test.dart --dart-define=SHOTS=true
-// Output: .shots/t20_*.png (real Inter + MaterialIcons fonts).
+// Output: .shots/t20_*.png (Outfit and Phosphor Light from fonts/, via loadAppFont).
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -12,9 +12,8 @@ import 'package:summit_tracker/app/search/country_search_page.dart';
 import 'package:summit_tracker/app/settings/credits_sheet.dart';
 import 'package:summit_tracker/app/settings/settings_tab_view.dart';
 import 'package:summit_tracker/app/stats/stats_tab_view.dart';
-import 'package:summit_tracker/design/design.dart';
 
-import 't020_views_test.dart' show app, fakeSearch;
+import 'helpers.dart';
 
 const _shots = bool.fromEnvironment('SHOTS');
 final _key = GlobalKey();
@@ -37,10 +36,8 @@ void _phone(WidgetTester t, {bool small = false}) {
   addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
 
-Future<void> _pump(WidgetTester t, Widget home, {double scale = 1, ThemeMode mode = ThemeMode.light}) async {
-  final c = ThemeController()..setMode(mode);
-  addTearDown(c.dispose);
-  await t.pumpWidget(RepaintBoundary(key: _key, child: app(home, scale: scale, theme: c)));
+Future<void> _pump(WidgetTester t, Widget home, {double scale = 1}) async {
+  await t.pumpWidget(RepaintBoundary(key: _key, child: app(home, scale: scale)));
   await t.pumpAndSettle();
 }
 
@@ -71,8 +68,8 @@ Widget _settings({bool deleting = false}) => SettingsTabView(
 void main() {
   setUpAll(() async {
     if (!_shots) return;
+    await loadAppFont();
     WidgetsApp.debugAllowBannerOverride = false; // no DEBUG ribbon in the shots
-    await _font('Inter', [for (final n in ['Regular', 'Medium', 'SemiBold']) 'fonts/Inter-$n.ttf']);
     final root = Platform.environment['FLUTTER_ROOT'] ?? 'C:/dev/flutter';
     await _font('MaterialIcons', ['$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf']);
   });
@@ -108,16 +105,10 @@ void main() {
     await _save(t, 'stats_error');
   }, skip: !_shots);
 
-  testWidgets('settings light', (t) async {
+  testWidgets('settings', (t) async {
     _phone(t);
     await _pump(t, _settings());
-    await _save(t, 'settings_light');
-  }, skip: !_shots);
-
-  testWidgets('settings dark', (t) async {
-    _phone(t);
-    await _pump(t, _settings(), mode: ThemeMode.dark);
-    await _save(t, 'settings_dark');
+    await _save(t, 'settings');
   }, skip: !_shots);
 
   testWidgets('settings deleting', (t) async {

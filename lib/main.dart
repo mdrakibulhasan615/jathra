@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,12 +18,17 @@ import 'design/design.dart';
 import 'm0/mapbox_probe.dart';
 import 'm0/maplibre_probe.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(['Inter'], await rootBundle.loadString('fonts/OFL.txt'));
-  });
+  LicenseRegistry.addLicense(_fontLicences);
+  await loadGlass(); // on failure: frosted glass, error logged with safeError
   runApp(const MainApp());
+}
+
+/// Bundled font licences for the licence page (Outfit OFL 1.1, Phosphor MIT).
+Stream<LicenseEntry> _fontLicences() async* {
+  yield LicenseEntryWithLineBreaks(['Outfit'], await rootBundle.loadString('fonts/Outfit-OFL.txt'));
+  yield LicenseEntryWithLineBreaks(['Phosphor Icons'], await rootBundle.loadString('fonts/Phosphor-LICENSE.txt'));
 }
 
 class MainApp extends StatefulWidget {
@@ -40,7 +45,6 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> {
-  final _theme = ThemeController();
   late Future<AppServices> _boot;
   AppServices? _services;
   MapSession? _session;
@@ -50,12 +54,10 @@ class _MainAppState extends State<MainApp> {
   void initState() {
     super.initState();
     if (widget.home == null) _start();
-    _theme.addListener(_saveTheme);
   }
 
   void _start() {
     _boot = widget.boot().then((s) async {
-      _theme.setMode(await s.settings.themeMode); // before _services: no save of the loaded value.
       _quickPickDone = await s.settings.quickPickDone;
       _services = s;
       _session = MapSession(
@@ -69,15 +71,8 @@ class _MainAppState extends State<MainApp> {
     });
   }
 
-  void _saveTheme() => unawaited(
-    _services?.settings
-        .setThemeMode(_theme.mode)
-        .catchError((Object e) => debugPrint('Theme not saved: ${safeError(e)}')),
-  );
-
   @override
   void dispose() {
-    _theme.dispose();
     _session?.dispose();
     unawaited(_services?.db.close());
     super.dispose();
@@ -104,28 +99,18 @@ class _MainAppState extends State<MainApp> {
   );
 
   @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _theme,
-      builder: (context, _) => MaterialApp(
-        theme: buildTheme(Brightness.light),
-        darkTheme: buildTheme(Brightness.dark),
-        themeMode: _theme.mode,
-        // ShatterTransition animates the switch; the default theme lerp would fight it.
-        themeAnimationDuration: Duration.zero,
-        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: Theme.of(context).brightness == Brightness.dark
-              ? SystemUiOverlayStyle.light
-              : SystemUiOverlayStyle.dark,
-          child: ShatterTransition(
-            mode: _theme.mode,
-            onModeChanged: _theme.setMode,
-            // Above the Navigator: every pushed route, sheet, and dialog sees the services.
-            child: _services == null ? child! : AppScope(services: _services!, child: child!),
-          ),
-        ),
-        home: widget.home ?? _home(),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+    theme: buildTheme(Brightness.dark),
+    // No overscroll stretch: its offscreen layer gives the glass an empty (black) backdrop.
+    scrollBehavior: const MaterialScrollBehavior().copyWith(
+      overscroll: false,
+      physics: const ClampingScrollPhysics(),
+    ),
+    builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      // Above the Navigator: every pushed route, sheet, and dialog sees the services.
+      child: _services == null ? child! : AppScope(services: _services!, child: child!),
+    ),
+    home: widget.home ?? _home(),
+  );
 }

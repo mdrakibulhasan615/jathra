@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens/colors.dart';
+import 'tokens/glass_tokens.dart';
 import 'tokens/typography.dart';
 
-ThemeData buildTheme(Brightness brightness) {
-  final c = AppColors.forBrightness(brightness);
-  final base = ThemeData(brightness: brightness, useMaterial3: true);
+/// Dark glass theme, Outfit (D20). [ignored]: the app is dark only.
+// shortcut: dark only, T-023/T-025 remove the Brightness parameter.
+ThemeData buildTheme([Brightness ignored = Brightness.dark]) {
+  final base = ThemeData(brightness: Brightness.dark, useMaterial3: true, fontFamily: TextStyles.family);
   final textTheme = base.textTheme
       .copyWith(
         displaySmall: AppType.display,
@@ -17,37 +18,37 @@ ThemeData buildTheme(Brightness brightness) {
         labelLarge: AppType.label,
         bodySmall: AppType.caption,
       )
-      .apply(fontFamily: AppType.family, bodyColor: c.text, displayColor: c.text);
+      .apply(fontFamily: TextStyles.family, bodyColor: Palette.ink, displayColor: Palette.ink);
   return base.copyWith(
-    scaffoldBackgroundColor: c.background,
-    canvasColor: c.background,
-    dividerColor: c.outline,
+    scaffoldBackgroundColor: Palette.bg,
+    canvasColor: Palette.bg,
+    dividerColor: Palette.rim,
     textTheme: textTheme,
     primaryTextTheme: textTheme,
-    colorScheme: ColorScheme(
-      brightness: brightness,
-      primary: c.primary,
-      onPrimary: c.onPrimary,
-      secondary: c.primary,
-      onSecondary: c.onPrimary,
-      error: c.error,
-      onError: c.onPrimary,
-      surface: c.surface,
-      onSurface: c.text,
-      outline: c.outlineStrong,
-      outlineVariant: c.outline,
+    iconTheme: const IconThemeData(color: Palette.ink, size: IconSize.lg),
+    colorScheme: const ColorScheme(
+      brightness: Brightness.dark,
+      primary: Palette.ink,
+      onPrimary: Palette.onPrimary,
+      secondary: Palette.ink,
+      onSecondary: Palette.onPrimary,
+      error: Palette.danger,
+      onError: Palette.bg,
+      surface: Palette.bgRaised,
+      onSurface: Palette.ink,
+      outline: Palette.rimStrong,
+      outlineVariant: Palette.rim,
     ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: Palette.ink),
     appBarTheme: AppBarThemeData(
-      backgroundColor: c.background,
-      foregroundColor: c.text,
+      backgroundColor: Palette.bg,
+      foregroundColor: Palette.ink,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       toolbarHeight: 56,
-      titleTextStyle: AppType.title.copyWith(color: c.text),
-      systemOverlayStyle: brightness == Brightness.dark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      titleTextStyle: AppType.title.copyWith(color: Palette.ink),
+      systemOverlayStyle: SystemUiOverlayStyle.light,
     ),
   );
 }

@@ -191,20 +191,18 @@ void main() {
     addTearDown(db.close);
     final s = SettingsService(db);
     expect(
-      [await s.includeTerritories, await s.quickPickDone, await s.themeMode],
-      [false, false, ThemeMode.system],
+      [await s.includeTerritories, await s.quickPickDone],
+      [false, false],
     );
     await s.setIncludeTerritories(true);
     await s.setQuickPickDone(true);
-    await s.setThemeMode(ThemeMode.dark);
     final again = SettingsService(db);
     expect(
       [
         await again.includeTerritories,
         await again.quickPickDone,
-        await again.themeMode,
       ],
-      [true, true, ThemeMode.dark],
+      [true, true],
     );
     await s.setIncludeTerritories(false);
     expect(await again.includeTerritories, isFalse);

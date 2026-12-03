@@ -18,9 +18,7 @@ import 'package:summit_tracker/data/data.dart';
 import 'package:summit_tracker/main.dart';
 
 import '../data/data_helpers.dart';
-import 't020_logic_test.dart' show closeDb, host, services, settle;
-import 't020_views_test.dart' show app;
-import 't021_views_test.dart' show sampleText;
+import 'helpers.dart';
 
 const _shots = bool.fromEnvironment('SHOTS');
 
@@ -55,11 +53,7 @@ void main() {
 
   // Real asset: Russia and Fiji cross the antimeridian; Lived = hatch, Wishlist = dots.
   testWidgets('share card from world_simple.v1.json (real asset shot)', (t) async {
-    final f = FontLoader('Inter');
-    for (final n in ['Regular', 'Medium', 'SemiBold']) {
-      f.addFont(Future.value(ByteData.sublistView(File('fonts/Inter-$n.ttf').readAsBytesSync())));
-    }
-    await f.load();
+    await loadAppFont();
     final root = Platform.environment['FLUTTER_ROOT'] ?? 'C:/dev/flutter';
     final icons = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.sublistView(

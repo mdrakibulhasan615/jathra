@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../tokens/colors.dart';
-import '../tokens/spacing.dart';
-import '../tokens/typography.dart';
-import 'app_pressable.dart';
+import '../tokens/glass_tokens.dart';
+import 'press.dart';
 
-/// [destructive]: error colour, outline, for actions that delete data. Pair it with an icon.
+/// [destructive]: danger colour, for actions that delete data. Pair it with an icon.
 enum AppButtonVariant { primary, secondary, text, destructive }
 
-/// Button. [label] comes from the caller. Use one primary per screen.
+/// Button: 52 dp high, pill (own radius: buttons sit in 20-24 dp padding).
+/// Primary = solid ink, dark text (one per screen). Secondary = 10% white + rim.
+/// Destructive = danger 12% fill + danger rim + danger text. Text = no fill, 48 dp high.
+/// Disabled = 38% opacity. Loading = 20 dp spinner, same width, "label, loading" in TalkBack.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -33,25 +34,22 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    final primary = variant == AppButtonVariant.primary;
-    final danger = variant == AppButtonVariant.destructive;
-    final fg = primary ? c.onPrimary : (danger ? c.error : c.text);
-    final tap = loading ? null : onPressed;
-    // A loading button keeps full opacity; only a disabled one dims.
-    final dim = onPressed == null;
-
+    final (Color bg, Color fg, Color? rim) = switch (variant) {
+      AppButtonVariant.primary => (Palette.ink, Palette.onPrimary, null),
+      AppButtonVariant.secondary => (Palette.fillSecondary, Palette.ink, Palette.rim),
+      AppButtonVariant.destructive => (Palette.danger.withValues(alpha: 0.12), Palette.danger, Palette.danger.withValues(alpha: 0.5)),
+      AppButtonVariant.text => (const Color(0x00FFFFFF), Palette.ink, null),
+    };
+    final isText = variant == AppButtonVariant.text;
     final content = Row(
       mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: Space.chipIconSize, color: fg),
-          const SizedBox(width: Space.s8),
+          Icon(icon, size: IconSize.scaled(context, IconSize.md), color: fg),
+          const SizedBox(width: Gap.x2),
         ],
-        Flexible(
-          child: Text(label, style: AppType.label.copyWith(color: fg), textAlign: TextAlign.center),
-        ),
+        Flexible(child: Text(label, style: TextStyles.button.copyWith(color: fg), textAlign: TextAlign.center)),
       ],
     );
     final body = loading
@@ -60,47 +58,30 @@ class AppButton extends StatelessWidget {
             children: [
               Opacity(opacity: 0, child: content), // keeps the width
               MediaQuery.disableAnimationsOf(context)
-                  ? Icon(Icons.hourglass_empty_rounded, size: 20, color: fg)
-                  : SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: fg),
-                    ),
+                  ? Icon(Ph.hourglass, size: IconSize.md, color: fg)
+                  : SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: Line.icon, color: fg)),
             ],
           )
         : content;
-
-    return Semantics(
-      button: true,
-      enabled: !dim,
-      label: label,
-      excludeSemantics: true,
-      onTap: tap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-            minHeight: Space.minTapTarget, minWidth: Space.minTapTarget),
-        child: AppPressable(
-          onTap: tap, // null while loading: no ripple, no press scale, no dim
-          radius: Radii.md,
-          scaleOnPress: true,
-          dimWhenDisabled: dim,
-          fill: primary ? c.primary : null,
-          autofocus: autofocus,
-          border: switch (variant) {
-            AppButtonVariant.secondary => BorderSide(color: c.outlineStrong, width: 1.5),
-            AppButtonVariant.destructive => BorderSide(color: c.error, width: 1.5),
-            _ => null,
-          },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Space.minTapTarget),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: variant == AppButtonVariant.text ? Space.s16 : Space.s24,
-                vertical: Space.s12,
-              ),
-              child: Center(widthFactor: 1, child: body),
-            ),
+    // Press is the top widget, so finders by key get the button semantics node.
+    return Press(
+      onTap: loading ? null : onPressed,
+      radius: Corners.full,
+      label: loading ? '$label, loading' : label,
+      autofocus: autofocus,
+      // A loading button keeps full opacity; only a disabled one dims.
+      child: Opacity(
+        opacity: onPressed == null ? 0.38 : 1,
+        child: Container(
+          constraints: BoxConstraints(minHeight: isText ? Gap.tap : 52, minWidth: Gap.tap),
+          width: fullWidth ? double.infinity : null,
+          padding: EdgeInsets.symmetric(horizontal: isText ? Gap.x4 : Gap.x6, vertical: Gap.x3),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(Corners.full),
+            border: rim == null ? null : Border.all(color: rim, width: Line.hairline),
           ),
+          child: Center(widthFactor: fullWidth ? null : 1, heightFactor: 1, child: body),
         ),
       ),
     );

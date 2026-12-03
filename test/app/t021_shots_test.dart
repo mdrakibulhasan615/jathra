@@ -1,6 +1,6 @@
 // T-021 off-device screenshots. Skipped in the normal run.
 // Run: flutter test test/app/t021_shots_test.dart --dart-define=SHOTS=true
-// Output: .shots/t21_*.png (real Inter + MaterialIcons fonts).
+// Output: .shots/t21_*.png (Outfit and Phosphor Light from fonts/, via loadAppFont).
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -15,10 +15,8 @@ import 'package:summit_tracker/app/share/share_page.dart';
 import 'package:summit_tracker/app/stats/stats_tab_view.dart';
 import 'package:summit_tracker/data/place_status.dart';
 import 'package:summit_tracker/data/world_shapes.dart';
-import 'package:summit_tracker/design/design.dart';
 
-import 't020_views_test.dart' show app;
-import 't021_views_test.dart' show quickPick, mapWithBanner, sampleText;
+import 'helpers.dart';
 
 const _shots = bool.fromEnvironment('SHOTS');
 final _key = GlobalKey();
@@ -74,11 +72,9 @@ void _phone(WidgetTester t, {bool small = false}) {
 }
 
 Future<void> _shot(WidgetTester t, Widget home, String name,
-    {double scale = 1, ThemeMode mode = ThemeMode.light, bool small = false}) async {
+    {double scale = 1, bool small = false}) async {
   _phone(t, small: small);
-  final c = ThemeController()..setMode(mode);
-  addTearDown(c.dispose);
-  await t.pumpWidget(RepaintBoundary(key: _key, child: app(home, scale: scale, theme: c)));
+  await t.pumpWidget(RepaintBoundary(key: _key, child: app(home, scale: scale)));
   await t.pump();
   await t.pump(const Duration(milliseconds: 400));
   expect(t.takeException(), isNull);
@@ -96,8 +92,8 @@ void main() {
   late WorldShapes world;
   setUpAll(() async {
     if (!_shots) return;
+    await loadAppFont();
     WidgetsApp.debugAllowBannerOverride = false;
-    await _font('Inter', [for (final n in ['Regular', 'Medium', 'SemiBold']) 'fonts/Inter-$n.ttf']);
     final root = Platform.environment['FLUTTER_ROOT'] ?? 'C:/dev/flutter';
     await _font('MaterialIcons', ['$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf']);
     world = _ne50m();
@@ -106,19 +102,13 @@ void main() {
   ShareCard card() => ShareCard(shapes: world, statuses: _statuses, text: sampleText);
   const picked = {'EGY', 'KEN', 'IDN', 'THA'};
 
-  testWidgets('quick pick light', (t) => _shot(t, quickPick(picked: picked), 'quick_pick_light'), skip: !_shots);
-  testWidgets('quick pick dark', (t) => _shot(t, quickPick(picked: picked), 'quick_pick_dark', mode: ThemeMode.dark),
-      skip: !_shots);
+  testWidgets('quick pick', (t) => _shot(t, quickPick(picked: picked), 'quick_pick'), skip: !_shots);
   testWidgets('quick pick 200%', (t) => _shot(t, quickPick(picked: picked), 'quick_pick_200pct', scale: 2, small: true),
       skip: !_shots);
   testWidgets('banner', (t) => _shot(t, mapWithBanner(() {}), 'banner'), skip: !_shots);
-  testWidgets('banner dark', (t) => _shot(t, mapWithBanner(() {}), 'banner_dark', mode: ThemeMode.dark), skip: !_shots);
   testWidgets('banner 200%', (t) => _shot(t, mapWithBanner(() {}), 'banner_200pct', scale: 2, small: true),
       skip: !_shots);
   testWidgets('share page', (t) => _shot(t, ShareView(captureKey: GlobalKey(), card: card(), onShare: () {}), 'share'),
-      skip: !_shots);
-  testWidgets('share page dark',
-      (t) => _shot(t, ShareView(captureKey: GlobalKey(), card: card(), onShare: () {}), 'share_dark', mode: ThemeMode.dark),
       skip: !_shots);
   testWidgets('share loading', (t) => _shot(t, ShareView(captureKey: GlobalKey(), card: null, onShare: null), 'share_loading'),
       skip: !_shots);

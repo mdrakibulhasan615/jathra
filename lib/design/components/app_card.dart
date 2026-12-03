@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/colors.dart';
+import '../tokens/glass_tokens.dart';
 import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
 import 'app_button.dart';
@@ -76,17 +77,15 @@ class AppCard extends StatelessWidget {
       // The empty card holds its own button, so the card itself is not tappable.
       onTap: empty ? null : onTap,
       dimWhenDisabled: false,
-      radius: Radii.lg,
-      fill: c.surface,
-      border: BorderSide(color: c.outline),
-      shadows: c.brightness == Brightness.light
-          ? const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))]
-          : null,
+      // Opaque raised surface (SPEC §1 bgRaised): old screens have no map behind. T-025 moves them to glass.
+      radius: Corners.card,
+      fill: Palette.bgRaised,
+      border: const BorderSide(color: Palette.rim, width: Line.hairline),
       child: SizedBox(
         width: double.infinity,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: Space.minTapTarget),
-          child: Padding(padding: const EdgeInsets.all(Space.s16), child: content),
+          child: Padding(padding: const EdgeInsets.all(Gap.x5), child: content),
         ),
       ),
     );

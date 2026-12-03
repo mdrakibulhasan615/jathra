@@ -1,0 +1,70 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../glass/glass.dart';
+import '../tokens/glass_tokens.dart';
+import 'press.dart';
+
+/// Banner: raised glass, radius 24, orange warning triangle, title + body + optional text action + close.
+/// Live region: TalkBack reads it when it appears.
+class GlassBanner extends StatelessWidget {
+  const GlassBanner({super.key, required this.title, required this.body, this.action, this.onAction, this.onClose, this.closeLabel = 'Close'});
+  final String title, body, closeLabel;
+  final String? action;
+  final VoidCallback? onAction, onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Glass(
+        radius: Corners.lg,
+        level: GlassLevel.raised,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.x4, Gap.x3, Gap.x1, Gap.x3),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: ExcludeSemantics(child: Icon(Ph.warning, size: IconSize.scaled(context, IconSize.lg), color: Palette.warning)),
+              ),
+              const SizedBox(width: Gap.x3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: TextStyles.body),
+                    Text(body, style: TextStyles.bodySm),
+                    if (action != null)
+                      Press(
+                        onTap: onAction,
+                        radius: Corners.xs,
+                        label: action,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: Gap.tap),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: 1,
+                            child: Text(action!, style: TextStyles.button.copyWith(color: Palette.warning)),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (onClose != null)
+                Press(
+                  onTap: onClose,
+                  radius: Corners.full,
+                  label: closeLabel,
+                  child: SizedBox.square(
+                      dimension: Gap.tap, child: Icon(Ph.x, size: IconSize.scaled(context, IconSize.md, max: 1.3), color: Palette.ink2)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

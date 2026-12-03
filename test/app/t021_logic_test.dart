@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/app/bootstrap.dart' show AppServices;
@@ -21,7 +20,7 @@ import 'package:summit_tracker/design/design.dart' show AppButton;
 
 import '../data/data_helpers.dart';
 import 'fakes.dart';
-import 't020_logic_test.dart' show closeDb, host, meta, services, settle;
+import 'helpers.dart';
 
 const _tinyShapes = '{"v":1,"scale":10,"shapes":{"AAA":[[0,0,100,0,100,100]],"BBB":[]}}';
 
@@ -45,14 +44,8 @@ Future<void> waitFor(WidgetTester t, Finder f) async {
 }
 
 void main() {
-  // Real fonts: the test font is wider and overflows the fixed-size card.
-  setUpAll(() async {
-    final f = FontLoader('Inter');
-    for (final n in ['Regular', 'Medium', 'SemiBold']) {
-      f.addFont(Future.value(ByteData.sublistView(File('fonts/Inter-$n.ttf').readAsBytesSync())));
-    }
-    await f.load();
-  });
+  // Real font metrics: the test font is wider and overflows the fixed-size card.
+  setUpAll(loadAppFont);
 
   group('parseWorldShapes', () {
     test('valid', () {

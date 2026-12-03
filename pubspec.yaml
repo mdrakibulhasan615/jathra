@@ -27,8 +27,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # T-022 glass surface (lib/design/glass/glass.dart).
+  shaders:
+    - shaders/glass.frag
   assets:
-    - fonts/OFL.txt
+    # T-022 font licences, shown on the licence page (main.dart).
+    - fonts/Outfit-OFL.txt
+    - fonts/Phosphor-LICENSE.txt
     # T-004. BRN_sites is a tool input only, not bundled.
     - assets/geo/MYS_adm2.v20261130.json.gz
     - assets/geo/BRN_vor.v20261130.json.gz
@@ -42,14 +47,19 @@ flutter:
     - assets/m0/ne_50m_admin_0_countries.geojson
     - assets/m0/maplibre_style_light.json
     - assets/m0/maplibre_style_dark.json
-    # T-005. Made-up demo routes, no personal data.
-    - assets/m0/routes_demo.json
   fonts:
-    - family: Inter
+    # Outfit (SIL OFL 1.1, fonts/Outfit-OFL.txt), static weights 200-500 (D-003).
+    - family: Outfit
       fonts:
-        - asset: fonts/Inter-Regular.ttf
+        - asset: fonts/Outfit-200.ttf
+          weight: 200
+        - asset: fonts/Outfit-300.ttf
+          weight: 300
+        - asset: fonts/Outfit-400.ttf
           weight: 400
-        - asset: fonts/Inter-Medium.ttf
+        - asset: fonts/Outfit-500.ttf
           weight: 500
-        - asset: fonts/Inter-SemiBold.ttf
-          weight: 600
+    # Phosphor Icons Light (MIT, fonts/Phosphor-LICENSE.txt). Own IconData in Ph (phosphor_flutter does not build on 3.50).
+    - family: PhosphorLight
+      fonts:
+        - asset: fonts/Phosphor-Light.ttf

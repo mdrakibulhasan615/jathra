@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:summit_tracker/app/app_scope.dart';
 import 'package:summit_tracker/app/bootstrap.dart';
 import 'package:summit_tracker/app/map/map_session.dart';
 import 'package:summit_tracker/app/map/map_tab.dart';
@@ -15,66 +14,18 @@ import 'package:summit_tracker/app/settings/settings_service.dart';
 import 'package:summit_tracker/app/settings/settings_tab.dart';
 import 'package:summit_tracker/app/stats/stats_tab.dart';
 import 'package:summit_tracker/data/data.dart';
-import 'package:summit_tracker/design/design.dart';
 import 'package:summit_tracker/m0/area_credit.dart';
 
 import '../data/data_helpers.dart';
 import 'fakes.dart';
+import 'helpers.dart';
 
-const _names = {
-  'MYS': 'Malaysia',
-  'MLI': 'Mali',
-  'MLT': 'Malta',
-  'MWI': 'Malawi',
-  'SOM': 'Somalia', // contains "mal", not a prefix
-  'FRA': 'France',
-};
-
-AppServices services(AppDb db, PlacesRepository repo, {Map<String, CountryCenter> centers = const {}}) =>
-    AppServices(
-      db: db,
-      repo: repo,
-      guest: GuestService(db),
-      settings: SettingsService(db),
-      countryNames: _names,
-      centers: centers,
-    );
-
-Widget host(AppServices s, Widget child) => MaterialApp(
-  theme: buildTheme(Brightness.light),
-  // Same wiring as MainApp: AppScope above the Navigator, so pushed routes see it.
-  builder: (_, w) => ShatterTransition(
-    mode: ThemeMode.light,
-    onModeChanged: (_) {},
-    child: AppScope(services: s, child: w!),
-  ),
-  home: Scaffold(body: child),
-);
+const _names = testNames;
 
 String text(WidgetTester t, String key) => t
     .widgetList<Text>(find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text)))
     .last
     .data!;
-
-/// Drift runs in the fake test zone: pump so its microtasks and zero timers run.
-Future<void> settle(WidgetTester t) async {
-  for (var i = 0; i < 5; i++) {
-    await t.pump(const Duration(milliseconds: 10));
-  }
-}
-
-/// Drift stream cleanup uses zero timers: pump while the DB closes.
-Future<void> closeDb(WidgetTester t, AppDb db) async {
-  final done = db.close();
-  await settle(t);
-  await done;
-}
-
-Future<void> setMeta(AppDb db, String k, String v) =>
-    db.into(db.meta).insertOnConflictUpdate(MetaCompanion.insert(key: k, value: v));
-
-Future<String?> meta(AppDb db, String k) async =>
-    (await (db.select(db.meta)..where((m) => m.key.equals(k))).getSingleOrNull())?.value;
 
 void main() {
   group('searchCountries', () {
@@ -279,7 +230,6 @@ void main() {
     );
     await settle(t);
     expect(flat.marks, isNotEmpty);
-    expect(find.byType(ThemeSwitch), findsOneWidget);
 
     await t.tap(find.byKey(const Key('delete-all')));
     await t.pumpAndSettle();

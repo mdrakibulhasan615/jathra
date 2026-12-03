@@ -1,43 +1,14 @@
-import 'dart:io';
 
-import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/app/map/map_tab_view.dart';
-import 'package:summit_tracker/app/search/country_search.dart' show CountryHit;
 import 'package:summit_tracker/app/search/country_search_page.dart';
 import 'package:summit_tracker/app/settings/credits_sheet.dart';
 import 'package:summit_tracker/app/settings/settings_tab_view.dart';
 import 'package:summit_tracker/app/stats/stats_tab_view.dart';
 import 'package:summit_tracker/design/design.dart';
 
-/// Same wiring as MainApp (ShatterTransition is needed by ThemeSwitch). Reduce motion on.
-Widget app(Widget home, {double scale = 1, ThemeController? theme}) {
-  final c = theme ?? ThemeController();
-  return ListenableBuilder(
-    listenable: c,
-    builder: (_, _) => MaterialApp(
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      themeMode: c.mode,
-      themeAnimationDuration: Duration.zero,
-      builder: (ctx, w) => MediaQuery(
-        data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(scale)),
-        child: ShatterTransition(mode: c.mode, onModeChanged: c.setMode, child: w!),
-      ),
-      home: home,
-    ),
-  );
-}
-
-void small(WidgetTester t) {
-  t.view.physicalSize = const Size(360, 640);
-  t.view.devicePixelRatio = 1;
-  addTearDown(t.view.reset);
-  t.platformDispatcher.accessibilityFeaturesTestValue =
-      const FakeAccessibilityFeatures(disableAnimations: true);
-  addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
-}
+import 'helpers.dart';
 
 /// Scrolls the whole page so every row is laid out, then checks no overflow.
 Future<void> scrollAll(WidgetTester t) async {
@@ -46,28 +17,8 @@ Future<void> scrollAll(WidgetTester t) async {
   expect(t.takeException(), isNull);
 }
 
-/// Every tap target is at least 48 x 48 (Flutter's Android guideline check).
-Future<void> expectTargets(WidgetTester t) async {
-  final h = t.ensureSemantics();
-  await expectLater(t, meetsGuideline(androidTapTargetGuideline));
-  h.dispose();
-}
-
-const _names = {'MYS': 'Malaysia', 'MLI': 'Mali', 'MLT': 'Malta', 'MWI': 'Malawi'};
-
-List<CountryHit> fakeSearch(String q) => [
-  for (final e in _names.entries)
-    if (e.value.toLowerCase().contains(q.toLowerCase())) (iso3: e.key, name: e.value),
-];
-
 void main() {
-  setUpAll(() async {
-    final f = FontLoader('Inter');
-    for (final n in ['Regular', 'Medium', 'SemiBold']) {
-      f.addFont(Future.value(ByteData.sublistView(File('fonts/Inter-$n.ttf').readAsBytesSync())));
-    }
-    await f.load();
-  });
+  setUpAll(loadAppFont);
 
   group('search page', () {
     Future<List<String?>> open(WidgetTester t, {double scale = 1}) async {
@@ -187,7 +138,6 @@ void main() {
       await t.ensureVisible(find.byKey(const Key('delete-all')));
       await t.tap(find.byKey(const Key('delete-all')));
       expect(calls, ['on', 'credits', 'delete']);
-      expect(find.byType(ThemeSwitch), findsOneWidget);
     });
 
     testWidgets('deleting: button ignores taps', (t) async {
@@ -228,20 +178,6 @@ void main() {
       await expectTargets(t);
     });
 
-    testWidgets('ThemeSwitch in settings changes the theme', (t) async {
-      small(t);
-      final theme = ThemeController()..setMode(ThemeMode.light);
-      addTearDown(theme.dispose);
-      await t.pumpWidget(
-        app(
-          SettingsTabView(includeTerritories: false, onIncludeTerritories: (_) {}, onCredits: () {}, onDeleteAll: () {}),
-          theme: theme,
-        ),
-      );
-      await t.tap(find.text('Dark').first);
-      await t.pumpAndSettle();
-      expect(theme.mode, ThemeMode.dark);
-    });
   });
 
   group('delete-all dialog', () {

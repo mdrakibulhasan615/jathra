@@ -1,20 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Inter type scale. Colour comes from the theme.
+import 'glass_tokens.dart';
+
+/// Old T-002 type names, mapped to the Outfit [TextStyles]. Colour comes from the theme.
+// shortcut: dark only, T-023/T-025 remove this layer.
 abstract final class AppType {
-  static const family = 'Inter';
+  static const family = TextStyles.family;
 
-  static TextStyle _s(double size, double line, FontWeight w) => TextStyle(
-        fontFamily: family,
-        fontSize: size,
-        height: line / size,
-        fontWeight: w,
-      );
+  static TextStyle _s(TextStyle t) => t.copyWith(color: null, inherit: true);
 
-  static final display = _s(32, 40, FontWeight.w600);
-  static final title = _s(22, 28, FontWeight.w600);
-  static final subtitle = _s(18, 24, FontWeight.w500);
-  static final body = _s(16, 24, FontWeight.w400);
-  static final label = _s(14, 20, FontWeight.w500);
-  static final caption = _s(12, 16, FontWeight.w400);
+  static final display = _s(TextStyles.pageTitle);
+  static final title = _s(TextStyles.title);
+  static final subtitle = _s(TextStyles.headline);
+  static final body = _s(TextStyles.body);
+  static final label = _s(TextStyles.chip);
+  static final caption = _s(TextStyles.bodySm.copyWith(fontSize: 12, height: 1.35));
 }

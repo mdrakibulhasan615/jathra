@@ -1,5 +1,3 @@
-import 'package:material_ui/material_ui.dart' show ThemeMode;
-
 import '../../data/db/app_db.dart';
 
 /// App settings in the `meta` key/value table. No own table.
@@ -30,10 +28,4 @@ class SettingsService {
   Future<bool> get quickPickDone async =>
       await _get('quick_pick_done') == 'true';
   Future<void> setQuickPickDone(bool v) => _set('quick_pick_done', '$v');
-
-  /// Unknown or missing value = system.
-  Future<ThemeMode> get themeMode async =>
-      ThemeMode.values.asNameMap()[await _get('theme_mode')] ??
-      ThemeMode.system;
-  Future<void> setThemeMode(ThemeMode m) => _set('theme_mode', m.name);
 }

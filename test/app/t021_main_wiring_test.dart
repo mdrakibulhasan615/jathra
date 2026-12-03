@@ -1,16 +1,15 @@
 // T-021 Tester retest: real MainApp wiring (AppScope above the Navigator).
-// Every pushed route, sheet, and dialog must find AppScope. Theme switch must still work.
+// Every pushed route, sheet, and dialog must find AppScope. The app is dark only (T-022).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/app/settings/settings_service.dart';
 import 'package:summit_tracker/app/share/share_flow.dart';
 import 'package:summit_tracker/app/shell.dart';
 import 'package:summit_tracker/data/data.dart';
-import 'package:summit_tracker/design/design.dart';
 import 'package:summit_tracker/main.dart';
 
 import '../data/data_helpers.dart';
-import 't020_logic_test.dart' show services, settle;
+import 'helpers.dart';
 
 Future<AppDb> _boot(WidgetTester t) async {
   final db = await memDb(countries: fullFixture());
@@ -86,23 +85,14 @@ void main() {
     await _end(t);
   });
 
-  testWidgets('MainApp: theme switch Dark changes the theme and saves it', (t) async {
-    final db = await _boot(t);
-    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  testWidgets('MainApp: app is dark, Settings has no theme row', (t) async {
+    await _boot(t);
     await _tab(t, 'Settings');
-    expect(ShatterTransition.maybeOf(t.element(find.byType(ThemeSwitch))), isNotNull);
-    await t.tap(find.text('Dark'));
-    for (var i = 0; i < 20; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
-    for (var i = 0; i < 20; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
+    expect(Theme.of(t.element(find.byType(Shell))).brightness, Brightness.dark);
+    expect(find.text('Appearance'), findsNothing);
+    expect(find.text('Dark'), findsNothing);
+    expect(find.text('Light'), findsNothing);
     expect(t.takeException(), isNull);
-    expect(Theme.of(t.element(find.byType(ThemeSwitch))).brightness, Brightness.dark);
-    expect(await t.runAsync(() => SettingsService(db).themeMode), ThemeMode.dark);
     await _end(t);
   });
 }
