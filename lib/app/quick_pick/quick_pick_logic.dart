@@ -1,4 +1,5 @@
 import '../../data/data.dart';
+import '../search/country_search.dart' show fold;
 
 /// One country row in the quick pick.
 typedef QuickPickRow = ({String iso3, String name});
@@ -15,7 +16,8 @@ List<QuickPickSection> quickPickSections(List<Country> countries) {
   }
   return [
     for (final k in by.keys.toList()..sort())
-      (continent: k, rows: by[k]!..sort((a, b) => a.name.compareTo(b.name))),
+      // Folded: "São Tomé" sorts with S, "eSwatini" with E.
+      (continent: k, rows: by[k]!..sort((a, b) => fold(a.name).compareTo(fold(b.name)))),
   ];
 }
 

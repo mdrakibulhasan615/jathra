@@ -25,7 +25,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 
 ## Wayfinder map
 <!-- Path of the active map, e.g. wayfinder/<effort>/MAP.md. Empty if wayfinder is not in use. -->
-- `wayfinder/glass-redesign/MAP.md` (2026-12-03): dark liquid-glass redesign + green map. Open: glass recipe, green map look, font, design system spec, green map data, rollout.
+- `wayfinder/glass-redesign/MAP.md` (2026-12-03): DONE. All 6 decisions closed; build tickets T-022..T-026.
 
 ## Decisions (settled in grilling)
 - D1: MVP = M0 + M1. M2-M5 and iOS are POST_MVP.
@@ -55,7 +55,9 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - Google Earth: globe feel, map-first layout.
 - Apple HIG: https://developer.apple.com/design/human-interface-guidelines
 
-## Design system (T-002 spec in the ticket; approved 2026-11-29)
+## Design system
+- NEW (D20, approved 2026-12-03): dark liquid glass, Outfit, Phosphor Light, concentric radii. Spec `wayfinder/glass-redesign/SPEC.md`; summary in PLAN_OVERVIEW §8 "Visual design". Built in T-022; the T-002 notes below are replaced by it.
+- OLD (T-002, 2026-11-29):
 - Style: flat, minimal, calm, map-first. Inter 400/500/600 (bundled, about 1 MB). Material Symbols Rounded. Accent is neutral ink, so status colours are the only chroma.
 - Status (light / dark): Been #0072B2 / #56B4E9 check_circle solid. Lived #007A5A / #2FC79A home hatch. Wishlist #B35F00 / #E69F00 star dots. Unmarked #6B7280 / #8A93A3 no icon.
 - Contrast >= 4.34:1 for every status colour. Tap target 48. Motion 120/200/300 ms, 0 with reduce-motion.
@@ -86,10 +88,15 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-010 | M1 country logging and stats | DONE | ceo | 2026-12-02. Part a of 3: shell, shared marks (D17), tap, country sheet. 306 tests. Flat map: no rotate/tilt. Globe pole: small pale disc (accepted shortcut). Memory about 900 MB after the globe (risk for T-014). First real app screen (the "vision version").
 - T-020 | M1 search, stats, settings (country logging part b) | DONE | ceo | 2026-12-03. 341 tests. Search, stats tab, settings tab, credits, delete all. 3 fix loops (screenshots, old timing tests got a warm-up). Shots: `.shots/t20_*.png` (`flutter test test/app/t020_shots_test.dart --dart-define=SHOTS=true`).
 - T-021 | M1 quick pick, share image, back-up banner (part c) | DONE | ceo | 2026-12-03. 379 tests. Quick pick, share image (share_plus 13.3.1), back-up banner. AppScope moved above the Navigator.
-- T-011 | M1 sign-in and offline sync | BACKLOG | - | tdd, high
+- T-022 | M1 glass design system foundation | PLANNING | - | ui, high. Next. Deletes light theme, ThemeSwitch, ShatterTransition, Inter (tag first).
+- T-023 | M1 map screen and navigation (glass pill, map buttons, fills by zoom) | BACKLOG | - | ui, high. After T-022.
+- T-024 | M1 green map (Moss, RICH pmtiles, map choice sheet) | BACKLOG | - | ui, tdd. After T-023; parallel with T-025.
+- T-025 | M1 screens restyle (sheet, search, stats, settings, quick pick, banner, dialogs) | BACKLOG | - | ui. After T-023; parallel with T-024.
+- T-026 | M1 share card in glass style | BACKLOG | - | ui. After T-025.
+- T-011 | M1 sign-in and offline sync | BACKLOG | - | tdd, high. After T-022 and T-025 (glass style).
 - T-012 | M1 private photos | BACKLOG | - | ui, tdd
 - T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd
-- T-014 | M1 beta APK release | BACKLOG | - | 
+- T-014 | M1 beta APK release | BACKLOG | - | After T-026 (glass redesign) and T-011-T-013.
 - T-017 | M0 MapLibre custom style (second provider) | DONE | ceo | 2026-11-30. 147 tests. Flat map = MapLibre with own style (D17). Raster p90 4.6 ms on S24+.
 - T-016 | M0 own-drawn map spike (hybrid) | CANCELLED | ceo | 2026-11-29. Developer dropped it (not accurate, too costly). Code deleted. ui, high. Rollback: git tag checkpoint-mapbox-m0.
 - T-015 | Theme switch, glass-shatter transition | DONE | ceo | 2026-11-29. 32 tests. Raster p90 4 ms on S24+. Concept changed 3 times.
@@ -124,6 +131,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-002: align helper text, error text and text buttons flush left (now 16 dp indent). Spinner faint in light mode. No tests for focus ring, hover, reduce-motion, fullWidth button.
 
 ## Changelog (latest 10 only)
+- 2026-12-03: T-021 DONE. Glass redesign map DONE (D20): Outfit, own glass shader, bottom pill, green Moss map, status fills by zoom. Tickets T-022..T-026 before T-014. Checkpoint tag `checkpoint-t021-done`.
 - 2026-12-03: Small task: country search ignores Latin accents (`fold()` in `lib/app/search/country_search.dart`; "Cote" finds "Côte d'Ivoire"). 1 new test.
 - 2026-12-03: T-020 DONE. Search, stats, settings, credits, delete all. Next: T-021 (quick pick, share image, back-up banner). T-008 is free.
 - 2026-12-02: T-010 DONE. First real app: map home, shared marks flat/globe, country sheet. Error logs are private (safeError). Next: T-020 (search, stats, settings).

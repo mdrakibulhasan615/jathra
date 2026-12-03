@@ -156,6 +156,16 @@ Tabs: Map, Mountains, Trips, Friends, Profile.
 
 [OPEN] Whether people can use the app as a guest before signing in.
 
+### Visual design (glass redesign, settled 2026-12-03)
+Full record: `wayfinder/glass-redesign/MAP.md`; tokens and components: `wayfinder/glass-redesign/SPEC.md`.
+- Dark only. Near-black background, dark liquid glass (own fragment shader: edge refraction, subtle colour fringe, rim, dark tint; frosted fallback). No light theme.
+- Font Outfit (OFL) 200-500. Large thin numerals with a dimmed tail. Phosphor Light icons (bundled TTF).
+- Navigation: a floating glass pill at the bottom (Map, Stats, Settings) with a jiggly sliding highlight. Map controls: round glass buttons on the right (search, map choice, locate, zoom).
+- Three map looks, chosen with a map button and remembered: simple flat (MapLibre), globe (Mapbox), green (MapLibre, NASA Blue Marble + baked hillshade, "Moss", bundled z0-6).
+- Status fills: Been solid blue tint; Lived green tint + hatch; Wishlist orange tint + dots; patterns shrink when zooming out and become a solid tint at low zoom.
+- Concentric corner radii. Staggered glass box entry. Cancel first in dialogs.
+- Later: trip position marker (M5) with a dashed ring; dashed disputed borders (POST_MVP).
+
 ## 9. Technology
 
 All stack choices are [PROPOSED].

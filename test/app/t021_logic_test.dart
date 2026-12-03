@@ -11,6 +11,7 @@ import 'package:summit_tracker/app/map/map_session.dart';
 import 'package:summit_tracker/app/map/map_tab.dart';
 import 'package:summit_tracker/app/quick_pick/quick_pick_logic.dart';
 import 'package:summit_tracker/app/quick_pick/quick_pick_screen.dart';
+import 'package:summit_tracker/app/search/country_search.dart' show fold;
 import 'package:summit_tracker/app/settings/settings_service.dart';
 import 'package:summit_tracker/app/share/share_card.dart';
 import 'package:summit_tracker/app/share/share_flow.dart';
@@ -96,9 +97,13 @@ void main() {
     expect(ids, isNot(contains('ATA')));
     expect(ids, isNot(contains('GRL')), reason: 'territory');
     for (final c in s) {
-      final n = [for (final r in c.rows) r.name];
+      final n = [for (final r in c.rows) fold(r.name)];
       expect(n, [...n]..sort());
     }
+    // Accents and lower case sort as plain letters.
+    final africa = [for (final r in s.firstWhere((c) => c.continent == 'Africa').rows) r.iso3];
+    expect(africa.indexOf('STP'), lessThan(africa.indexOf('SEN')));
+    expect(africa.indexOf('SWZ'), lessThan(africa.indexOf('ETH')));
     await db.close();
   });
 

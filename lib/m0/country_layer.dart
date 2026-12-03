@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart' show Brightness, Color;
@@ -96,7 +97,8 @@ Future<String> loadCountries(
   bool clampForMercator = false,
 }) => _countries['$asset|$clampForMercator'] ??= rootBundle
     .loadString(asset)
-    .then((raw) => prepareCountries(raw, clampForMercator: clampForMercator));
+    // 3 MB decode + encode: off the UI thread so the first map frame does not stall.
+    .then((raw) => Isolate.run(() => prepareCountries(raw, clampForMercator: clampForMercator)));
 
 /// `#RRGGBB` for a colour (alpha is dropped; opacity is a layer property).
 String hexOf(Color c) =>
