@@ -48,7 +48,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - D18 (2026-12-01, M0 report T-007): KEEP the stack (Flutter, Supabase, Mapbox for globe and 3D, MapLibre flat, RevenueCat, local DB). The unmet M0 gate is ACCEPTED: iOS waived (D2), real Timeline import moved to M5; the real Android Timeline export is needed before M5 (private, never in git). Mapbox: stay under 100 MAU for the beta; decide about a card before the public release. Globe fill: switch to 50m if it does not match the basemap (it does not: T-019). Codes for Kosovo, North Cyprus, Somaliland and two territories (KOS, CYN, SOL, IOA, ATC): decide in T-009. M1 starts; T-008 waits for the Supabase account (ES4).
 - D19 (2026-12-01, T-009): default country total is 197 = 193 UN members + Vatican + Palestine + Taiwan (TWN) + Kosovo (KOS). Northern Cyprus (CYN), Somaliland (SOL), Indian Ocean Territories (IOA), Ashmore and Cartier (ATC) and other territories count only with the "include territories" switch. Antarctica is not in the total. Ids are kept forever. Local DB: drift (SQLite), `dirty` flag + soft delete for sync (T-011). Guest back-up prompt: at 10 entries, then again after each 10 more after "not now".
 - D20 (2026-12-03, grilling): redesign to a dark liquid-glass style (developer's Instagram references); dark only (light theme, theme switch and T-015 transition go); whole app; font Outfit (OFL, 200-500) replaces Inter (D11 font part superseded); bottom glass pill (3 tabs) + round glass map buttons; Phosphor light icons; third map look = dark green/grey terrain on MapLibre (bundled NASA/NE raster + Mapterhorn hillshade). Built inside the MVP before T-014. Details: `wayfinder/glass-redesign/MAP.md`.
-- D14: Still OPEN (not blocking MVP): app name, lifetime purchase, free Timeline trip vs 3 trips, free view of Premium friend's city view, challenge list rules, summit rule, equal-height rank rule, trip visibility levels, minimum age (PROPOSED 13, legal check before public release), Year in review milestone.
+- D14: Still OPEN (not blocking MVP; app name settled 2026-12-04: "Jathra"; logo = glass য, assets/brand/, temporary, developer will change it later; rebuild via scripts/brand/): lifetime purchase, free Timeline trip vs 3 trips, free view of Premium friend's city view, challenge list rules, summit rule, equal-height rank rule, trip visibility levels, minimum age (PROPOSED 13, legal check before public release), Year in review milestone.
 
 ## Design references
 - AllTrails: mountain pages, photo galleries, route maps.
@@ -65,8 +65,8 @@ MVP = M0 (prototype) + M1 (core). Android only.
 
 ## Conventions
 - Env (PowerShell): JAVA_HOME, ANDROID_HOME=C:\dev\android-sdk, and Path with C:\dev\flutter\bin and platform-tools are set for the user. Open a new terminal to load them.
-- Flutter 3.50.1 at C:\dev\flutter. JDK 17. Android SDK 36, build-tools 36.0.0, NDK 28.2.13676358. Package: summit_tracker (com.example is a placeholder).
-- Test command: `flutter test`
+- Flutter 3.50.1 at C:\dev\flutter. JDK 17. Android SDK 36, build-tools 36.0.0, NDK 28.2.13676358. App: "Jathra", app id `com.jathra.app` (2026-12-04, set before ES5). Dart package name stays `summit_tracker`.
+- Test command: `flutter test`; DB tests: `npm --prefix supabase/tests test` (PGlite, no Docker)
 - Lint command: `flutter analyze`
 - Build command: `flutter build apk --debug` (first build about 4 min)
 - `scripts/check.mjs` exits 2 (no package.json). Run the three commands above instead.
@@ -83,7 +83,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-005 | M0 3D terrain route | DONE | ceo | 2026-12-01. 208 tests. Terrain + hillshade + route + replay on Mapbox. Raster p90 4.6-8.0 ms, UI p90 up to 13 ms (idle). Video: possible by screen record. RAM page-bound. Usage page not read yet.
 - T-006 | M0 Timeline parsers | DONE | ceo | 2026-11-29. 52 tests. iOS shape is a guess. Android shape not checked on a real export.
 - T-007 | M0 report: stack go/no-go | DONE | ceo | 2026-12-01. Report: GO WITH CONDITIONS; M0 gate NOT MET (no trip imported and shown, iOS untested): accepted by the developer. Stack kept (D18).
-- T-008 | M1 database schema and access rules | BACKLOG | ceo | tdd, high. ES4 done 2026-12-03.
+- T-008 | M1 database schema and access rules | DONE | ceo | 2026-12-04. 3 migrations live; DB tests `npm --prefix supabase/tests test` 59/59 (PGlite).
 - T-009 | M1 local database and guest mode | DONE | ceo | 2026-12-01. 267 tests. drift local DB, guest mode, 197 countries (D19), phone smoke PASS. Notes in the ticket for T-010, T-011, T-013.
 - T-019 | M1 Mapbox globe fill: 50m shapes | DONE | ceo | 2026-12-01. 207 tests. Globe and flat Mapbox use NE 50m (2.27 MB prepared). Load 1.4-1.65 s cold. Globe idle p90 9.8 ms (110m was 9.7): device drift; baseline now about 9.8.
 - T-010 | M1 country logging and stats | DONE | ceo | 2026-12-02. Part a of 3: shell, shared marks (D17), tap, country sheet. 306 tests. Flat map: no rotate/tilt. Globe pole: small pale disc (accepted shortcut). Memory about 900 MB after the globe (risk for T-014). First real app screen (the "vision version").
@@ -98,7 +98,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-028 | M1 bulk pick again (Settings row "Add countries in bulk") | DONE | ceo | 2026-12-04.
 - T-029 | M1 Lived hidden -> shows as Been; no map small-country dots | DONE | ceo | 2026-12-04.
 - T-030 | M1 country sheet drag (no X, follow finger, snap back, drag/fling/map-tap close) | DONE | ceo | 2026-12-04. All sheets drag; map sheets pass map taps through (800 ms quiet).
-- T-011 | M1 sign-in and offline sync | BACKLOG | - | tdd, high. After T-022 and T-025 (glass style).
+- T-011 | M1 sign-in and offline sync | PLANNING | - | tdd, high. After T-022 and T-025 (glass style).
 - T-012 | M1 private photos | BACKLOG | - | ui, tdd
 - T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd
 - T-014 | M1 beta APK release | BACKLOG | - | After T-026 (glass redesign) and T-011-T-013.
@@ -121,8 +121,10 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - ES2 | Mapbox public token (pk.) saved in env.local.json (git-ignored). Mapbox account done, no card asked. | T-003 | done (pk. token present)
 - ES3 | Mapbox secret token (sk., DOWNLOADS:READ) in C:\Users\User\.gradle\gradle.properties, only if the build gives 401 | T-003 | not needed (no 401)
 - ES4 | Supabase account (free plan, region Southeast Asia (Singapore)), project created; in env.local.json add `"SUPABASE_URL"` (https://<ref>.supabase.co) and `"SUPABASE_ANON_KEY"` (the public anon or publishable key; NEVER the service_role or secret key); DB password kept in the developer's password manager, not in the project (developer creates; CEO never creates accounts; never paste keys in chat) | T-008, T-011 | done (2026-12-03; key is publishable, file git-ignored)
-- ES5 | Google Cloud project and OAuth client for Google sign-in (check if a card is required; stop if yes) | T-011 | todo
-- ES6 | Read the Mapbox account usage page: do terrain tile requests show up? Developer said "not checked yet" (2026-12-01) | M0 report open item | todo
+- ES5 | Google Cloud project and OAuth client for Google sign-in (check if a card is required; stop if yes) | T-011 | done (2026-12-04, wizard; GOOGLE_WEB_CLIENT_ID in env.local.json)
+- ES6 | Read the Mapbox account usage page: do terrain tile requests show up? Developer said "not checked yet" (2026-12-01) | M0 report open item | done (2026-12-04: usage page shows only "Maps SDKs for Mobile" MAU, 3 of 100; no separate terrain metric)
+- ES7 | Supabase dashboard: Authentication > Sign In / Providers > Email: turn OFF "Confirm email" (developer decision 2026-12-04, beta only; real SMTP + domain before public release) | T-011 | done (2026-12-04, wizard)
+- ES8 | Push the T-008 migrations to the hosted Supabase project (`npx supabase login`, `npx supabase link --project-ref <ref>` + DB password, `npx supabase db push`; or paste the 3 SQL files in name order in the SQL editor) | T-008, T-011 | done (2026-12-04; 3 migrations live, checked with `supabase migration list --remote`)
 
 ## Open Questions / Risks
 - Accounts the developer must create (free): Supabase, Mapbox (check card rule), Google Cloud (Google sign-in). The CEO never creates accounts.

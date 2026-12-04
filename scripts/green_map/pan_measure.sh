@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T-024 (from the D-002 prototype): pan the map with 20 adb swipes, then print the Android frame summary.
 # Run: bash scripts/green_map/pan_measure.sh <package> [device serial]   (the app must be open on the map)
-# Example: bash scripts/green_map/pan_measure.sh com.example.summit_tracker
+# Example: bash scripts/green_map/pan_measure.sh com.jathra.app
 set -euo pipefail
 if [ $# -lt 1 ]; then
   echo "usage: $0 <package> [device serial]" >&2

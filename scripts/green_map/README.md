@@ -35,5 +35,5 @@ Run from the project root. `<raw>` is a folder outside git.
 6. A changed output gets a new version in the file name (`v2`): the app then copies the new file and deletes the old one.
 
 ## Device check
-`bash scripts/green_map/pan_measure.sh com.example.summit_tracker [device serial]` pans the open map
+`bash scripts/green_map/pan_measure.sh com.jathra.app [device serial]` pans the open map
 with 20 swipes and prints the frame summary.

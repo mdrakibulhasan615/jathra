@@ -18,15 +18,9 @@
     "semantic_hash": ""
   },
   "android/app/build.gradle.kts": {
-    "mtime": 1795929373.9017627,
-    "seen": 1795957663.4279137,
-    "ast_hash": "1c6aec3ee77ea7a5307302cb1d669cc2",
-    "semantic_hash": ""
-  },
-  "android/app/src/main/kotlin/com/example/summit_tracker/MainActivity.kt": {
-    "mtime": 1795929373.9620173,
-    "seen": 1795957663.427915,
-    "ast_hash": "0e7ce7ad7aed0917f748cfaf1d56d1f4",
+    "mtime": 1796388452.6807835,
+    "seen": 1796391346.3661008,
+    "ast_hash": "25300d4e6137669c70bbcd19088f6af0",
     "semantic_hash": ""
   },
   "android/build.gradle.kts": {
@@ -288,9 +282,9 @@
     "semantic_hash": ""
   },
   "PROJECT_CONTEXT.md": {
-    "mtime": 1796388133.0398197,
-    "seen": 1796388165.6360023,
-    "ast_hash": "0a7d21a66c6abd931a36ebc91612bd8d",
+    "mtime": 1796391318.7991996,
+    "seen": 1796391346.3898058,
+    "ast_hash": "aba2169def725605f826c491f08987d4",
     "semantic_hash": ""
   },
   "README.md": {
@@ -323,16 +317,10 @@
     "ast_hash": "2058a1d8f5c6a14f28cb9a7ed313a67d",
     "semantic_hash": ""
   },
-  "tickets/T-008-m1-database-and-access-rules.md": {
-    "mtime": 1796269410.728598,
-    "seen": 1796280861.7755067,
-    "ast_hash": "6af04590c3c5a8ba13108c51d17b68c6",
-    "semantic_hash": ""
-  },
   "tickets/T-011-m1-sign-in-and-sync.md": {
-    "mtime": 1795931800.954411,
-    "seen": 1795957663.4279993,
-    "ast_hash": "938dcabf64e4e618f03114561ebf6dd9",
+    "mtime": 1796388711.2219784,
+    "seen": 1796391346.3917305,
+    "ast_hash": "b6a1124befd96cb4e8b25b0dcbd179b1",
     "semantic_hash": ""
   },
   "tickets/T-012-m1-private-photos.md": {
@@ -372,33 +360,33 @@
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
-    "mtime": 1795927978.4722426,
-    "seen": 1795957663.4280076,
-    "ast_hash": "13e9c72ec37fac220397aa819fa1ef2d",
+    "mtime": 1796389621.2129128,
+    "seen": 1796391346.3954282,
+    "ast_hash": "1d120e1dae64eb2de8599e944345d294",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
-    "mtime": 1795927978.4722426,
-    "seen": 1795957663.4280088,
-    "ast_hash": "6270344430679711b81476e29878caa7",
+    "mtime": 1796389621.1973956,
+    "seen": 1796391346.39543,
+    "ast_hash": "a0bfece3997308ed9dc9e5e3cd2a5f6a",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
-    "mtime": 1795927978.4722426,
-    "seen": 1795957663.42801,
-    "ast_hash": "a0a8db5985280b3679d99a820ae2db79",
+    "mtime": 1796389621.227926,
+    "seen": 1796391346.3954322,
+    "ast_hash": "a84a637bf65a025df54a0b872ae2f263",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
-    "mtime": 1795927978.4722426,
-    "seen": 1795957663.4280112,
-    "ast_hash": "afe1b655b9f32da22f9a4301bb8e6ba8",
+    "mtime": 1796389621.2449267,
+    "seen": 1796391346.3954337,
+    "ast_hash": "9b8c454d1961db70d7d04c50baae220b",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
-    "mtime": 1795927978.479244,
-    "seen": 1795957663.4280138,
-    "ast_hash": "57838d52c318faff743130c3fcfae0c6",
+    "mtime": 1796389621.264926,
+    "seen": 1796391346.3954353,
+    "ast_hash": "553d3425b30c93f72c7ae8b19641672e",
     "semantic_hash": ""
   },
   "assets/geo/BRN_sites.json": {
@@ -1530,9 +1518,9 @@
     "semantic_hash": ""
   },
   "scripts/green_map/pan_measure.sh": {
-    "mtime": 1796358872.6431148,
-    "seen": 1796371031.0986927,
-    "ast_hash": "ce40666cd34ea7f7e2f83cb6b4e10feb",
+    "mtime": 1796388491.840196,
+    "seen": 1796391346.3780403,
+    "ast_hash": "bce2e30a266317ecbf0236dcd1ab2350",
     "semantic_hash": ""
   },
   "test/app/map/green_tiles_test.dart": {
@@ -1620,9 +1608,9 @@
     "semantic_hash": ""
   },
   "scripts/green_map/README.md": {
-    "mtime": 1796358889.2369916,
-    "seen": 1796371031.098855,
-    "ast_hash": "9f1f6721406e3bb8f013dbc2901974db",
+    "mtime": 1796388491.8601964,
+    "seen": 1796391346.3904521,
+    "ast_hash": "fbdeee3b6245e9d4adb91bdc260a0b12",
     "semantic_hash": ""
   },
   "lib/app/map/status_filter_chips.dart": {
@@ -1689,6 +1677,126 @@
     "mtime": 1796388137.801772,
     "seen": 1796388165.6360667,
     "ast_hash": "935079f1a8df28e5061662f2a6f1fc18",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/com/jathra/app/MainActivity.kt": {
+    "mtime": 1796388453.0463462,
+    "seen": 1796391346.366104,
+    "ast_hash": "1b5c8aa99b42ae46777ee24e0cfe2ebd",
+    "semantic_hash": ""
+  },
+  "scripts/brand/gen_logo.py": {
+    "mtime": 1796389526.8970363,
+    "seen": 1796391346.3773983,
+    "ast_hash": "781854c4d1b6a1547e59748213f77f8d",
+    "semantic_hash": ""
+  },
+  "scripts/brand/render.mjs": {
+    "mtime": 1796389280.6317725,
+    "seen": 1796391346.3774006,
+    "ast_hash": "ffbc94f327de055cc66417a0d0af3be8",
+    "semantic_hash": ""
+  },
+  "supabase/tests/_harness.mjs": {
+    "mtime": 1796388546.6827807,
+    "seen": 1796391346.3782494,
+    "ast_hash": "f318fa2c79936de15653581f58d0b3c4",
+    "semantic_hash": ""
+  },
+  "supabase/tests/_relations.mjs": {
+    "mtime": 1796388492.048449,
+    "seen": 1796391346.3782516,
+    "ast_hash": "55553cd2698e53749b519c8a46675431",
+    "semantic_hash": ""
+  },
+  "supabase/tests/client_writes.test.mjs": {
+    "mtime": 1796388529.6548176,
+    "seen": 1796391346.3782532,
+    "ast_hash": "03ba2756d6fe67b675c2193f96c1f249",
+    "semantic_hash": ""
+  },
+  "supabase/tests/no_privileged_key.test.mjs": {
+    "mtime": 1796388559.3078382,
+    "seen": 1796391346.3782547,
+    "ast_hash": "67f10859fb0fd553f4528625a758264a",
+    "semantic_hash": ""
+  },
+  "supabase/tests/package.json": {
+    "mtime": 1796388354.3687296,
+    "seen": 1796391346.3782563,
+    "ast_hash": "9b1142a831c1c12efe1561a2212770d7",
+    "semantic_hash": ""
+  },
+  "supabase/tests/places_access.test.mjs": {
+    "mtime": 1796388492.0052164,
+    "seen": 1796391346.3782578,
+    "ast_hash": "e57b237520581a9479b5f1c143284393",
+    "semantic_hash": ""
+  },
+  "supabase/tests/profiles_access.test.mjs": {
+    "mtime": 1796388797.2935607,
+    "seen": 1796391346.3782592,
+    "ast_hash": "dbda41cdda7d44daf091bb4e791e2e0b",
+    "semantic_hash": ""
+  },
+  "supabase/tests/schema.test.mjs": {
+    "mtime": 1796388491.9471965,
+    "seen": 1796391346.3782609,
+    "ast_hash": "c37a04e3d5058565a2f38bf2459b453f",
+    "semantic_hash": ""
+  },
+  "supabase/tests/sync_trigger.test.mjs": {
+    "mtime": 1796388529.6948829,
+    "seen": 1796391346.3782623,
+    "ast_hash": "d8b058910bf5ebd90b79de71a663f7ac",
+    "semantic_hash": ""
+  },
+  "tickets/T-008-m1-database-and-access-rules.DONE.md": {
+    "mtime": 1796391317.2356093,
+    "seen": 1796391346.3915203,
+    "ast_hash": "f6fe5c582897dce3b0a6f0bfde390c9c",
+    "semantic_hash": ""
+  },
+  "assets/brand/jathra_glyph.svg": {
+    "mtime": 1796389536.3992193,
+    "seen": 1796391346.3954372,
+    "ast_hash": "6342eedb2f5b8d44d798fc383c6b39ab",
+    "semantic_hash": ""
+  },
+  "assets/brand/jathra_logo.svg": {
+    "mtime": 1796389536.400204,
+    "seen": 1796391346.395439,
+    "ast_hash": "22eefc206ecc411f5957ad7a590f4707",
+    "semantic_hash": ""
+  },
+  "assets/brand/jathra_logo_1024.png": {
+    "mtime": 1796389537.4723506,
+    "seen": 1796391346.3954403,
+    "ast_hash": "8ba6eb0e2524f24f207672b4e5ff3b6b",
+    "semantic_hash": ""
+  },
+  "assets/brand/jathra_logo_192.png": {
+    "mtime": 1796389537.7584941,
+    "seen": 1796391346.3954418,
+    "ast_hash": "500aa2d9a77e7aaf1ee967d8f6ad6a1a",
+    "semantic_hash": ""
+  },
+  "assets/brand/jathra_logo_48.png": {
+    "mtime": 1796389537.8426661,
+    "seen": 1796391346.3954434,
+    "ast_hash": "3b528f83239f2475e80bfc404ce1682a",
+    "semantic_hash": ""
+  },
+  "assets/brand/jathra_logo_512.png": {
+    "mtime": 1796389537.6551666,
+    "seen": 1796391346.3954458,
+    "ast_hash": "e5fd250cc60a5925880f6c07448d4134",
+    "semantic_hash": ""
+  },
+  "supabase/tests/package-lock.json": {
+    "mtime": 1796388407.9006488,
+    "seen": 1796391346.3955605,
+    "ast_hash": "97a1e7338656e2668fda9cbb6e3868b9",
     "semantic_hash": ""
   },
   "tool/geo/package-lock.json": {

@@ -46,3 +46,7 @@ tool/geo/node_modules/
 
 # Wayfinder prototypes (separate apps + raw map data, ~10 GB). Approved spec copied to wayfinder/glass-redesign/SPEC.md.
 wayfinder/glass-redesign/proto/
+
+# Supabase CLI link state and Python caches
+supabase/.temp/
+__pycache__/

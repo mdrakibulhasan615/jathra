@@ -1,4 +1,4 @@
-package com.example.summit_tracker
+package com.jathra.app
 
 import io.flutter.embedding.android.FlutterActivity
 
