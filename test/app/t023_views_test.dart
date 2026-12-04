@@ -2,6 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/app/map/hatch_tile.dart';
+import 'package:summit_tracker/app/map/map_session.dart' show MapLook;
 import 'package:summit_tracker/app/map/map_tab_view.dart';
 import 'package:summit_tracker/app/shell.dart';
 import 'package:summit_tracker/design/design.dart';
@@ -9,7 +10,7 @@ import 'package:summit_tracker/design/design.dart';
 import 'helpers.dart' show expectTargets, loadAppFont;
 
 Widget _app(Widget home, {double scale = 1, bool reduce = false}) => MaterialApp(
-  theme: buildTheme(Brightness.dark),
+  theme: buildTheme(),
   builder: (c, w) => MediaQuery(
     data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale), disableAnimations: reduce),
     child: w!,
@@ -92,7 +93,7 @@ void main() {
         Scaffold(
           body: MapTabView(
             mapSlot: const ColoredBox(color: Palette.mapLand),
-            globe: ValueNotifier(false),
+            look: ValueNotifier(MapLook.flat),
             onMapChoice: () => calls.add('choice'),
             onSearch: () => calls.add('search'),
             onZoomIn: zoom ? () => calls.add('in') : null,

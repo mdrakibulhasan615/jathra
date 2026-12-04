@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:material_ui/material_ui.dart' show Brightness, Color;
-
-import '../../design/design.dart' show AppColors;
+import '../../design/design.dart' show Palette;
 import '../../geo/geo.dart';
 
 /// MapLibre filter for missed-island features (see [areasToGeoJson]).
@@ -14,11 +12,8 @@ const extraLandFilter = [
   true,
 ];
 
-/// Land colour of the basemap style (assets/m0/maplibre_style_*.json):
-/// light = `surface`, dark = `outline`. A missed island then looks like land.
-Color extraLandColor(Brightness b) => b == Brightness.dark
-    ? AppColors.forBrightness(b).outline
-    : AppColors.forBrightness(b).surface;
+/// Land colour of the basemap style (assets/m0/maplibre_style_dark.json). A missed island then looks like land.
+const extraLandColor = Palette.mapLand;
 
 /// Area assets per country (T-004 Part A). Declared in pubspec.yaml.
 const areaAssets = {

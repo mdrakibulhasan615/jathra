@@ -235,6 +235,7 @@ void main() {
       expect(png.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
       // IHDR width, big-endian at byte 16.
       expect(ByteData.sublistView(png).getUint32(16), 1080);
+      expect(ByteData.sublistView(png).getUint32(20), 1350, reason: '4:5 card (T-026)');
     });
 
     Future<void> openShare(WidgetTester t, AppDb db, ShareFn share) async {

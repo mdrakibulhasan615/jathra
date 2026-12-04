@@ -20,5 +20,15 @@ enum Status {
   static Status fromPlace(PlaceStatus p) => Status.values.byName(p.name);
 }
 
-/// Fill colour for a status. Reads the T-002 tokens. No new colours.
-Color statusColor(Status s, Brightness b) => StatusStyle.of(s.kind).color(b);
+/// Fill colour for a status. Reads the glass status tokens. No new colours.
+Color statusColor(Status s) => StatusStyle.of(s.kind).color0;
+
+/// Keeps only the marks whose status is in [shown] (T-027 filter).
+/// Lived implies Been (T-029): with Lived hidden and Been shown, a lived mark shows as Been.
+Map<String, PlaceStatus> filterMarks(Map<String, PlaceStatus> marks, Set<Status> shown) => {
+  for (final e in marks.entries)
+    if (shown.contains(Status.fromPlace(e.value)))
+      e.key: e.value
+    else if (e.value == PlaceStatus.lived && shown.contains(Status.been))
+      e.key: PlaceStatus.been,
+};

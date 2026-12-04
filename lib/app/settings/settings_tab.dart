@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
+import '../quick_pick/quick_pick_screen.dart';
 import '../safe_error.dart';
 import 'credits_sheet.dart';
 import 'settings_tab_view.dart';
 
-/// Settings tab: territory switch, credits, delete all. The theme switch lives in the view.
+/// Settings tab: territory switch, bulk add, credits, delete all. The theme switch lives in the view.
 class SettingsTab extends StatefulWidget {
   const SettingsTab({super.key});
 
@@ -19,6 +20,7 @@ class _SettingsTabState extends State<SettingsTab> {
   StreamSubscription<bool>? _sub;
   bool? _territories; // null until the first value: the switch stays off
   bool _deleting = false;
+  bool _bulkOpen = false;
 
   @override
   void didChangeDependencies() {
@@ -47,6 +49,17 @@ class _SettingsTabState extends State<SettingsTab> {
     }
   }
 
+  Future<void> _bulkAdd() async {
+    // A fast double tap must not push two pages.
+    if (_bulkOpen) return;
+    _bulkOpen = true;
+    try {
+      await openQuickPickAgain(context);
+    } finally {
+      _bulkOpen = false;
+    }
+  }
+
   Future<void> _deleteAll() async {
     if (_deleting) return;
     final repo = AppScope.of(context).repo;
@@ -68,6 +81,7 @@ class _SettingsTabState extends State<SettingsTab> {
   Widget build(BuildContext context) => SettingsTabView(
     includeTerritories: _territories ?? false,
     onIncludeTerritories: _territories == null ? null : _setTerritories,
+    onBulkAdd: () => unawaited(_bulkAdd()),
     onCredits: () => unawaited(showCreditsSheet(context)),
     onDeleteAll: () => unawaited(_deleteAll()),
     deleting: _deleting,

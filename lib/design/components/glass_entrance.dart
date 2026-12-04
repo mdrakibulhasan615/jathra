@@ -6,7 +6,8 @@ import '../tokens/glass_tokens.dart';
 /// Staggered entry of glass boxes (D-006, "Admin Dashboard" reel).
 /// Box [index] waits index x 80 ms. The box rises 12 dp and its glass fades in (280 ms, small overshoot);
 /// its content fades in 80 ms later, from blurred to sharp. Use the index in reading order
-/// (left to right, top to bottom). Runs once, when the widget is first built.
+/// (left to right, top to bottom). Runs once, when the widget first shows with tickers on
+/// (a Stats tab built offstage under the map waits until the user opens it).
 /// Reduce motion: no stagger, no movement, no blur; a 120 ms fade only.
 /// The fade happens inside each [Glass] (see [GlassAppear]); no Opacity sits above the glass.
 class GlassEntrance extends StatefulWidget {
@@ -23,13 +24,15 @@ class GlassEntrance extends StatefulWidget {
 
 class _GlassEntranceState extends State<GlassEntrance> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this);
-  late Animation<double> _box, _content, _rise;
+  // Hidden (0) until the entrance starts.
+  Animation<double> _box = kAlwaysDismissedAnimation, _content = kAlwaysDismissedAnimation, _rise = kAlwaysDismissedAnimation;
   bool _reduce = false, _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
+    // TickerMode off (hidden tab): wait. didChangeDependencies runs again when it turns on.
+    if (_started || !TickerMode.valuesOf(context).enabled) return;
     _started = true;
     _reduce = MediaQuery.disableAnimationsOf(context);
     if (_reduce) {

@@ -1,12 +1,10 @@
 import 'dart:convert';
 import 'dart:isolate';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:material_ui/material_ui.dart' show Brightness, Color;
+import 'package:material_ui/material_ui.dart' show Color;
 
-import '../../data/country_centers.dart';
 import '../../design/design.dart' show MapFill, StatusKind;
 import 'hatch_tile.dart';
 import 'status_colors.dart';
@@ -131,18 +129,13 @@ List<Object> fillOpacityExpression(
   ];
 }
 
-/// Status colours on white land stay under 3:1 at 0.6 (2.4-2.6:1), so MapLibre light uses 0.8.
-double mapLibreOpacity(Brightness b) =>
-    b == Brightness.light ? 0.8 : countriesOpacity;
-
 /// Data-driven `fill-color`: one `match` on `iso3`, one branch per used status.
 /// Unmarked countries use the default. Labels are sorted so the output is stable.
 List<Object> fillColorExpression(
-  Map<String, Status> statuses,
-  Brightness b, {
+  Map<String, Status> statuses, {
   String key = 'iso3',
 }) {
-  final fallback = hexOf(statusColor(Status.unmarked, b));
+  final fallback = hexOf(statusColor(Status.unmarked));
   final expr = <Object>[
     'match',
     ['get', key],
@@ -156,7 +149,7 @@ List<Object> fillColorExpression(
     if (codes.isEmpty) continue;
     expr
       ..add(codes)
-      ..add(hexOf(statusColor(s, b)));
+      ..add(hexOf(statusColor(s)));
   }
   // A match needs at least one branch; with none, use a constant colour.
   if (expr.length == 2) return ['to-color', fallback];
@@ -256,101 +249,4 @@ Future<void> addPatternImages(
       }
     }
   }
-}
-
-// ---- Status dots for small countries (T-023 fix loop 2). Same expressions on MapLibre and Mapbox. ----
-
-/// Point source and circle layer of the dots. The layer goes above fills, pattern and borders.
-const countriesDotSourceId = 'countries-dot-src';
-const countriesDotLayerId = 'countries-dot';
-const countryCentersAsset = 'assets/geo/country_centers.v1.json';
-
-/// Point GeoJSON: one feature per centre with a [MapFill.dotClass], properties `iso3` and `dotClass`.
-/// Width w = sqrt(A / cos(lat)), A = shoelace area (deg²) of the outer ring of the largest polygon.
-/// A centre with no polygon gets class 2 (tiny). [countriesGeoJson] is [prepareCountries] output.
-String prepareDots(String centersJson, String countriesGeoJson) {
-  final largest = <String, double>{};
-  final json = jsonDecode(countriesGeoJson) as Map<String, Object?>;
-  for (final f in (json['features'] as List).cast<Map<String, Object?>>()) {
-    final iso3 = (f['properties'] as Map?)?['iso3'];
-    final g = f['geometry'] as Map?;
-    final c = g?['coordinates'] as List?;
-    if (iso3 is! String || c == null) continue;
-    final polygons = switch (g!['type']) {
-      'Polygon' => [c],
-      'MultiPolygon' => c,
-      _ => const <Object?>[],
-    };
-    for (final p in polygons.cast<List<Object?>>()) {
-      if (p.isEmpty) continue;
-      final a = ringArea(p.first! as List<Object?>);
-      if (a > (largest[iso3] ?? 0)) largest[iso3] = a;
-    }
-  }
-  final out = <Map<String, Object?>>[];
-  parseCountryCenters(centersJson).forEach((iso3, c) {
-    final a = largest[iso3];
-    final cls = a == null ? 2 : MapFill.dotClass(math.sqrt(a / math.cos(c.lat * math.pi / 180)));
-    if (cls == null) return;
-    out.add({
-      'type': 'Feature',
-      'properties': {'iso3': iso3, 'dotClass': cls},
-      'geometry': {
-        'type': 'Point',
-        'coordinates': [c.lon, c.lat],
-      },
-    });
-  });
-  return jsonEncode({'type': 'FeatureCollection', 'features': out});
-}
-
-/// Shoelace area of a ring in lon x lat deg² (always >= 0).
-double ringArea(List<Object?> ring) {
-  var sum = 0.0;
-  for (var i = 0; i < ring.length; i++) {
-    final p = ring[i]! as List<Object?>, q = ring[(i + 1) % ring.length]! as List<Object?>;
-    sum += (p[0]! as num) * (q[1]! as num) - (q[0]! as num) * (p[1]! as num);
-  }
-  return sum.abs() / 2;
-}
-
-Future<String>? _dots;
-
-/// Dot source data, built once off the UI thread. A failure clears the cache, so the next style load retries.
-Future<String> loadDots() => _dots ??= Future(() async {
-  final centers = await rootBundle.loadString(countryCentersAsset);
-  final countries = await loadCountries(countries50mAsset, clampForMercator: true);
-  return Isolate.run(() => prepareDots(centers, countries));
-})..catchError((Object _) {
-  _dots = null;
-  return '';
-});
-
-/// Filter of [countriesDotLayerId]: marked countries only. No mark = no feature.
-List<Object> dotFilter(Map<String, Status> statuses) =>
-    _codeFilter(_codes(statuses, {Status.been, Status.lived, Status.wishlist}));
-
-/// `circle-opacity` and `circle-stroke-opacity`: zoom at the top level, `match` on `dotClass` per stop.
-/// Class i is [MapFill.dotOpacity] up to dotFadeEnd[i] - [MapFill.dotFade], then 0 at dotFadeEnd[i].
-/// Stops are all fade starts and ends, so the linear interpolation is exact per class.
-List<Object> dotOpacityExpression() {
-  double v(int i, double z) =>
-      MapFill.dotOpacity * ((MapFill.dotFadeEnd[i] - z) / MapFill.dotFade).clamp(0.0, 1.0);
-  final stops = {
-    for (final e in MapFill.dotFadeEnd) ...[e - MapFill.dotFade, e],
-  }.toList()..sort();
-  return [
-    'interpolate',
-    ['linear'],
-    ['zoom'],
-    for (final z in stops) ...[
-      z,
-      [
-        'match',
-        ['get', 'dotClass'],
-        for (var i = 0; i < MapFill.dotFadeEnd.length; i++) ...[i, v(i, z)],
-        0,
-      ],
-    ],
-  ];
 }

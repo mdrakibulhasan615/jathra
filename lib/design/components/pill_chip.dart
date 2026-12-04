@@ -28,7 +28,8 @@ class PillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = onTap == null ? Palette.inkDisabled : (selected ? Palette.ink : Palette.ink2);
+    // A selected chip without a tap shows a fixed state (quick pick locked row): full ink, not disabled grey.
+    final fg = selected ? Palette.ink : (onTap == null ? Palette.inkDisabled : Palette.ink2);
     return Press(
       onTap: onTap,
       radius: Corners.full,

@@ -10,13 +10,17 @@ import '../search/country_search_page.dart';
 import 'country_edit.dart';
 import 'country_sheet.dart';
 import 'map_session.dart';
+import 'map_style_sheet.dart';
 import 'map_tab_view.dart';
 
 /// Map tab: wires the session, the marks stream and the country sheet.
 class MapTab extends StatefulWidget {
-  const MapTab({super.key, required this.session});
+  const MapTab({super.key, required this.session, this.prepareGreen});
 
   final MapSession session;
+
+  /// Copies the green tiles to app storage before the first green open (T-024). Null: no copy step.
+  final Future<void> Function()? prepareGreen;
 
   @override
   State<MapTab> createState() => _MapTabState();
@@ -31,6 +35,9 @@ class _MapTabState extends State<MapTab> {
 
   /// Drops stale prompt checks: only the newest marks event may set the banner.
   int _backupSeq = 0;
+
+  /// Green tiles copy state for the map style sheet.
+  final _prep = ValueNotifier(GreenPrep.idle);
 
   @override
   void didChangeDependencies() {
@@ -51,6 +58,7 @@ class _MapTabState extends State<MapTab> {
   void dispose() {
     _marks?.cancel();
     _taps?.cancel();
+    _prep.dispose();
     super.dispose();
   }
 
@@ -107,6 +115,38 @@ class _MapTabState extends State<MapTab> {
     }
   }
 
+  void _chooseMap() => unawaited(
+    showMapStyleSheet(context, look: widget.session.look, prep: _prep, onSelect: _selectLook),
+  );
+
+  /// Saves and switches. Returns true when the sheet closes. The first green open copies the tiles;
+  /// the sheet stays open while it runs, and a closed sheet does not stop the copy.
+  Future<bool> _selectLook(MapLook l) async {
+    final session = widget.session;
+    if (_prep.value == GreenPrep.preparing) return false;
+    if (l != MapLook.green) _prep.value = GreenPrep.idle; // a failed copy note goes away on another look
+    if (l == session.look.value) return true;
+    final prepare = widget.prepareGreen;
+    if (l == MapLook.green && session.greenProbe == null && prepare != null) {
+      _prep.value = GreenPrep.preparing;
+      try {
+        await prepare();
+      } catch (e) {
+        debugPrint('Green map tiles: ${safeError(e)}');
+        if (mounted) _prep.value = GreenPrep.failed;
+        return false;
+      }
+      if (!mounted) return false;
+      _prep.value = GreenPrep.idle;
+    }
+    session.setLook(l);
+    final settings = AppScope.of(context).settings;
+    unawaited(
+      settings.setMapLook(l).catchError((Object e) => debugPrint('Map look not saved: ${safeError(e)}')),
+    );
+    return true;
+  }
+
   Future<void> _checkBackup() async {
     final seq = ++_backupSeq;
     final guest = AppScope.of(context).guest;
@@ -145,21 +185,23 @@ class _MapTabState extends State<MapTab> {
   Widget build(BuildContext context) {
     final session = widget.session;
     return MapTabView(
-      // IndexedStack keeps the flat map alive under the globe. The globe is built
-      // only after the first toggle. probe.build() returns the same widget each time.
+      // IndexedStack in MapLook order keeps every built map alive under the shown one. The globe and
+      // the green map are built only after their first open. probe.build() returns the same widget each time.
       mapSlot: ListenableBuilder(
         listenable: session,
         builder: (context, _) => IndexedStack(
-          index: session.globe.value ? 1 : 0,
+          index: session.look.value.index,
           children: [
             session.flat.build(context),
-            if (session.globeProbe case final g?) g.build(context),
+            session.globeProbe?.build(context) ?? const SizedBox.shrink(),
+            session.greenProbe?.build(context) ?? const SizedBox.shrink(),
           ],
         ),
       ),
-      globe: session.globe,
-      // TODO(builder): T-024 opens the map style sheet here.
-      onMapChoice: session.toggleGlobe,
+      look: session.look,
+      shown: session.shown,
+      onToggle: session.toggleStatus,
+      onMapChoice: _chooseMap,
       onZoomIn: () => session.zoomBy(1),
       onZoomOut: () => session.zoomBy(-1),
       onSearch: () => unawaited(_search()),

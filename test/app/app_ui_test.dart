@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/app/bootstrap_error_view.dart';
 import 'package:summit_tracker/app/map/country_sheet.dart';
 import 'package:summit_tracker/app/map/country_sheet_rules.dart';
+import 'package:summit_tracker/app/map/map_session.dart' show MapLook;
 import 'package:summit_tracker/app/map/map_tab_view.dart';
 import 'package:summit_tracker/app/shell.dart';
 import 'package:summit_tracker/data/place_status.dart';
@@ -11,7 +12,7 @@ import 'package:summit_tracker/design/design.dart';
 import 'helpers.dart' show loadAppFont;
 
 Widget app(Widget home, {double scale = 1}) => MaterialApp(
-  theme: buildTheme(Brightness.dark),
+  theme: buildTheme(),
   builder: (c, w) => MediaQuery(
     data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
     child: w!,
@@ -114,7 +115,7 @@ void main() {
 
   testWidgets('map tab: toggle semantics, legend, banners', (t) async {
     small(t);
-    final globe = ValueNotifier(false);
+    final look = ValueNotifier(MapLook.flat);
     final err = ValueNotifier<String?>('Map failed to load');
     final note = ValueNotifier<String?>(null);
     var toggled = 0;
@@ -123,7 +124,7 @@ void main() {
         Scaffold(
           body: MapTabView(
             mapSlot: const SizedBox.expand(key: Key('map')),
-            globe: globe,
+            look: look,
             onMapChoice: () => toggled++,
             error: err,
             note: note,
@@ -135,7 +136,7 @@ void main() {
     expect(find.bySemanticsLabel('Map style, flat map'), findsOneWidget);
     await t.tap(find.bySemanticsLabel('Map style, flat map'));
     expect(toggled, 1);
-    globe.value = true;
+    look.value = MapLook.globe;
     await t.pump();
     expect(find.bySemanticsLabel('Map style, globe'), findsOneWidget);
     for (final l in ['Been', 'Lived', 'Wishlist']) {
@@ -155,7 +156,7 @@ void main() {
         Scaffold(
           body: MapTabView(
             mapSlot: const SizedBox.expand(),
-            globe: ValueNotifier(false),
+            look: ValueNotifier(MapLook.flat),
             onMapChoice: () {},
             error: ValueNotifier<String?>(
               'A long error message that must stay on one line',
@@ -227,12 +228,8 @@ void main() {
         t.getSemantics(find.bySemanticsLabel('Lived')),
         isSemantics(isSelected: false, isButton: true),
       );
-      expect(
-        t
-            .widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity))
-            .where((o) => o.opacity == 1),
-        hasLength(1),
-      );
+      // T-025: one selected PillChip (lighter glass + strong rim + icon + word).
+      expect(t.widgetList<PillChip>(find.byType(PillChip)).where((c) => c.selected), hasLength(1));
       h.dispose();
     });
 

@@ -60,7 +60,7 @@ void main() {
       await go(t, app(quickPick(onSkip: () => skips++)));
       expect(find.text('Where have you been?'), findsOneWidget);
       expect(find.text('Tick the countries you have been to.'), findsOneWidget);
-      expect(find.text('Africa'), findsOneWidget);
+      expect(find.text('AFRICA'), findsOneWidget); // T-025: uppercase section label
       expect(find.text('No country ticked'), findsOneWidget);
       final h = t.ensureSemantics();
       expect(t.getSemantics(find.byKey(const Key('quick-pick-done'))), matchesSemantics(
@@ -190,6 +190,7 @@ void main() {
       await go(t, app(ShareView(captureKey: key, card: handCard(), onShare: () => shares++)));
       expect(key.currentContext!.findRenderObject(), isA<RenderRepaintBoundary>());
       expect(key.currentContext!.size, ShareCard.size);
+      await t.ensureVisible(find.byKey(const Key('share-button')));
       await t.tap(find.byKey(const Key('share-button')));
       expect(shares, 1);
     });
@@ -199,9 +200,11 @@ void main() {
       var shares = 0;
       await go(t, app(shareView(onShare: () => shares++)));
       expect(find.text('Making your map image…'), findsOneWidget);
+      await t.ensureVisible(find.byKey(const Key('share-button')));
       await t.tap(find.byKey(const Key('share-button')));
       await go(t, app(shareView(card: handCard(), error: 'Map not ready. Try again later.', onShare: () => shares++)));
       expect(find.text('Map not ready. Try again later.'), findsOneWidget);
+      await t.ensureVisible(find.byKey(const Key('share-button')));
       await t.tap(find.byKey(const Key('share-button')));
       expect(shares, 0);
     });
@@ -210,6 +213,7 @@ void main() {
       small(t);
       var shares = 0;
       await go(t, app(shareView(card: handCard(), busy: true, onShare: () => shares++)));
+      await t.ensureVisible(find.byKey(const Key('share-button')));
       await t.tap(find.byKey(const Key('share-button')));
       await t.pump(const Duration(milliseconds: 100));
       expect(shares, 0);

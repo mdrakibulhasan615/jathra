@@ -6,34 +6,48 @@ import '../../data/place_status.dart';
 import 'map_probe.dart';
 import 'status_colors.dart';
 
+/// The three map looks (T-024). Stored by name in settings (`map_look`).
+enum MapLook { flat, globe, green }
+
 /// Owns the map probes of the Map tab. The marks are one shared state (D17):
 /// every probe gets the same stored map, so a provider switch loses nothing.
 class MapSession extends ChangeNotifier {
-  /// [globeFactory] runs only on the first [toggleGlobe]: it starts the Mapbox SDK (D17).
+  /// [globeFactory] runs only on the first switch to the globe: it starts the Mapbox SDK (D17).
+  /// [greenFactory] runs on the first switch to green; the caller copies the tiles before it.
   MapSession({
     required MapProbe Function() flatFactory,
     required MapProbe Function() globeFactory,
+    MapProbe Function()? greenFactory,
     required Set<String> knownIds,
+    MapLook initialLook = MapLook.flat,
   }) : _globeFactory = globeFactory, // ignore: prefer_initializing_formals
+       _greenFactory = greenFactory, // ignore: prefer_initializing_formals
        _known = knownIds {
     flat = _attach(flatFactory()..setProjection(false));
     _forwardError();
+    setLook(initialLook);
   }
 
   final MapProbe Function() _globeFactory;
+  final MapProbe Function()? _greenFactory;
   final Set<String> _known;
   final _taps = StreamController<String>.broadcast();
   final _subs = <StreamSubscription<String>>[];
-  final _globe = ValueNotifier<bool>(false);
+  final _look = ValueNotifier<MapLook>(MapLook.flat);
   final _error = ValueNotifier<String?>(null);
+  final _shown = ValueNotifier<Set<Status>>(const {Status.been, Status.lived, Status.wishlist});
+  Map<String, PlaceStatus> _raw = const {};
   Map<String, Status> _marks = const {};
   bool _disposed = false;
 
   late final MapProbe flat;
-  MapProbe? globeProbe;
+  MapProbe? globeProbe, greenProbe;
 
-  /// true = the globe (Mapbox) shows.
-  ValueListenable<bool> get globe => _globe;
+  /// The look that shows.
+  ValueListenable<MapLook> get look => _look;
+
+  /// Statuses the map shows (T-027). All three at each start; not stored.
+  ValueListenable<Set<Status>> get shown => _shown;
 
   /// Error text of the probe that shows.
   ValueListenable<String?> get error => _error;
@@ -41,7 +55,11 @@ class MapSession extends ChangeNotifier {
   /// iso3 of a tapped country on the active map. Ocean and unknown codes are dropped.
   Stream<String> get onTap => _taps.stream;
 
-  MapProbe get active => _globe.value ? globeProbe! : flat;
+  MapProbe get active => switch (_look.value) {
+    MapLook.flat => flat,
+    MapLook.globe => globeProbe!,
+    MapLook.green => greenProbe!,
+  };
 
   MapProbe _attach(MapProbe p) {
     p.error.addListener(_forwardError);
@@ -60,23 +78,55 @@ class MapSession extends ChangeNotifier {
     if (!_disposed) _error.value = active.error.value;
   }
 
-  void toggleGlobe() {
-    if (_disposed) return;
-    globeProbe ??= _attach(_globeFactory()..setProjection(true));
-    _globe.value = !_globe.value;
+  /// Shows [l]. Makes its probe on the first use. Same look or no green factory: no-op.
+  void setLook(MapLook l) {
+    if (_disposed || l == _look.value) return;
+    switch (l) {
+      case MapLook.flat:
+        break;
+      case MapLook.globe:
+        globeProbe ??= _attach(_globeFactory()..setProjection(true));
+      case MapLook.green:
+        final f = _greenFactory;
+        if (f == null) return;
+        greenProbe ??= _attach(f()..setProjection(false));
+    }
+    _look.value = l;
     _forwardError();
     notifyListeners();
   }
 
-  /// Stores the marks and pushes them to every probe. Unmarked = absent.
+  /// Stores the marks and pushes the shown ones to every probe. Unmarked = absent.
   void setMarks(Map<String, PlaceStatus> marks) {
     if (_disposed) return;
+    _raw = Map.of(marks);
+    _push();
+  }
+
+  /// Hides or shows [s] on every map.
+  void toggleStatus(Status s) {
+    if (_disposed) return;
+    final next = Set.of(_shown.value);
+    if (!next.remove(s)) next.add(s);
+    setShown(next);
+  }
+
+  /// Sets the shown statuses. Same set: no notify.
+  void setShown(Set<Status> shown) {
+    if (_disposed || setEquals(shown, _shown.value)) return;
+    _shown.value = Set.unmodifiable(shown);
+    _push();
+  }
+
+  /// A hidden status is unmarked for the map, so its taps still open the sheet.
+  void _push() {
     _marks = {
-      for (final e in marks.entries)
+      for (final e in filterMarks(_raw, _shown.value).entries)
         if (e.value != PlaceStatus.unmarked) e.key: Status.fromPlace(e.value),
     };
-    flat.setStatuses(_marks);
-    globeProbe?.setStatuses(_marks);
+    for (final p in [flat, ?globeProbe, ?greenProbe]) {
+      p.setStatuses(_marks);
+    }
   }
 
   void focus(double lon, double lat, double zoom) {
@@ -93,12 +143,13 @@ class MapSession extends ChangeNotifier {
     for (final s in _subs) {
       s.cancel();
     }
-    for (final p in [flat, ?globeProbe]) {
+    for (final p in [flat, ?globeProbe, ?greenProbe]) {
       p.error.removeListener(_forwardError);
       p.dispose();
     }
     _taps.close();
-    _globe.dispose();
+    _look.dispose();
+    _shown.dispose();
     _error.dispose();
     super.dispose();
   }

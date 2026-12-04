@@ -2,15 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/place_status.dart';
-import '../../design/components/app_button.dart';
-import '../../design/components/app_pressable.dart';
-import '../../design/components/app_text_field.dart';
-import '../../design/tokens/colors.dart';
-import '../../design/tokens/motion.dart';
-import '../../design/tokens/spacing.dart';
-import '../../design/tokens/status.dart';
-import '../../design/tokens/typography.dart';
-import '../widgets/round_icon_button.dart';
+import '../../design/design.dart';
 import 'country_sheet_rules.dart';
 
 typedef DetailsCallback = void Function({
@@ -19,7 +11,7 @@ typedef DetailsCallback = void Function({
   String? notes,
 });
 
-/// Opens the country sheet. Callbacks fire on each change; the Builder saves them.
+/// Opens the country sheet (glass sheet, title = country name). Callbacks fire on each change; the Builder saves them.
 Future<void> showCountrySheet(
   BuildContext context, {
   required String iso3,
@@ -31,31 +23,24 @@ Future<void> showCountrySheet(
   required void Function(PlaceStatus) onStatus,
   required VoidCallback onClear,
   required DetailsCallback onDetails,
-}) {
-  final c = AppColors.of(context);
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    backgroundColor: c.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
-    ),
-    builder: (_) => CountrySheetView(
-      iso3: iso3,
-      name: name,
-      status: status,
-      year: year,
-      visits: visits,
-      notes: notes,
-      onStatus: onStatus,
-      onClear: onClear,
-      onDetails: onDetails,
-    ),
-  );
-}
+}) => showGlassSheet<void>(
+  context,
+  title: name,
+  closeLabel: 'Close $name',
+  builder: (_) => CountrySheetView(
+    iso3: iso3,
+    name: name,
+    status: status,
+    year: year,
+    visits: visits,
+    notes: notes,
+    onStatus: onStatus,
+    onClear: onClear,
+    onDetails: onDetails,
+  ),
+);
 
+/// Sheet body: status chips, year, visits stepper, notes. Scrolls inside the sheet.
 class CountrySheetView extends StatefulWidget {
   const CountrySheetView({
     super.key,
@@ -85,9 +70,7 @@ class CountrySheetView extends StatefulWidget {
 }
 
 class _CountrySheetViewState extends State<CountrySheetView> {
-  late PlaceStatus? _status = widget.status == PlaceStatus.unmarked
-      ? null
-      : widget.status;
+  late PlaceStatus? _status = widget.status == PlaceStatus.unmarked ? null : widget.status;
   late int _visits = widget.visits;
   late final _year = TextEditingController(text: widget.year?.toString() ?? '');
   late final _notes = TextEditingController(text: widget.notes);
@@ -115,126 +98,85 @@ class _CountrySheetViewState extends State<CountrySheetView> {
     widget.onDetails(visits: v);
   }
 
+  static const _items = [
+    (PlaceStatus.been, StatusKind.been, 'Been'),
+    (PlaceStatus.lived, StatusKind.lived, 'Lived'),
+    (PlaceStatus.wishlist, StatusKind.wishlist, 'Wishlist'),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    final pad = Space.screenPadding(MediaQuery.sizeOf(context).width);
-    final big = MediaQuery.textScalerOf(context).scale(14) > 18;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(pad, 0, pad, Space.s24),
-        child: Center(
-          child: ConstrainedBox(
-            key: Key('country-sheet-${widget.iso3}'),
-            constraints: const BoxConstraints(maxWidth: Space.maxContentWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SingleChildScrollView(
+      key: Key('country-sheet-${widget.iso3}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Clear sits on the label line, so the chips keep one row at normal text size.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Gap.tap),
+            child: Row(
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          widget.name,
-                          style: AppType.title.copyWith(color: c.text),
-                        ),
-                      ),
-                    ),
-                    if (_status != null)
-                      AppButton(
-                        label: 'Clear',
-                        variant: AppButtonVariant.text,
-                        onPressed: () {
-                          setState(() => _status = null);
-                          widget.onClear();
-                        },
-                      ),
-                  ],
-                ),
-                const SizedBox(height: Space.s16),
-                _statusButtons(big),
-                const SizedBox(height: Space.s24),
-                AppTextField(
-                  label: 'Year visited',
-                  controller: _year,
-                  keyboardType: TextInputType.number,
-                  helperText: 'Optional. Leave empty to keep the year.',
-                  errorText: _yearError,
-                  onChanged: (t) {
-                    final e = yearError(t, _now);
-                    setState(() => _yearError = e);
-                    if (e == null && t.trim().isNotEmpty) {
-                      widget.onDetails(year: int.parse(t.trim()));
-                    }
-                  },
-                ),
-                const SizedBox(height: Space.s16),
-                _visitsRow(c),
-                const SizedBox(height: Space.s16),
-                _notesField(c),
+                const Expanded(child: ExcludeSemantics(child: Text('STATUS', style: TextStyles.label))),
+                if (_status != null)
+                  AppButton(
+                    label: 'Clear',
+                    icon: Ph.x,
+                    variant: AppButtonVariant.text,
+                    onPressed: () {
+                      setState(() => _status = null);
+                      widget.onClear();
+                    },
+                  ),
               ],
             ),
           ),
-        ),
+          // Status = colour + icon + word; selected = lighter glass + strong rim + TalkBack "selected".
+          Wrap(
+            spacing: Gap.x2,
+            children: [
+              for (final (s, k, label) in _items)
+                PillChip(
+                  label: label,
+                  icon: StatusStyle.of(k).icon,
+                  iconColor: StatusStyle.of(k).color0,
+                  selected: _status == s,
+                  onTap: () => _setStatus(s),
+                ),
+            ],
+          ),
+          const SizedBox(height: Gap.x6),
+          AppTextField(
+            label: 'Year visited',
+            controller: _year,
+            keyboardType: TextInputType.number,
+            helperText: 'Optional. Leave empty to keep the year.',
+            errorText: _yearError,
+            onChanged: (t) {
+              final e = yearError(t, _now);
+              setState(() => _yearError = e);
+              if (e == null && t.trim().isNotEmpty) widget.onDetails(year: int.parse(t.trim()));
+            },
+          ),
+          const SizedBox(height: Gap.x5),
+          _visitsRow(context),
+          const SizedBox(height: Gap.x5),
+          _notesField(),
+        ],
       ),
     );
   }
 
-  Widget _statusButtons(bool big) {
-    const items = [
-      (PlaceStatus.been, StatusKind.been, 'Been'),
-      (PlaceStatus.lived, StatusKind.lived, 'Lived'),
-      (PlaceStatus.wishlist, StatusKind.wishlist, 'Wishlist'),
-    ];
-    final buttons = [
-      for (final (s, k, label) in items)
-        _StatusButton(
-          kind: k,
-          label: label,
-          selected: _status == s,
-          horizontal: big,
-          onTap: () => _setStatus(s),
-        ),
-    ];
-    if (big) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final b in buttons) ...[
-            b,
-            if (b != buttons.last) const SizedBox(height: Space.s8),
-          ],
-        ],
-      );
-    }
+  Widget _visitsRow(BuildContext context) {
     return Row(
       children: [
-        for (final b in buttons) ...[
-          Expanded(child: b),
-          if (b != buttons.last) const SizedBox(width: Space.s8),
-        ],
-      ],
-    );
-  }
-
-  Widget _visitsRow(AppColors c) {
-    return Row(
-      children: [
-        Expanded(
-          child: ExcludeSemantics(
-            child: Text('Visits', style: AppType.label.copyWith(color: c.text)),
-          ),
-        ),
-        RoundIconButton(
-          icon: Icons.remove_rounded,
+        Expanded(child: ExcludeSemantics(child: Text('Visits', style: TextStyles.body))),
+        _StepButton(
+          icon: Ph.minus,
           label: 'Fewer visits',
-          onPressed: _visits > 0 ? () => _setVisits(_visits - 1) : null,
+          onTap: _visits > 0 ? () => _setVisits(_visits - 1) : null,
         ),
         ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 56),
+          constraints: const BoxConstraints(minWidth: Gap.x14),
           child: Semantics(
             liveRegion: true,
             label: 'Visits: $_visits',
@@ -242,72 +184,45 @@ class _CountrySheetViewState extends State<CountrySheetView> {
             child: Text(
               '$_visits',
               textAlign: TextAlign.center,
-              style: AppType.subtitle.copyWith(color: c.text),
+              textScaler: TextStyles.capped(context),
+              style: TextStyles.numeralMd,
             ),
           ),
         ),
-        RoundIconButton(
-          icon: Icons.add_rounded,
+        _StepButton(
+          icon: Ph.plus,
           label: 'More visits',
-          onPressed: _visits < maxVisits ? () => _setVisits(_visits + 1) : null,
+          onTap: _visits < maxVisits ? () => _setVisits(_visits + 1) : null,
         ),
       ],
     );
   }
 
-  Widget _notesField(AppColors c) {
+  Widget _notesField() {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _notes,
       builder: (_, v, _) {
         final n = v.text.length;
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ExcludeSemantics(
-              child: Text(
-                'Notes',
-                style: AppType.label.copyWith(color: c.text),
-              ),
-            ),
-            const SizedBox(height: Space.s8),
-            Semantics(
+            AppTextField(
               label: 'Notes',
-              child: TextField(
-                controller: _notes,
-                minLines: 3,
-                maxLines: 8,
-                keyboardType: TextInputType.multiline,
-                textInputAction: TextInputAction.newline,
-                inputFormatters: [LengthLimitingTextInputFormatter(maxNotes)],
-                style: AppType.body.copyWith(color: c.text),
-                cursorColor: c.text,
-                // The empty string clears the note. Null would keep it.
-                onChanged: (t) => widget.onDetails(notes: t),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: c.surface,
-                  counterText: '',
-                  contentPadding: const EdgeInsets.all(Space.s16),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(Radii.sm),
-                    borderSide: BorderSide(color: c.outlineStrong),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(Radii.sm),
-                    borderSide: BorderSide(color: c.focusRing, width: 2),
-                  ),
-                ),
-              ),
+              controller: _notes,
+              minLines: 3,
+              maxLines: 8,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
+              inputFormatters: [LengthLimitingTextInputFormatter(maxNotes)],
+              // The empty string clears the note. Null would keep it.
+              onChanged: (t) => widget.onDetails(notes: t),
             ),
             if (n >= notesCounterAt)
               Padding(
-                padding: const EdgeInsets.only(top: Space.s4),
+                padding: const EdgeInsets.only(top: Gap.x1),
                 child: Semantics(
                   liveRegion: true,
-                  child: Text(
-                    '$n of $maxNotes characters',
-                    style: AppType.caption.copyWith(color: c.textMuted),
-                  ),
+                  child: Text('$n of $maxNotes characters', style: TextStyles.bodySm),
                 ),
               ),
           ],
@@ -317,85 +232,30 @@ class _CountrySheetViewState extends State<CountrySheetView> {
   }
 }
 
-/// Large status button. Selected = border + tint + check badge + semantics, not colour alone.
-class _StatusButton extends StatelessWidget {
-  const _StatusButton({
-    required this.kind,
-    required this.label,
-    required this.selected,
-    required this.horizontal,
-    required this.onTap,
-  });
+/// 48 dp round stepper button: 10% white + hairline rim. Off = dim icon (and TalkBack "disabled").
+class _StepButton extends StatelessWidget {
+  const _StepButton({required this.icon, required this.label, required this.onTap});
 
-  final StatusKind kind;
+  final IconData icon;
   final String label;
-  final bool selected;
-  final bool horizontal;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    final style = StatusStyle.of(kind);
-    final color = style.color(c.brightness);
-    final icon = Icon(style.icon, size: Space.iconSize, color: color);
-    final text = Text(
-      label,
-      textAlign: TextAlign.center,
-      style: AppType.label.copyWith(
-        color: c.text,
-        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-      ),
-    );
-    final badge = AnimatedOpacity(
-      opacity: selected ? 1 : 0,
-      duration: Motion.of(context, Motion.fast),
-      child: Icon(Icons.check_rounded, size: 16, color: c.text),
-    );
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
+    final on = onTap != null;
+    return Press(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 72),
-        child: AppPressable(
-          onTap: onTap,
-          radius: Radii.md,
-          fill: selected
-              ? Color.alphaBlend(color.withValues(alpha: .12), c.surface)
-              : c.surface,
-          border: BorderSide(color: selected ? color : c.outline, width: 2),
-          child: Padding(
-            padding: const EdgeInsets.all(Space.s12),
-            child: horizontal
-                ? Row(
-                    children: [
-                      icon,
-                      const SizedBox(width: Space.s12),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: text,
-                        ),
-                      ),
-                      badge,
-                    ],
-                  )
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [const SizedBox(width: 16), icon, badge],
-                      ),
-                      const SizedBox(height: Space.s4),
-                      text,
-                    ],
-                  ),
-          ),
+      radius: Corners.full,
+      label: label,
+      child: Container(
+        width: Gap.tap,
+        height: Gap.tap,
+        decoration: BoxDecoration(
+          color: on ? Palette.fillSecondary : const Color(0x00FFFFFF),
+          shape: BoxShape.circle,
+          border: Border.all(color: Palette.rim, width: Line.hairline),
         ),
+        child: Icon(icon, size: IconSize.scaled(context, IconSize.md, max: 1.3), color: on ? Palette.ink : Palette.inkDisabled),
       ),
     );
   }

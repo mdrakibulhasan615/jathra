@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/place_status.dart';
-import '../../design/components/app_pressable.dart';
 import '../../design/design.dart';
 import 'quick_pick_logic.dart';
 
@@ -24,6 +23,7 @@ class QuickPickView extends StatelessWidget {
     required this.picked,
     required this.onToggle,
     required this.onSkip,
+    this.skipLabel = 'Skip',
     required this.onDone,
     this.busy = false,
   });
@@ -36,6 +36,9 @@ class QuickPickView extends StatelessWidget {
   final ValueChanged<String> onToggle;
   final VoidCallback onSkip;
 
+  /// 'Skip' on first run, 'Cancel' when opened again from Settings.
+  final String skipLabel;
+
   /// Null turns the button off. The view also turns it off at 0 ticks.
   final VoidCallback? onDone;
 
@@ -44,38 +47,34 @@ class QuickPickView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    final pad = Space.screenPadding(MediaQuery.sizeOf(context).width);
+    final pad = Gap.edgeFor(MediaQuery.sizeOf(context).width);
     final n = picked.length;
     Widget centred(Widget w) => Center(
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: Space.maxContentWidth),
+        constraints: const BoxConstraints(maxWidth: Gap.maxContent),
         child: SizedBox(width: double.infinity, child: w),
       ),
     );
+    // First run, before the map: opaque page (no glass behind), bgRaised bar at the bottom.
     return Scaffold(
-      appBar: AppBar(title: const Text('Where have you been?'), automaticallyImplyLeading: false),
+      backgroundColor: Palette.bg,
       body: SafeArea(
         bottom: false,
         child: CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad, Space.s8, pad, Space.s8),
+              padding: EdgeInsets.fromLTRB(pad, Gap.x6, pad, Gap.x2),
               sliver: SliverToBoxAdapter(
                 child: centred(
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Tick the countries you have been to.',
-                        style: AppType.subtitle.copyWith(color: c.text),
-                      ),
-                      const SizedBox(height: Space.s4),
-                      Text(
-                        'They become Been. You can change each one later on the map.',
-                        style: AppType.body.copyWith(color: c.textMuted),
-                      ),
+                      Semantics(header: true, child: const Text('Where have you been?', style: TextStyles.pageTitle)),
+                      const SizedBox(height: Gap.x3),
+                      const Text('Tick the countries you have been to.', style: TextStyles.body),
+                      const SizedBox(height: Gap.x1),
+                      const Text('They become Been. You can change each one later on the map.', style: TextStyles.bodySm),
                     ],
                   ),
                 ),
@@ -83,13 +82,10 @@ class QuickPickView extends StatelessWidget {
             ),
             for (final s in sections) ...[
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(pad, Space.s24, pad, Space.s8),
+                padding: EdgeInsets.fromLTRB(pad, Gap.x6, pad, Gap.x1),
                 sliver: SliverToBoxAdapter(
                   child: centred(
-                    Semantics(
-                      header: true,
-                      child: Text(s.continent, style: AppType.label.copyWith(color: c.textMuted)),
-                    ),
+                    Semantics(header: true, child: Text(s.continent.toUpperCase(), style: TextStyles.label)),
                   ),
                 ),
               ),
@@ -113,19 +109,19 @@ class QuickPickView extends StatelessWidget {
                 ),
               ),
             ],
-            const SliverToBoxAdapter(child: SizedBox(height: Space.s24)),
+            const SliverToBoxAdapter(child: SizedBox(height: Gap.x6)),
           ],
         ),
       ),
       bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.surface,
-          border: Border(top: BorderSide(color: c.outline)),
+        decoration: const BoxDecoration(
+          color: Palette.bgRaised,
+          border: Border(top: BorderSide(color: Palette.rim, width: Line.hairline)),
         ),
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(pad, Space.s12, pad, Space.s12),
+            padding: EdgeInsets.fromLTRB(pad, Gap.x3, pad, Gap.x3),
             child: centred(
               Column(
                 mainAxisSize: MainAxisSize.min,
@@ -136,19 +132,19 @@ class QuickPickView extends StatelessWidget {
                     child: Text(
                       key: const Key('quick-pick-count'),
                       n == 0 ? 'No country ticked' : n == 1 ? '1 country ticked' : '$n countries ticked',
-                      style: AppType.label.copyWith(color: c.textMuted),
+                      style: TextStyles.bodySm,
                     ),
                   ),
-                  const SizedBox(height: Space.s8),
+                  const SizedBox(height: Gap.x2),
                   Row(
                     children: [
                       AppButton(
                         key: const Key('quick-pick-skip'),
-                        label: 'Skip',
+                        label: skipLabel,
                         variant: AppButtonVariant.text,
                         onPressed: busy ? null : onSkip,
                       ),
-                      const SizedBox(width: Space.s8),
+                      const SizedBox(width: Gap.x2),
                       Expanded(
                         child: AppButton(
                           key: const Key('quick-pick-done'),
@@ -171,6 +167,7 @@ class QuickPickView extends StatelessWidget {
 }
 
 /// Whole row toggles. One semantics node: name and checked state.
+/// Ticked = Been check-circle in Been blue; not ticked = empty ring. TalkBack says "checked".
 class _TickRow extends StatelessWidget {
   const _TickRow({required this.row, required this.ticked, required this.onTap});
 
@@ -180,35 +177,42 @@ class _TickRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
+    final size = IconSize.scaled(context, IconSize.lg);
     return Semantics(
       checked: ticked,
       enabled: onTap != null,
       label: row.name,
       excludeSemantics: true,
       onTap: onTap,
-      child: AppPressable(
+      child: Press(
         key: Key('quick-pick-${row.iso3}'),
         onTap: onTap,
-        dimWhenDisabled: false, // busy is short; the spinner on Done shows it
-        radius: Radii.sm,
+        radius: Corners.sm,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: Space.minTapTarget),
+          constraints: const BoxConstraints(minHeight: Gap.tap),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s8),
+            padding: const EdgeInsets.symmetric(vertical: Gap.x2),
             child: Row(
               children: [
-                Expanded(child: Text(row.name, style: AppType.body.copyWith(color: c.text))),
-                const SizedBox(width: Space.s12),
+                Expanded(child: Text(row.name, style: TextStyles.body)),
+                const SizedBox(width: Gap.x3),
                 AnimatedSwitcher(
-                  duration: Motion.of(context, Motion.fast),
-                  switchInCurve: Motion.enter,
-                  child: Icon(
-                    ticked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                    key: ValueKey(ticked),
-                    size: Space.iconSize,
-                    color: ticked ? c.text : c.outlineStrong,
-                  ),
+                  duration: Motion.of(context, Motion.base),
+                  switchInCurve: Motion.ease,
+                  child: ticked
+                      ? Icon(Ph.checkCircle, key: const ValueKey(true), size: size, color: Palette.been)
+                      : Container(
+                          key: const ValueKey(false),
+                          width: size,
+                          height: size,
+                          padding: EdgeInsets.all(size / 12),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Palette.rimStrong, width: Line.icon),
+                            ),
+                          ),
+                        ),
                 ),
               ],
             ),
@@ -228,30 +232,24 @@ class _LockedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     final label = statusLabel(status);
+    final style = StatusStyle.of(StatusKind.values.byName(status.name));
     return Semantics(
       key: Key('quick-pick-locked-${row.iso3}'),
       container: true,
       label: '${row.name}, $label, already marked',
       excludeSemantics: true,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: Space.minTapTarget),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s8),
-          child: Row(
-            children: [
-              Expanded(flex: 3, child: Text(row.name, style: AppType.body.copyWith(color: c.textMuted))),
-              const SizedBox(width: Space.s12),
-              Flexible(
-                flex: 2,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: StatusChip(status: StatusKind.values.byName(status.name), label: label),
-                ),
-              ),
-            ],
-          ),
+        constraints: const BoxConstraints(minHeight: Gap.tap),
+        child: Row(
+          children: [
+            Expanded(child: Text(row.name, style: TextStyles.body.copyWith(color: Palette.ink2))),
+            const SizedBox(width: Gap.x3),
+            // The chip takes its one-line width (the word never splits); the name wraps in the rest.
+            IntrinsicWidth(
+              child: PillChip(label: label, icon: style.icon, iconColor: style.color0, selected: true, onTap: null),
+            ),
+          ],
         ),
       ),
     );

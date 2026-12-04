@@ -2,6 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/design/design.dart';
 
+/// WCAG contrast ratio between two opaque colours.
+double contrastRatio(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 /// Contrast of a (maybe translucent) colour drawn over an opaque base.
 double over(Color fg, Color base) => contrastRatio(Color.alphaBlend(fg, base), base);
 
@@ -35,15 +42,12 @@ void main() {
     expect(t.scaffoldBackgroundColor, Palette.bg);
     expect(t.textTheme.bodyLarge!.fontFamily, 'Outfit');
     expect(t.textTheme.titleLarge!.fontFamily, 'Outfit');
-    expect(AppType.family, 'Outfit');
-    // Compatibility layer: the light names map to the dark set.
-    expect(identical(AppColors.forBrightness(Brightness.light), AppColors.dark), isTrue);
-    expect(buildTheme(Brightness.light).brightness, Brightness.dark);
+    expect(TextStyles.family, 'Outfit');
   });
 
   test('status: SPEC §2 colours and Phosphor icons; unmarked has none', () {
-    expect(StatusStyle.of(StatusKind.been).color(Brightness.dark), Palette.been);
-    expect(StatusStyle.of(StatusKind.lived).color(Brightness.light), Palette.lived);
+    expect(StatusStyle.of(StatusKind.been).color0, Palette.been);
+    expect(StatusStyle.of(StatusKind.lived).color0, Palette.lived);
     expect(StatusStyle.of(StatusKind.wishlist).icon, Ph.star);
     expect(StatusStyle.of(StatusKind.been).icon!.fontFamily, 'PhosphorLight');
     expect(StatusStyle.of(StatusKind.unmarked).icon, isNull);
@@ -57,10 +61,4 @@ void main() {
     expect(TextStyles.body.fontSize, 16);
   });
 
-  test('MapFill.dotClass sizes small countries (width in degrees)', () {
-    expect(MapFill.dotClass(0.24), 2); // Singapore: tiny
-    expect(MapFill.dotClass(0.71), 1); // Luxembourg: small
-    expect(MapFill.dotClass(2.5), 0); // Belgium: medium
-    expect(MapFill.dotClass(10), isNull); // France: no dot
-  });
 }

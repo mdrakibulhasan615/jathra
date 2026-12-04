@@ -1,4 +1,5 @@
 import '../../data/db/app_db.dart';
+import '../map/map_session.dart' show MapLook;
 
 /// App settings in the `meta` key/value table. No own table.
 class SettingsService {
@@ -28,4 +29,12 @@ class SettingsService {
   Future<bool> get quickPickDone async =>
       await _get('quick_pick_done') == 'true';
   Future<void> setQuickPickDone(bool v) => _set('quick_pick_done', '$v');
+
+  /// Saved map look. Missing or unknown value = flat.
+  Future<MapLook> get mapLook async {
+    final v = await _get('map_look');
+    return MapLook.values.firstWhere((l) => l.name == v, orElse: () => MapLook.flat);
+  }
+
+  Future<void> setMapLook(MapLook l) => _set('map_look', l.name);
 }

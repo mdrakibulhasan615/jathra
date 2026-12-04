@@ -1,0 +1,16 @@
+{
+  "version": 8,
+  "name": "been-green",
+  "sources": {
+    "color": { "type": "raster", "url": "REPLACE_BY_TILES", "tileSize": 256 },
+    "land": { "type": "geojson", "data": "REPLACE_BY_CODE" }
+  },
+  "layers": [
+    { "id": "water", "type": "background", "paint": { "background-color": "#1A232D" } },
+    { "id": "color", "type": "raster", "source": "color",
+      "paint": { "raster-contrast": 0.05, "raster-resampling": "linear" } },
+    { "id": "borders", "type": "line", "source": "land",
+      "layout": { "line-join": "round" },
+      "paint": { "line-color": "#FFFFFF", "line-width": 0.8, "line-opacity": 0.6 } }
+  ]
+}

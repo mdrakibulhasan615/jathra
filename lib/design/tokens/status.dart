@@ -15,11 +15,6 @@ class StatusStyle {
   final IconData? icon;
   final StatusPattern pattern;
 
-  // shortcut: dark only, T-023/T-025 remove this layer ([b] is ignored; light/dark are the same colour).
-  Color color(Brightness b) => color0;
-  Color get light => color0;
-  Color get dark => color0;
-
   static const Map<StatusKind, StatusStyle> all = {
     StatusKind.been: StatusStyle(color0: Palette.been, icon: Ph.checkCircle, pattern: StatusPattern.solid),
     StatusKind.lived: StatusStyle(color0: Palette.lived, icon: Ph.house, pattern: StatusPattern.hatch),

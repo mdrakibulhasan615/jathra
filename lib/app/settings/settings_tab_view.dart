@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../design/components/app_pressable.dart';
 import '../../design/design.dart';
 
-/// Settings tab, view only. Licences open from here directly.
+/// Settings tab, view only. Three glass cards: Countries (territory toggle, bulk add), About (credits, licences),
+/// Data (delete all). Licences open from here directly.
 class SettingsTabView extends StatelessWidget {
   const SettingsTabView({
     super.key,
     required this.includeTerritories,
     required this.onIncludeTerritories,
+    required this.onBulkAdd,
     required this.onCredits,
     required this.onDeleteAll,
     this.deleting = false,
@@ -18,6 +19,9 @@ class SettingsTabView extends StatelessWidget {
 
   /// Null turns the switch off (for example while the value loads).
   final ValueChanged<bool>? onIncludeTerritories;
+
+  /// Opens the quick pick page again (`openQuickPickAgain`).
+  final VoidCallback onBulkAdd;
 
   /// Opens the credits sheet (`showCreditsSheet`).
   final VoidCallback onCredits;
@@ -30,7 +34,6 @@ class SettingsTabView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     return AppScaffold(
       title: 'Settings',
       background: const Color(0x00000000), // the shell shows the dimmed map behind
@@ -38,85 +41,86 @@ class SettingsTabView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const _Header('Countries'),
-          _Group(
-            children: [
-              _SwitchRow(
-                key: const Key('territories-switch'),
-                value: includeTerritories,
-                onChanged: onIncludeTerritories,
-                title: 'Include territories',
-                subtitle: 'Count places such as Northern Cyprus or Somaliland in the total. '
-                    'Antarctica never counts.',
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.s32),
-          const _Header('About'),
-          _Group(
-            children: [
-              _LinkRow(
-                icon: Icons.info_outline_rounded,
-                label: 'Credits and map info',
-                onTap: onCredits,
-              ),
-              _LinkRow(
-                icon: Icons.description_outlined,
-                label: 'Licences',
-                onTap: () => showLicensePage(context: context),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.s32),
-          const _Header('Data'),
-          Text(
-            'Delete all marks on this phone. This cannot be undone.',
-            style: AppType.body.copyWith(color: c.textMuted),
-          ),
-          const SizedBox(height: Space.s12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: AppButton(
-              key: const Key('delete-all'),
-              label: 'Delete all my data',
-              icon: Icons.delete_forever_outlined,
-              variant: AppButtonVariant.destructive,
-              loading: deleting,
-              onPressed: onDeleteAll,
+          GlassCard(
+            child: Column(
+              children: [
+                _SwitchRow(
+                  key: const Key('territories-switch'),
+                  value: includeTerritories,
+                  onChanged: onIncludeTerritories,
+                  title: 'Include territories',
+                  subtitle: 'Count places such as Northern Cyprus or Somaliland in the total. '
+                      'Antarctica never counts.',
+                ),
+                const Divider(height: Line.hairline, thickness: Line.hairline, color: Palette.rim),
+                ListRow(
+                  key: const Key('bulk-add'),
+                  icon: Ph.listPlus,
+                  title: 'Add countries in bulk',
+                  onTap: onBulkAdd,
+                ),
+              ],
             ),
           ),
+          const SizedBox(height: Gap.x6),
+          const _Header('About'),
+          GlassCard(
+            child: Column(
+              children: [
+                ListRow(icon: Ph.mapTrifold, title: 'Credits and map info', onTap: onCredits),
+                const Divider(height: Line.hairline, thickness: Line.hairline, color: Palette.rim),
+                ListRow(icon: Ph.info, title: 'Licences', onTap: () => showLicensePage(context: context)),
+              ],
+            ),
+          ),
+          const SizedBox(height: Gap.x6),
+          const _Header('Data'),
+          GlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Delete all marks on this phone. This cannot be undone.', style: TextStyles.bodySm),
+                const SizedBox(height: Gap.x4),
+                AppButton(
+                  key: const Key('delete-all'),
+                  label: 'Delete all my data',
+                  icon: Ph.trash,
+                  variant: AppButtonVariant.destructive,
+                  loading: deleting,
+                  onPressed: onDeleteAll,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Gap.x6),
         ],
       ),
     );
   }
 }
 
-/// Asks before delete all. True only on the "Delete all" button. Cancel has the first focus.
+/// Asks before delete all. True only on the "Delete all" button.
+/// Order (CEO decision T-025): Cancel first with the first focus, then the destructive action.
 Future<bool> confirmDeleteAll(BuildContext context) async {
-  final c = AppColors.of(context);
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: c.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg)),
-      title: Text('Delete all your data?', style: AppType.title.copyWith(color: c.text)),
-      content: Text(
-        'All marks, years, visits and notes on this phone go away. This cannot be undone.',
-        style: AppType.body.copyWith(color: c.textMuted),
-      ),
-      actionsOverflowButtonSpacing: Space.s8,
+  final ok = await showGlassDialog<bool>(
+    context,
+    builder: (ctx) => GlassDialog(
+      title: 'Delete all your data?',
+      body: 'All marks, years, visits and notes on this phone go away. This cannot be undone.',
       actions: [
         AppButton(
           label: 'Cancel',
-          variant: AppButtonVariant.text,
+          variant: AppButtonVariant.secondary,
+          fullWidth: true,
           autofocus: true,
           onPressed: () => Navigator.of(ctx).pop(false),
         ),
         AppButton(
           key: const Key('delete-all-confirm'),
           label: 'Delete all',
-          icon: Icons.delete_forever_outlined,
+          icon: Ph.trash,
           variant: AppButtonVariant.destructive,
+          fullWidth: true,
           onPressed: () => Navigator.of(ctx).pop(true),
         ),
       ],
@@ -132,43 +136,13 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Space.s8),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: AppType.label.copyWith(color: AppColors.of(context).textMuted)),
-    ),
+    padding: const EdgeInsets.only(left: Gap.x1, bottom: Gap.x2),
+    child: Semantics(header: true, child: Text(text.toUpperCase(), style: TextStyles.label)),
   );
 }
 
-/// Rounded surface with a thin line between rows.
-class _Group extends StatelessWidget {
-  const _Group({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Material(
-      color: c.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.lg),
-        side: BorderSide(color: c.outline),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) Divider(height: 1, thickness: 1, color: c.outline),
-            children[i],
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// Whole row toggles. One semantics node: label, subtitle and on/off state.
+/// The [GlassToggle] keeps the keyboard focus; a tap anywhere on the row flips it too.
 class _SwitchRow extends StatelessWidget {
   const _SwitchRow({
     super.key,
@@ -185,7 +159,6 @@ class _SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     final tap = onChanged == null ? null : () => onChanged!(!value);
     return Semantics(
       container: true,
@@ -195,72 +168,24 @@ class _SwitchRow extends StatelessWidget {
       hint: subtitle,
       excludeSemantics: true,
       onTap: tap,
-      child: AppPressable(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: tap,
-        radius: 0,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.s16, vertical: Space.s12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppType.body.copyWith(color: c.text)),
-                    const SizedBox(height: Space.s4),
-                    Text(subtitle, style: AppType.caption.copyWith(color: c.textMuted)),
-                  ],
-                ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyles.body),
+                  const SizedBox(height: Gap.x1),
+                  Text(subtitle, style: TextStyles.bodySm),
+                ],
               ),
-              const SizedBox(width: Space.s12),
-              Switch(
-                value: value,
-                onChanged: onChanged,
-                // Check or cross on the thumb: the state is not shown by colour only.
-                thumbIcon: WidgetStateProperty.resolveWith(
-                  (s) => Icon(s.contains(WidgetState.selected) ? Icons.check_rounded : Icons.close_rounded),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: AppPressable(
-        onTap: onTap,
-        radius: 0,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: Space.minTapTarget + Space.s8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s16, vertical: Space.s12),
-            child: Row(
-              children: [
-                Icon(icon, size: Space.iconSize, color: c.text),
-                const SizedBox(width: Space.s16),
-                Expanded(child: Text(label, style: AppType.body.copyWith(color: c.text))),
-                const SizedBox(width: Space.s8),
-                Icon(Icons.chevron_right_rounded, size: Space.iconSize, color: c.textMuted),
-              ],
             ),
-          ),
+            const SizedBox(width: Gap.x3),
+            GlassToggle(value: value, onChanged: onChanged, label: title),
+          ],
         ),
       ),
     );

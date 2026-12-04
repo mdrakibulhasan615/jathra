@@ -100,7 +100,7 @@ Contrast (WCAG, measured against: base #0B0D10 / glass over land #14181D / activ
 - `TripMarker` (M5 trip replay, NOT on the map tab): navigation arrow in a 44 dp glass disc with a white dashed ring 12 dp outside. Rotates with the heading.
 - `BottomPill`: floating base glass, 64 dp high (grows with text up to 1.3x), 3 tabs x 96 dp (Map, Stats, Settings), icon + label. Highlight = `fillActive` + rim, radius concentric (26), slides with a transform.
 - `GlassSheet`: floating raised glass, 8 dp from the screen edges, radius 32, drag handle 36 x 4, title + close (48 dp). Covers the pill while open. Back closes it.
-- `GlassDialog`: raised glass, radius 28, padding 24, max width 400, `scrim` behind. Title 22/300, body 16 ink2, stacked full-width buttons (destructive first, cancel last). Back and scrim tap cancel.
+- `GlassDialog`: raised glass, radius 28, padding 24, max width 400, `scrim` behind. Title 22/300, body 16 ink2, stacked full-width buttons (Cancel first with autofocus, then the destructive action; CEO decision T-025, 2026-12-04). Back and scrim tap cancel.
 - `GlassToggle`: track 52 x 32 (radius 16), thumb 24 (radius 12). Off = `fillSecondary` + `rimStrong`, thumb ink2. On = ink track, dark thumb. Thumb slides 200 ms.
 - `ListRow`: min 56 dp, icon 24, title body + subtitle bodySm, trailing widget or caret.
 - `NumeralBlock`: label (uppercase) + numeral with dimmed tail + optional caption. One TalkBack label ("Countries visited: 12 of 197, 6.1% of the world").

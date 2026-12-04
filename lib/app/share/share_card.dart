@@ -2,28 +2,50 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/country_centers.dart';
 import '../../data/place_status.dart';
 import '../../data/stats.dart';
 import '../../data/world_shapes.dart';
 import '../../design/design.dart';
+import '../map/status_colors.dart' show Status;
 import '../quick_pick/quick_pick_page.dart' show statusLabel;
+import '../stats/stats_tab_view.dart' show splitNumeral;
 
-/// Shareable map image (GEO-04). Fixed size and fixed light palette, so the PNG is the
-/// same on every phone and in dark mode. No app name (D14 open).
+/// Shareable map image (GEO-04), dark glass look (T-026). Fixed size and palette, so the PNG
+/// is the same on every phone. No app name (D14 open).
+/// No Glass or BackdropFilter here: `toImage` does not render them. The panel is painted.
 class ShareCard extends StatelessWidget {
-  const ShareCard({super.key, required this.shapes, required this.statuses, required this.text});
+  const ShareCard({
+    super.key,
+    required this.shapes,
+    required this.statuses,
+    required this.text,
+    this.shown = const {Status.been, Status.lived, Status.wishlist},
+    this.centers = const {},
+  });
 
-  /// Logical size. The capture scales it (1080 px wide = pixel ratio 3).
+  /// Logical size. The capture scales it (1080 px wide = pixel ratio 3; 1080 x 1350).
   static const size = Size(360, 450);
 
   final WorldShapes shapes;
   final Map<String, PlaceStatus> statuses;
   final StatsText text;
 
-  static const _c = AppColors.light;
+  /// Dot position for a marked country with an empty or missing shape (for example Malta).
+  final Map<String, CountryCenter> centers;
+
+  /// Statuses in the key row (T-027). [statuses] holds only these.
+  final Set<Status> shown;
 
   @override
   Widget build(BuildContext context) {
+    final (pHead, pTail) = splitNumeral(text.percent);
+    final (cHead, cTail) = splitNumeral(text.countries);
+    final (kHead, kTail) = splitNumeral(text.continents);
+    final keys = [
+      for (final s in const [Status.been, Status.lived, Status.wishlist])
+        if (shown.contains(s)) _Key(s.toPlaceStatus()),
+    ];
     // The card has a fixed size: the user text scale must not change the image.
     return MediaQuery.withNoTextScaling(
       child: Semantics(
@@ -34,63 +56,51 @@ class ShareCard extends StatelessWidget {
         child: SizedBox.fromSize(
           size: size,
           // Material: own text defaults, so the card looks the same in any parent.
+          // Square, opaque corners: the PNG has no transparent edge on light chat backgrounds.
           child: Material(
-            color: _c.surface,
+            color: Palette.bg,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: Space.s24),
+              padding: const EdgeInsets.symmetric(vertical: Gap.x6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.s24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('My world', style: AppType.label.copyWith(color: _c.textMuted)),
-                        const SizedBox(height: Space.s4),
-                        Text(
-                          text.percent,
-                          style: AppType.display.copyWith(
-                            color: _c.text,
-                            fontSize: 48,
-                            height: 56 / 48,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                        Text('of the world', style: AppType.body.copyWith(color: _c.textMuted)),
-                      ],
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: Gap.x6),
+                    child: NumeralBlock(label: 'My world', head: pHead, tail: pTail, caption: 'of the world'),
                   ),
                   const Spacer(),
-                  // Equirectangular, lat 84 to -56: 360 x 140 degrees = full card width.
+                  // Equirectangular, lat 84 to -56: 360 x 140 degrees = full card width. Water = card bg.
                   SizedBox(
                     width: size.width,
                     height: size.width * 140 / 360,
-                    child: CustomPaint(painter: WorldPainter(shapes: shapes, statuses: statuses)),
+                    child: CustomPaint(painter: WorldPainter(shapes: shapes, statuses: statuses, centers: centers)),
                   ),
                   const Spacer(),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.s24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: _Figure(value: text.countries, label: 'countries')),
-                            Expanded(child: _Figure(value: text.continents, label: 'continents')),
+                    padding: const EdgeInsets.symmetric(horizontal: Gap.x6),
+                    child: _Panel(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: NumeralBlock(label: 'Countries', head: cHead, tail: cTail, style: TextStyles.numeralLg)),
+                              const SizedBox(width: Gap.x4),
+                              Expanded(child: NumeralBlock(label: 'Continents', head: kHead, tail: kTail, style: TextStyles.numeralLg)),
+                            ],
+                          ),
+                          if (keys.isNotEmpty) ...[
+                            const SizedBox(height: Gap.x3),
+                            // Scale down, never overflow (fixed card width, any font).
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Row(spacing: Gap.x4, children: keys),
+                            ),
                           ],
-                        ),
-                        const SizedBox(height: Space.s16),
-                        const Row(
-                          children: [
-                            _Key(PlaceStatus.been),
-                            SizedBox(width: Space.s16),
-                            _Key(PlaceStatus.lived),
-                            SizedBox(width: Space.s16),
-                            _Key(PlaceStatus.wishlist),
-                          ],
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -103,29 +113,28 @@ class ShareCard extends StatelessWidget {
   }
 }
 
-class _Figure extends StatelessWidget {
-  const _Figure({required this.value, required this.label});
+/// Painted "frosted" panel: r28, white 10% -> 6% (top highlight), hairline rim. Opaque card below.
+class _Panel extends StatelessWidget {
+  const _Panel({required this.child});
 
-  final String value;
-  final String label;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        value,
-        style: AppType.title.copyWith(
-          color: ShareCard._c.text,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(Corners.card),
+      border: Border.all(color: Palette.rim, width: Line.hairline),
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Palette.fillSecondary, Palette.fillHover],
       ),
-      Text(label, style: AppType.label.copyWith(color: ShareCard._c.textMuted)),
-    ],
+    ),
+    child: Padding(padding: const EdgeInsets.all(Gap.x4), child: child),
   );
 }
 
-/// Legend key: pattern swatch + icon + label (status never by colour alone).
+/// Legend key: status icon + label (status never by colour alone).
 class _Key extends StatelessWidget {
   const _Key(this.status);
 
@@ -137,14 +146,9 @@ class _Key extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox.square(
-          dimension: 16,
-          child: CustomPaint(painter: _SwatchPainter(status)),
-        ),
-        const SizedBox(width: Space.s4),
-        Icon(style.icon, size: 16, color: style.light),
-        const SizedBox(width: Space.s4),
-        Text(statusLabel(status), style: AppType.label.copyWith(color: ShareCard._c.text)),
+        Icon(style.icon, size: IconSize.sm, color: style.color0),
+        const SizedBox(width: Gap.x1),
+        Text(statusLabel(status), style: TextStyles.chip.copyWith(color: Palette.ink2)),
       ],
     );
   }
@@ -152,65 +156,15 @@ class _Key extends StatelessWidget {
 
 StatusStyle _style(PlaceStatus s) => StatusStyle.of(StatusKind.values.byName(s.name));
 
-/// Fills [path] (screen space) for [s]: Been solid, Lived tint + hatch, Wishlist tint + dots.
-void _fillStatus(Canvas canvas, Path path, PlaceStatus s) {
-  final color = _style(s).light;
-  if (s == PlaceStatus.been) {
-    canvas.drawPath(path, Paint()..color = color);
-    return;
-  }
-  canvas.drawPath(path, Paint()..color = Color.alphaBlend(color.withValues(alpha: .22), Colors.white));
-  final b = path.getBounds();
-  canvas.save();
-  canvas.clipPath(path);
-  final ink = Paint()..color = color;
-  const step = 4.0;
-  if (s == PlaceStatus.lived) {
-    ink
-      ..strokeWidth = 1.4
-      ..style = PaintingStyle.stroke;
-    // 45-degree lines x + y = k on a fixed screen grid, so neighbours line up.
-    for (var k = ((b.left + b.top) / step).floorToDouble() * step; k <= b.right + b.bottom; k += step) {
-      canvas.drawLine(Offset(k - b.bottom, b.bottom), Offset(k - b.top, b.top), ink);
-    }
-  } else {
-    for (var y = (b.top / step).floorToDouble() * step; y <= b.bottom + step; y += step) {
-      final shift = (y / step).round().isEven ? 0.0 : step / 2;
-      for (var x = (b.left / step).floorToDouble() * step + shift; x <= b.right + step; x += step) {
-        canvas.drawCircle(Offset(x, y), 1.1, ink);
-      }
-    }
-  }
-  canvas.restore();
-}
-
-class _SwatchPainter extends CustomPainter {
-  const _SwatchPainter(this.status);
-
-  final PlaceStatus status;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(3));
-    _fillStatus(canvas, Path()..addRRect(r), status);
-    canvas.drawRRect(
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = _style(status).light,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SwatchPainter old) => old.status != status;
-}
-
 /// World map in the status colours. Shape units: 0.1 degrees; lat 84 to -56 fills the height.
 class WorldPainter extends CustomPainter {
-  WorldPainter({required this.shapes, required this.statuses});
+  WorldPainter({required this.shapes, required this.statuses, this.centers = const {}});
 
   final WorldShapes shapes;
   final Map<String, PlaceStatus> statuses;
+
+  /// Dot position for a marked country with no drawn shape.
+  final Map<String, CountryCenter> centers;
 
   /// One path set per shape set (not per paint). Holes: even-odd fill.
   static final _cache = Expando<Map<String, Path>>();
@@ -233,7 +187,9 @@ class WorldPainter extends CustomPainter {
     return p;
   }
 
-  static const _land = Color(0xFFD5DAE1); // AppColors.light.outline: neutral unmarked land
+  /// A marked country whose box is under this (dp) also gets a dot, so Malta or Singapore show.
+  /// At 1080 px wide: 5 dp = 15 px. The dot is 3 dp + 1 dp dark ring (MapFill dot, card scale).
+  static const dotMaxSide = 5.0, _dotRadius = 3.0, _dotRing = 1.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -245,21 +201,41 @@ class WorldPainter extends CustomPainter {
       ..scaleByDouble(sx, sy, 1, 1);
     final border = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = .5
-      ..color = Colors.white;
-    final land = Paint()..color = _land;
-    for (final e in _paths(shapes).entries) {
+      ..strokeWidth = Line.border
+      ..color = Palette.bg;
+    final land = Paint()..color = Palette.mapLand;
+    final dots = <(Offset, Color)>[];
+    final paths = _paths(shapes);
+    for (final e in paths.entries) {
       final p = e.value.transform(m.storage);
       final s = statuses[e.key] ?? PlaceStatus.unmarked;
       if (s == PlaceStatus.unmarked) {
         canvas.drawPath(p, land);
       } else {
-        _fillStatus(canvas, p, s);
+        // Plain solid tint: a pattern does not read at card size (T-026).
+        final color = _style(s).color0;
+        canvas.drawPath(p, Paint()..color = color);
+        final b = p.getBounds();
+        if (!b.isEmpty && b.longestSide < dotMaxSide) dots.add((b.center, color));
       }
       canvas.drawPath(p, border);
+    }
+    // No drawn shape (empty or missing, for example Malta): the dot goes on the centre.
+    for (final MapEntry(key: iso3, value: s) in statuses.entries) {
+      final c = centers[iso3];
+      if (s == PlaceStatus.unmarked || c == null) continue;
+      if (paths[iso3]?.getBounds().isEmpty == false) continue;
+      dots.add((Offset((c.lon * 10 + 1800) * sx, (840 - c.lat * 10) * sy), _style(s).color0));
+    }
+    // Dots last, so no neighbour fill covers them.
+    final ring = Paint()..color = MapFill.dotStrokeColor;
+    for (final (c, color) in dots) {
+      canvas.drawCircle(c, _dotRadius + _dotRing, ring);
+      canvas.drawCircle(c, _dotRadius, Paint()..color = color);
     }
   }
 
   @override
-  bool shouldRepaint(WorldPainter old) => old.shapes != shapes || old.statuses != statuses;
+  bool shouldRepaint(WorldPainter old) =>
+      old.shapes != shapes || old.statuses != statuses || old.centers != centers;
 }

@@ -1,6 +1,4 @@
 // T-023: status fills by zoom (pure expressions) and zoom button wiring.
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:summit_tracker/app/map/country_layer.dart';
@@ -129,7 +127,7 @@ void main() {
       final globe = FakeProbe();
       final s = MapSession(flatFactory: () => flat, globeFactory: () => globe, knownIds: const {});
       s.zoomBy(1);
-      s.toggleGlobe();
+      s.setLook(MapLook.globe);
       s.zoomBy(-1);
       expect(flat.zooms, [1]);
       expect(globe.zooms, [-1]);
@@ -159,61 +157,4 @@ void main() {
     });
   });
 
-  group('status dots (fix loop 2)', () {
-    late final Map<String, int> classes;
-    setUpAll(() {
-      final data = prepareDots(
-        File(countryCentersAsset).readAsStringSync(),
-        prepareCountries(File(countries50mAsset).readAsStringSync(), clampForMercator: true),
-      );
-      classes = {
-        for (final f in (jsonDecode(data)['features'] as List).cast<Map<String, Object?>>())
-          (f['properties']! as Map)['iso3'] as String: (f['properties']! as Map)['dotClass'] as int,
-      };
-    });
-
-    test('dotClass from the largest polygon of the real assets', () {
-      expect(classes['SGP'], 2);
-      expect(classes['LUX'], 1);
-      expect(classes['BEL'], 0);
-      expect(classes.containsKey('FRA'), isFalse); // class null: no feature
-    });
-
-    test('ringArea: unit square, either winding', () {
-      expect(ringArea([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]), 1);
-      expect(ringArea([[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]), 1);
-    });
-
-    test('centre with no polygon gets class 2', () {
-      const empty = '{"type":"FeatureCollection","features":[]}';
-      final data = jsonDecode(prepareDots('{"XXX":[1.0,2.0,5]}', empty)) as Map;
-      expect((data['features'] as List).single, {
-        'type': 'Feature',
-        'properties': {'iso3': 'XXX', 'dotClass': 2},
-        'geometry': {
-          'type': 'Point',
-          'coordinates': [1.0, 2.0],
-        },
-      });
-    });
-
-    test('opacity: zoom top level, match on dotClass, fade per class', () {
-      final e = dotOpacityExpression();
-      expect(e.take(3), [
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-      ]);
-      expect(e.skip(3).whereType<num>(), [2.0, 3.0, 3.5, 4.5, 5.0, 6.0]);
-      expect(e[4], ['match', ['get', 'dotClass'], 0, 1.0, 1, 1.0, 2, 1.0, 0]); // z2
-      expect(e[6], ['match', ['get', 'dotClass'], 0, 0.0, 1, 1.0, 2, 1.0, 0]); // z3
-      expect(e[14], ['match', ['get', 'dotClass'], 0, 0.0, 1, 0.0, 2, 0.0, 0]); // z6
-    });
-
-    test('filter: marked countries only; no marks = no feature', () {
-      expect(dotFilter(_marks), ['match', ['get', 'iso3'], ['AUT', 'BRA', 'FRA', 'MYS', 'NOR'], true, false]);
-      expect(dotFilter({}), ['literal', false]);
-      expect(dotFilter({'DEU': Status.unmarked}), ['literal', false]);
-    });
-  });
 }

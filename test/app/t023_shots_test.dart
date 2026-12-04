@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:summit_tracker/app/map/map_session.dart' show MapLook;
 import 'package:summit_tracker/app/map/map_tab_view.dart';
 import 'package:summit_tracker/app/shell.dart';
 import 'package:summit_tracker/design/design.dart';
@@ -54,7 +55,7 @@ Future<void> _shot(WidgetTester t, String name, {int tab = 0, double scale = 1})
             initialIndex: tab,
             mapTab: MapTabView(
               mapSlot: CustomPaint(painter: _FakeMap()),
-              globe: ValueNotifier(false),
+              look: ValueNotifier(MapLook.flat),
               onMapChoice: () {},
               onSearch: () {},
               onZoomIn: () {},

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/glass_tokens.dart';
-import '../tokens/spacing.dart';
 
 /// Screen shell: app bar, SafeArea, scroll area, centred max width 640.
 class AppScaffold extends StatelessWidget {
@@ -24,7 +23,7 @@ class AppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pad = Space.screenPadding(MediaQuery.sizeOf(context).width);
+    final pad = Gap.edgeFor(MediaQuery.sizeOf(context).width);
     return Scaffold(
       backgroundColor: background,
       appBar: AppBar(
@@ -45,7 +44,7 @@ class AppScaffold extends StatelessWidget {
             : null,
         title: Text(title, style: TextStyles.title),
         automaticallyImplyLeading: false,
-        leadingWidth: Space.minTapTarget + 8,
+        leadingWidth: Gap.tap + Gap.x2,
         // Own route, not the navigator: a sheet on top must not add Back to a tab (T-023).
         // ModalRoute.of also rebuilds this when the route state changes.
         leading: ModalRoute.of(context)?.canPop ?? false
@@ -53,7 +52,7 @@ class AppScaffold extends StatelessWidget {
                 tooltip: backLabel ?? MaterialLocalizations.of(context).backButtonTooltip,
                 icon: Icon(Ph.arrowLeft, size: IconSize.scaled(context, IconSize.lg, max: 1.3), color: Palette.ink),
                 constraints: const BoxConstraints.tightFor(
-                    width: Space.minTapTarget, height: Space.minTapTarget),
+                    width: Gap.tap, height: Gap.tap),
                 onPressed: () => Navigator.maybePop(context),
               )
             : null,
@@ -63,7 +62,7 @@ class AppScaffold extends StatelessWidget {
           padding: EdgeInsets.all(pad),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: Space.maxContentWidth),
+              constraints: const BoxConstraints(maxWidth: Gap.maxContent),
               child: body,
             ),
           ),

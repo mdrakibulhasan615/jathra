@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/components/app_button.dart';
-import '../design/tokens/colors.dart';
-import '../design/tokens/spacing.dart';
-import '../design/tokens/typography.dart';
+import '../design/tokens/glass_tokens.dart';
 
 /// Calm full-screen error for a failed database open.
 class BootstrapErrorView extends StatelessWidget {
@@ -13,49 +11,39 @@ class BootstrapErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     return Scaffold(
+      backgroundColor: Palette.bg,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(
-              Space.screenPadding(MediaQuery.sizeOf(context).width),
-            ),
+            padding: const EdgeInsets.all(Gap.x6),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ExcludeSemantics(
-                    child: Icon(
-                      Icons.error_outline_rounded,
-                      size: 48,
-                      color: c.textMuted,
-                    ),
+                    child: Icon(Ph.warningCircle, size: IconSize.scaled(context, Gap.x10), color: Palette.warning),
                   ),
-                  const SizedBox(height: Space.s16),
+                  const SizedBox(height: Gap.x4),
                   Semantics(
                     liveRegion: true,
                     header: true,
                     child: Text(
                       'Could not open your data',
                       textAlign: TextAlign.center,
-                      style: AppType.title.copyWith(color: c.text),
+                      style: TextStyles.title,
                     ),
                   ),
-                  const SizedBox(height: Space.s8),
+                  const SizedBox(height: Gap.x2),
                   Text(
                     'Something went wrong while the app opened its data. Try again. '
                     'If it keeps failing, restart the app.',
                     textAlign: TextAlign.center,
-                    style: AppType.body.copyWith(color: c.textMuted),
+                    style: TextStyles.body.copyWith(color: Palette.ink2),
                   ),
-                  const SizedBox(height: Space.s24),
-                  AppButton(
-                    label: 'Try again',
-                    icon: Icons.refresh_rounded,
-                    onPressed: onRetry,
-                  ),
+                  const SizedBox(height: Gap.x6),
+                  AppButton(label: 'Try again', onPressed: onRetry),
                 ],
               ),
             ),

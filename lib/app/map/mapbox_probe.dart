@@ -40,10 +40,6 @@ class MapboxProbe implements MapProbe {
   bool _disposed = false;
   double _dpr = 1;
   double? _ornamentBottom; // logical px; applied to the map after the frame
-  Brightness? _brightness;
-  Brightness? _loadedBrightness; // brightness of the style last requested.
-  Brightness?
-  _initialBrightness; // brightness of the style the widget was created with.
 
   @override
   Stream<String> get onCountryTap => _taps.stream;
@@ -105,17 +101,10 @@ class MapboxProbe implements MapProbe {
       _ornamentBottom = bottom;
       WidgetsBinding.instance.addPostFrameCallback((_) => _applyOrnaments());
     }
-    final b = Theme.brightnessOf(context);
-    _initialBrightness ??= b;
-    if (_brightness != b) {
-      _brightness = b;
-      // No side effect in build(): run the reload after the frame.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _onThemeChanged());
-    }
     // Same instance on every page rebuild, so the platform view is not rebuilt per frame.
     return _widget ??= mb.MapWidget(
       key: const ValueKey('mapbox-map'),
-      styleUri: _styleFor(_initialBrightness!),
+      styleUri: mb.MapboxStyles.DARK, // the app is always dark (theme.dart)
       // TLHC_VD + texture view: Flutter composes the map as a texture, so the glass can sample it.
       // ignore: experimental_member_use
       androidHostingMode: mb.AndroidPlatformViewHostingMode.TLHC_VD,
@@ -127,27 +116,9 @@ class MapboxProbe implements MapProbe {
     );
   }
 
-  static String _styleFor(Brightness b) =>
-      b == Brightness.dark ? mb.MapboxStyles.DARK : mb.MapboxStyles.LIGHT;
-
-  /// Reloads the basemap when the theme differs from the loaded style.
-  void _onThemeChanged() {
-    final map = _map;
-    final b = _brightness;
-    if (map == null || b == null || b == _loadedBrightness || _disposed) {
-      return; // _onMapCreated handles map == null.
-    }
-    _loadedBrightness = b;
-    _ready =
-        false; // the reload removes our layer; _onStyleLoaded adds it again.
-    _guard(map.loadStyleURI(_styleFor(b)));
-  }
-
   void _onMapCreated(mb.MapboxMap map) {
     if (_disposed) return;
     _map = map;
-    _loadedBrightness = _initialBrightness;
-    _onThemeChanged(); // the theme may have changed before the map existed.
     // Full-bleed map: the top ornaments sit under the status bar. Logo and attribution stay (licence).
     _guard(map.scaleBar.updateSettings(mb.ScaleBarSettings(enabled: false)));
     _guard(map.compass.updateSettings(mb.CompassSettings(enabled: false)));
@@ -183,10 +154,10 @@ class MapboxProbe implements MapProbe {
     );
     if (_disposed) return;
     // A second style load can overlap this one: remove first so nothing is added twice.
-    for (final id in const [countriesDotLayerId, countriesBorderLayerId, countriesPatternLayerId, countriesLayerId]) {
+    for (final id in const [countriesBorderLayerId, countriesPatternLayerId, countriesLayerId]) {
       if (await map.styleLayerExists(id)) await map.removeStyleLayer(id);
     }
-    for (final id in const [countriesDotSourceId, countriesSourceId]) {
+    for (final id in const [countriesSourceId]) {
       if (await map.styleSourceExists(id)) await map.removeStyleSource(id);
     }
     if (_disposed) return;
@@ -195,10 +166,7 @@ class MapboxProbe implements MapProbe {
       mb.FillLayer(
         id: countriesLayerId,
         sourceId: countriesSourceId,
-        fillColorExpression: fillColorExpression(
-          _status,
-          _brightness ?? Brightness.light,
-        ),
+        fillColorExpression: fillColorExpression(_status),
         fillOpacityExpression: mapboxTintOpacity(_status),
       ),
     );
@@ -223,7 +191,6 @@ class MapboxProbe implements MapProbe {
         lineOpacity: MapFill.borderOpacity,
       ),
     );
-    await _addDots(map);
     await _hideBasemapBorders(map);
     _ready = true;
     _applyProjection();
@@ -242,32 +209,6 @@ class MapboxProbe implements MapProbe {
     } catch (e) {
       debugPrint('Mapbox pattern images failed, tint only: ${safeError(e)}');
       return false;
-    }
-  }
-
-  /// Status dots above the border line. No tap interaction on them: taps still go to the fill layer.
-  /// Failure: no dots, the globe still works.
-  Future<void> _addDots(mb.MapboxMap map) async {
-    try {
-      final data = await loadDots();
-      if (_disposed) return;
-      final opacity = dotOpacityExpression();
-      await map.addSource(mb.GeoJsonSource(id: countriesDotSourceId, data: data));
-      await map.addLayer(
-        mb.CircleLayer(
-          id: countriesDotLayerId,
-          sourceId: countriesDotSourceId,
-          filter: dotFilter(_status),
-          circleColorExpression: fillColorExpression(_status, _brightness ?? Brightness.light),
-          circleRadius: MapFill.dotRadius,
-          circleOpacityExpression: opacity,
-          circleStrokeWidth: MapFill.dotStroke,
-          circleStrokeColor: MapFill.dotStrokeColor.toARGB32(),
-          circleStrokeOpacityExpression: opacity,
-        ),
-      );
-    } catch (e) {
-      debugPrint('Mapbox dots failed, no dots: ${safeError(e)}');
     }
   }
 
@@ -322,23 +263,11 @@ class MapboxProbe implements MapProbe {
       map.setStyleLayerProperty(
         countriesLayerId,
         'fill-color',
-        fillColorExpression(_status, _brightness ?? Brightness.light),
+        fillColorExpression(_status),
       ),
     );
     _guard(map.setStyleLayerProperty(countriesLayerId, 'fill-opacity', mapboxTintOpacity(_status)));
     _guard(_applyPattern(map));
-    _guard(_applyDots(map));
-  }
-
-  /// The dot layer is missing after a dot failure: skip it.
-  Future<void> _applyDots(mb.MapboxMap map) async {
-    if (!await map.styleLayerExists(countriesDotLayerId) || _disposed) return;
-    await map.setStyleLayerProperty(countriesDotLayerId, 'filter', dotFilter(_status));
-    await map.setStyleLayerProperty(
-      countriesDotLayerId,
-      'circle-color',
-      fillColorExpression(_status, _brightness ?? Brightness.light),
-    );
   }
 
   /// The pattern layer is missing after an image failure: skip it.

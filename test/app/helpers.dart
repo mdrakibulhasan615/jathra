@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/app/app_scope.dart';
 import 'package:summit_tracker/app/backup/backup_banner.dart';
 import 'package:summit_tracker/app/bootstrap.dart';
+import 'package:summit_tracker/app/map/map_session.dart' show MapLook;
 import 'package:summit_tracker/app/map/map_tab_view.dart';
 import 'package:summit_tracker/app/quick_pick/quick_pick_page.dart';
 import 'package:summit_tracker/app/search/country_search.dart' show CountryHit;
@@ -48,7 +49,7 @@ AppServices services(AppDb db, PlacesRepository repo, {Map<String, CountryCenter
     );
 
 Widget host(AppServices s, Widget child) => MaterialApp(
-  theme: buildTheme(Brightness.dark),
+  theme: buildTheme(),
   // Same wiring as MainApp: AppScope above the Navigator, so pushed routes see it.
   builder: (_, w) => AppScope(services: s, child: w!),
   home: Scaffold(body: child),
@@ -78,7 +79,7 @@ Future<String?> meta(AppDb db, String k) async =>
 
 /// Same theme as MainApp (dark only), with a fixed text scale.
 Widget app(Widget home, {double scale = 1}) => MaterialApp(
-  theme: buildTheme(Brightness.dark),
+  theme: buildTheme(),
   builder: (ctx, w) => MediaQuery(
     data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(scale)),
     child: w!,
@@ -151,7 +152,7 @@ Widget quickPick({
 
 Widget mapWithBanner(VoidCallback onNotNow) => MapTabView(
   mapSlot: const ColoredBox(color: Color(0xFFB8C4D0)),
-  globe: ValueNotifier(false),
+  look: ValueNotifier(MapLook.flat),
   onMapChoice: () {},
   onSearch: () {},
   banner: BackupBanner(entries: 10, onNotNow: onNotNow),

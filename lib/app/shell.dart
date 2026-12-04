@@ -7,7 +7,7 @@ import 'map/map_tab_view.dart' show MapChrome;
 
 /// App shell (T-023, SPEC §1, §7, §8). One Stack under one [BackdropGroup]:
 /// 1. the map tab, always at the bottom and always live;
-/// 2. a dim layer (`Palette.bg` 50% off the map tab, 200 ms linear colour tween; 0 ms with reduce motion);
+/// 2. a dim layer (`Palette.bg` 65% off the map tab, 200 ms linear colour tween; 0 ms with reduce motion);
 /// 3. Stats and Settings in an [IndexedStack] (state kept, hidden on the map tab);
 /// 4. the floating [BottomPill], 16 dp above the safe bottom.
 /// Off the map tab the map ignores touches and TalkBack (it is only a backdrop).
@@ -26,8 +26,8 @@ class Shell extends StatefulWidget {
   final Widget settingsTab;
   final int initialIndex;
 
-  /// Dim over the map behind Stats and Settings.
-  static final dim = Palette.bg.withValues(alpha: .5);
+  /// Dim over the map behind Stats and Settings. 65% (SPEC said 50%): map labels crossed the page title (T-025).
+  static final dim = Palette.bg.withValues(alpha: .65);
 
   /// Distance from the screen bottom to the top of the pill.
   static double pillTop(BuildContext context) =>
@@ -44,7 +44,15 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final onMap = _index == 0;
-    return Scaffold(
+    final theme = Theme.of(context);
+    // Floating snacks sit 8 dp above the pill (the snack itself ignores the safe bottom inset).
+    return Theme(
+      data: theme.copyWith(
+        snackBarTheme: theme.snackBarTheme.copyWith(
+          insetPadding: EdgeInsets.fromLTRB(Gap.edge, Gap.x2, Gap.edge, Shell.pillTop(context) + Gap.x2),
+        ),
+      ),
+      child: Scaffold(
       backgroundColor: Palette.bg,
       // The keyboard (Search route on top) must not resize the live map: MapLibre
       // draws no new frame after the resize and shows noise (T-023). Tab pages keep
@@ -92,6 +100,7 @@ class _ShellState extends State<Shell> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

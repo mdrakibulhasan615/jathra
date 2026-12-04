@@ -29,12 +29,29 @@ class _FirstRunGateState extends State<FirstRunGate> {
       : QuickPickScreen(onFinished: () => setState(() => _done = true));
 }
 
+/// Opens the quick pick again from Settings (T-028). Done saves the ticks; Skip or Back saves nothing.
+/// The `quick_pick_done` flag is not written.
+Future<void> openQuickPickAgain(BuildContext context) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (ctx) => QuickPickScreen(
+      saveFlag: false,
+      // System Back during the save already closed this route: a second pop would close the shell.
+      onFinished: () {
+        if (ModalRoute.of(ctx)?.isCurrent ?? false) Navigator.of(ctx).pop();
+      },
+    ),
+  ),
+);
+
 /// Quick pick (GEO-06): loads the counted countries and the marks, saves the ticks as Been.
 class QuickPickScreen extends StatefulWidget {
-  const QuickPickScreen({super.key, required this.onFinished});
+  const QuickPickScreen({super.key, required this.onFinished, this.saveFlag = true});
 
-  /// Called after Skip or Done. The flag is saved before (a save failure is only logged).
+  /// Called once, after Skip, Done or a load failure. The flag is saved before (a save failure is only logged).
   final VoidCallback onFinished;
+
+  /// False for the repeat use from Settings: the `quick_pick_done` flag is not written.
+  final bool saveFlag;
 
   @override
   State<QuickPickScreen> createState() => _QuickPickScreenState();
@@ -44,7 +61,7 @@ class _QuickPickScreenState extends State<QuickPickScreen> {
   List<QuickPickSection> _sections = const [];
   Map<String, PlaceStatus> _existing = const {};
   final _picked = <String>{};
-  bool _busy = false, _loading = false;
+  bool _busy = false, _loading = false, _closed = false;
 
   @override
   void didChangeDependencies() {
@@ -67,17 +84,26 @@ class _QuickPickScreenState extends State<QuickPickScreen> {
     } catch (e) {
       // No list to show: go on to the app. The flag stays false, so the page shows next start.
       debugPrint('Quick pick not loaded: ${safeError(e)}');
-      if (mounted) widget.onFinished();
+      _close();
     }
   }
 
+  // Once only: a second Skip tap must not pop a second route.
+  void _close() {
+    if (_closed || !mounted) return;
+    _closed = true;
+    widget.onFinished();
+  }
+
   Future<void> _finish() async {
-    try {
-      await AppScope.of(context).settings.setQuickPickDone(true);
-    } catch (e) {
-      debugPrint('Quick pick flag not saved: ${safeError(e)}');
+    if (widget.saveFlag) {
+      try {
+        await AppScope.of(context).settings.setQuickPickDone(true);
+      } catch (e) {
+        debugPrint('Quick pick flag not saved: ${safeError(e)}');
+      }
     }
-    if (mounted) widget.onFinished();
+    _close();
   }
 
   Future<void> _done() async {
@@ -104,6 +130,7 @@ class _QuickPickScreenState extends State<QuickPickScreen> {
     picked: _picked,
     busy: _busy,
     onToggle: (id) => setState(() => _picked.contains(id) ? _picked.remove(id) : _picked.add(id)),
+    skipLabel: widget.saveFlag ? 'Skip' : 'Cancel',
     onSkip: () => unawaited(_finish()),
     onDone: () => unawaited(_done()),
   );

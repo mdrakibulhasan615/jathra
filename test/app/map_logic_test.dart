@@ -10,6 +10,7 @@ import 'package:summit_tracker/app/safe_error.dart';
 import 'package:summit_tracker/app/map/map_session.dart';
 import 'package:summit_tracker/app/settings/settings_service.dart';
 import 'package:summit_tracker/data/data.dart';
+import 'package:summit_tracker/design/design.dart' show GlassSheet;
 import 'package:summit_tracker/app/map/country_layer.dart';
 import 'package:summit_tracker/app/map/mapbox_probe.dart';
 import 'package:summit_tracker/app/map/maplibre_probe.dart';
@@ -43,13 +44,13 @@ void main() {
       if (!disposed) s.dispose();
     });
 
-    test('globe factory is not called before the first toggle', () {
+    test('globe factory is not called before the first globe switch', () {
       expect(flat.globe, isFalse);
       s.setMarks({'MYS': PlaceStatus.been});
       expect(globes, isEmpty);
-      s.toggleGlobe();
-      s.toggleGlobe();
-      s.toggleGlobe();
+      s.setLook(MapLook.globe);
+      s.setLook(MapLook.flat);
+      s.setLook(MapLook.globe);
       expect(globes, hasLength(1));
       expect(globes.single.globe, isTrue);
       s.dispose();
@@ -64,7 +65,7 @@ void main() {
         'FRA': PlaceStatus.wishlist,
       });
       expect(flat.marks, {'MYS': Status.been, 'FRA': Status.wishlist});
-      s.toggleGlobe();
+      s.setLook(MapLook.globe);
       expect(globes.single.marks, {'MYS': Status.been, 'FRA': Status.wishlist});
       s.setMarks({'JPN': PlaceStatus.lived});
       expect(globes.single.marks, {'JPN': Status.lived});
@@ -79,7 +80,7 @@ void main() {
       flat.taps.add('MYS');
       flat.taps.add('ZZZ'); // not in the countries table
       await Future<void>.delayed(Duration.zero);
-      s.toggleGlobe();
+      s.setLook(MapLook.globe);
       flat.taps.add('JPN'); // flat is hidden now
       globes.single.taps.add('JPN');
       await Future<void>.delayed(Duration.zero);
@@ -90,7 +91,7 @@ void main() {
     test('error and focus follow the active probe', () {
       flat.err.value = 'flat broken';
       expect(s.error.value, 'flat broken');
-      s.toggleGlobe();
+      s.setLook(MapLook.globe);
       expect(s.error.value, isNull);
       globes.single.err.value = 'Mapbox token missing.';
       expect(s.error.value, 'Mapbox token missing.');
@@ -220,12 +221,12 @@ void main() {
       p.setStatuses({'FRA': Status.wishlist});
       final st = p is MapLibreProbe ? p.statuses : (p as MapboxProbe).statuses;
       expect(st, {'FRA': Status.wishlist});
-      expect(fillColorExpression(st, Brightness.light), [
+      expect(fillColorExpression(st), [
         'match',
         ['get', 'iso3'],
         ['FRA'],
-        hexOf(statusColor(Status.wishlist, Brightness.light)),
-        hexOf(statusColor(Status.unmarked, Brightness.light)),
+        hexOf(statusColor(Status.wishlist)),
+        hexOf(statusColor(Status.unmarked)),
       ]);
       p.focus(1, 2, 3); // no map yet: no-op, no throw
       p.dispose();
@@ -267,10 +268,9 @@ void main() {
     flat.taps.add('MYS');
     await t.pumpAndSettle();
     final sheet = find.byKey(const Key('country-sheet-MYS'));
-    expect(
-      find.descendant(of: sheet, matching: find.text('Malaysia')),
-      findsOneWidget,
-    );
+    expect(sheet, findsOneWidget);
+    // T-025: the name is the glass sheet title, above the sheet body.
+    expect(find.descendant(of: find.byType(GlassSheet), matching: find.text('Malaysia')), findsOneWidget);
     await t.tap(find.descendant(of: sheet, matching: find.text('Lived')));
     await t.pump();
     expect(repo.calls, ['set MYS lived y=null v=1 n=null']);

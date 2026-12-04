@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../design/components/app_pressable.dart';
 import '../../design/design.dart';
 import 'country_search.dart' show CountryHit;
 
@@ -36,12 +35,12 @@ class _CountrySearchPageState extends State<CountrySearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     final q = _query.trim();
     final hits = q.isEmpty ? const <CountryHit>[] : widget.search(q);
+    final none = hits.isEmpty && q.isNotEmpty;
     final status = q.isEmpty
         ? 'Type a country name.'
-        : hits.isEmpty
+        : none
         ? 'No country found'
         : hits.length == 1
         ? '1 country'
@@ -58,64 +57,25 @@ class _CountrySearchPageState extends State<CountrySearchPage> {
             textInputAction: TextInputAction.search,
             onChanged: (v) => setState(() => _query = v),
           ),
-          const SizedBox(height: Space.s16),
+          const SizedBox(height: Gap.x5),
           Semantics(
             liveRegion: true,
-            child: Text(
-              status,
-              style: (hits.isEmpty && q.isNotEmpty ? AppType.subtitle : AppType.label)
-                  .copyWith(color: hits.isEmpty && q.isNotEmpty ? c.text : c.textMuted),
-            ),
+            child: Text(status, style: none ? TextStyles.headline : TextStyles.bodySm),
           ),
-          if (hits.isEmpty && q.isNotEmpty) ...[
-            const SizedBox(height: Space.s4),
-            Text(
-              'Check the spelling, or use the English name.',
-              style: AppType.body.copyWith(color: c.textMuted),
+          if (none) ...[
+            const SizedBox(height: Gap.x1),
+            const Text('Check the spelling, or use the English name.', style: TextStyles.bodySm),
+          ],
+          const SizedBox(height: Gap.x2),
+          for (final h in hits) ...[
+            if (h != hits.first) const Divider(height: Line.hairline, thickness: Line.hairline, color: Palette.rim),
+            ListRow(
+              key: Key('search-hit-${h.iso3}'),
+              title: h.name,
+              onTap: () => _pick(h.iso3),
             ),
           ],
-          const SizedBox(height: Space.s8),
-          for (final h in hits) _ResultRow(hit: h, onTap: () => _pick(h.iso3)),
         ],
-      ),
-    );
-  }
-}
-
-class _ResultRow extends StatelessWidget {
-  const _ResultRow({required this.hit, required this.onTap});
-
-  final CountryHit hit;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return Semantics(
-      button: true,
-      label: hit.name,
-      hint: 'Show on map',
-      excludeSemantics: true,
-      onTap: onTap,
-      child: AppPressable(
-        key: Key('search-hit-${hit.iso3}'),
-        onTap: onTap,
-        radius: Radii.sm,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: Space.minTapTarget),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(hit.name, style: AppType.body.copyWith(color: c.text)),
-                ),
-                const SizedBox(width: Space.s8),
-                Icon(Icons.chevron_right_rounded, size: Space.iconSize, color: c.textMuted),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

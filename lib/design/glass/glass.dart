@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/safe_error.dart';
 import '../tokens/glass_tokens.dart';
 
 /// Glass levels. The level sets the dark tint amount (more tint = calmer, more legible).
@@ -55,7 +54,7 @@ Future<void> loadGlass() async {
   try {
     glassProgram = await ui.FragmentProgram.fromAsset('shaders/glass.frag');
   } catch (e) {
-    debugPrint('Glass shader failed, frosted glass: ${safeError(e)}');
+    debugPrint('Glass shader failed, frosted glass: ${e.runtimeType}');
   }
 }
 
@@ -89,7 +88,8 @@ class Glass extends StatelessWidget {
                     final s = (1 - c) * GlassFx.contentBlur;
                     inner = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: s, sigmaY: s), child: inner);
                   }
-                  inner = Opacity(opacity: c, child: inner);
+                  // Keep semantics while it fades in: TalkBack must not lose the card during the entrance.
+                  inner = Opacity(opacity: c, alwaysIncludeSemantics: true, child: inner);
                 }
                 return _surface(context, appear.box.value.clamp(0.0, 1.0), inner);
               },

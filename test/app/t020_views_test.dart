@@ -1,6 +1,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:summit_tracker/app/map/map_session.dart' show MapLook;
 import 'package:summit_tracker/app/map/map_tab_view.dart';
 import 'package:summit_tracker/app/search/country_search_page.dart';
 import 'package:summit_tracker/app/settings/credits_sheet.dart';
@@ -118,6 +119,7 @@ void main() {
             builder: (c, set) => SettingsTabView(
               includeTerritories: calls.contains('on'),
               onIncludeTerritories: (v) => set(() => calls.add(v ? 'on' : 'off')),
+              onBulkAdd: () => calls.add('bulk'),
               onCredits: () => calls.add('credits'),
               onDeleteAll: () => calls.add('delete'),
               deleting: deleting,
@@ -243,7 +245,7 @@ void main() {
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
     expect(find.text('Country shapes: Natural Earth (public domain).'), findsOneWidget);
-    expect(find.textContaining('MapLibre'), findsOneWidget);
+    expect(find.textContaining('Flat map: MapLibre'), findsOneWidget);
     // Each SOURCES.json credit is its own Text (gap between them), not one joined block.
     expect(find.textContaining('Malaysia districts'), findsOneWidget);
     expect(find.textContaining('Brunei rough areas'), findsOneWidget);
@@ -259,7 +261,7 @@ void main() {
         Scaffold(
           body: MapTabView(
             mapSlot: const ColoredBox(color: Colors.grey),
-            globe: ValueNotifier(false),
+            look: ValueNotifier(MapLook.flat),
             onMapChoice: () {},
             onSearch: () => n++,
           ),

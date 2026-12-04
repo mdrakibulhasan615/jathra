@@ -14,6 +14,7 @@ dependencies:
   mapbox_maps_flutter: ^3.36.0
   maplibre: ^0.4.0
   material_ui: ^1.1.0
+  path_provider: ^2.1.6
   share_plus: ^13.3.1
   uuid: ^4.6.0
 
@@ -45,8 +46,10 @@ flutter:
     - assets/geo/world_simple.v1.json
     # T-017. Natural Earth 50m countries (public domain). Source and sha256: assets/m0/SOURCES.md.
     - assets/m0/ne_50m_admin_0_countries.geojson
-    - assets/m0/maplibre_style_light.json
     - assets/m0/maplibre_style_dark.json
+    # T-024 green map: style + tiles (scripts/green_map/build_tiles.py; source and sha256: assets/green/SOURCES.md).
+    - assets/m0/maplibre_style_green.json
+    - assets/green/green_moss_z6.v1.pmtiles
   fonts:
     # Outfit (SIL OFL 1.1, fonts/Outfit-OFL.txt), static weights 200-500 (D-003).
     - family: Outfit

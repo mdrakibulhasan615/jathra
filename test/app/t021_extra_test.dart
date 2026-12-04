@@ -51,7 +51,7 @@ void main() {
     await closeDb(t, db);
   });
 
-  // Real asset: Russia and Fiji cross the antimeridian; Lived = hatch, Wishlist = dots.
+  // Real asset: Russia and Fiji cross the antimeridian; Singapore and Malta get a status dot (T-026).
   testWidgets('share card from world_simple.v1.json (real asset shot)', (t) async {
     await loadAppFont();
     final root = Platform.environment['FLUTTER_ROOT'] ?? 'C:/dev/flutter';
@@ -65,10 +65,16 @@ void main() {
       'RUS': PlaceStatus.been, 'FJI': PlaceStatus.been, 'USA': PlaceStatus.lived, 'ZAF': PlaceStatus.lived,
       'BRA': PlaceStatus.wishlist, 'AUS': PlaceStatus.wishlist, 'CAN': PlaceStatus.wishlist,
       'IDN': PlaceStatus.been, 'NZL': PlaceStatus.lived, 'LSO': PlaceStatus.been,
+      'SGP': PlaceStatus.been, 'MLT': PlaceStatus.lived,
     };
     final k = GlobalKey();
     await t.pumpWidget(app(Center(child: RepaintBoundary(
-      key: k, child: ShareCard(shapes: shapes, statuses: statuses, text: sampleText)))));
+      key: k, child: ShareCard(
+      shapes: shapes,
+      statuses: statuses,
+      text: sampleText,
+      centers: parseCountryCenters(File('assets/geo/country_centers.v1.json').readAsStringSync()),
+    )))));
     await t.pump();
     expect(t.takeException(), isNull);
     final b = k.currentContext!.findRenderObject()! as RenderRepaintBoundary;

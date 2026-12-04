@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Brightness, Color;
+import 'package:material_ui/material_ui.dart' show Color;
+import 'package:summit_tracker/design/design.dart' show Palette;
 import 'package:summit_tracker/app/map/country_layer.dart';
 import 'package:summit_tracker/app/map/status_colors.dart';
 
@@ -79,9 +80,7 @@ void main() {
     );
   });
 
-  test('mapLibreOpacity: 0.8 on light land, shared 0.6 on dark', () {
-    expect(mapLibreOpacity(Brightness.light), 0.8);
-    expect(mapLibreOpacity(Brightness.dark), countriesOpacity);
+  test('fillOpacityExpression: one opacity for the marked codes', () {
     expect(fillOpacityExpression({'FRA': Status.been}, 0.8), [
       'match',
       ['get', 'iso3'],
@@ -92,12 +91,11 @@ void main() {
   });
 
   group('fillColorExpression', () {
-    const b = Brightness.light;
-    final unmarked = hexOf(statusColor(Status.unmarked, b));
+    final unmarked = hexOf(statusColor(Status.unmarked));
 
     test('no statuses gives a constant colour', () {
-      expect(fillColorExpression({}, b), ['to-color', unmarked]);
-      expect(fillColorExpression({'FRA': Status.unmarked}, b), [
+      expect(fillColorExpression({}), ['to-color', unmarked]);
+      expect(fillColorExpression({'FRA': Status.unmarked}), [
         'to-color',
         unmarked,
       ]);
@@ -111,25 +109,23 @@ void main() {
           'FRA': Status.been,
           'MYS': Status.lived,
           'DEU': Status.unmarked,
-        }, b);
+        });
         expect(expr, [
           'match',
           ['get', 'iso3'],
           ['FRA', 'NOR'],
-          hexOf(statusColor(Status.been, b)),
+          hexOf(statusColor(Status.been)),
           ['MYS'],
-          hexOf(statusColor(Status.lived, b)),
+          hexOf(statusColor(Status.lived)),
           unmarked,
         ]);
       },
     );
 
-    test('dark theme uses dark tokens', () {
-      final expr = fillColorExpression({
-        'JPN': Status.wishlist,
-      }, Brightness.dark);
-      expect(expr[3], hexOf(statusColor(Status.wishlist, Brightness.dark)));
-      expect(expr.last, hexOf(statusColor(Status.unmarked, Brightness.dark)));
+    test('uses the status tokens', () {
+      final expr = fillColorExpression({'JPN': Status.wishlist});
+      expect(expr[3], hexOf(Palette.wishlist));
+      expect(expr.last, hexOf(Palette.unmarked));
     });
   });
 

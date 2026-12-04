@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
-import 'hatch_tile.dart';
+import '../shell.dart' show Shell;
+import 'map_session.dart' show MapLook;
+import 'status_colors.dart' show Status;
+import 'status_filter_chips.dart';
 
 /// Map tab view (T-023, SPEC §7). No logic: the caller wires every callback.
 /// - Top left: glass legend (status colour + map pattern + word).
@@ -14,8 +17,10 @@ class MapTabView extends StatelessWidget {
   const MapTabView({
     super.key,
     required this.mapSlot,
-    required this.globe,
+    required this.look,
     required this.onMapChoice,
+    this.shown,
+    this.onToggle,
     this.onSearch,
     this.onZoomIn,
     this.onZoomOut,
@@ -26,11 +31,19 @@ class MapTabView extends StatelessWidget {
 
   final Widget mapSlot;
 
-  /// True while the globe shows. Sets the map choice label.
-  final ValueListenable<bool> globe;
+  /// The look that shows. Sets the map choice label and the green attribution.
+  final ValueListenable<MapLook> look;
 
-  /// Map choice button. Until T-024 (map style sheet) it switches flat map / globe.
+  /// Map choice button: opens the map style sheet (T-024).
   final VoidCallback onMapChoice;
+
+  /// Statuses that show on the map (legend filter chips, T-027). Null: all show.
+  final ValueListenable<Set<Status>>? shown;
+
+  /// Legend chip tap: hides or shows that status. Null: the chips are display only.
+  final ValueChanged<Status>? onToggle;
+
+  static final _allShown = ValueNotifier<Set<Status>>(StatusFilterChips.all);
 
   /// Opens country search. Null: no search button.
   final VoidCallback? onSearch;
@@ -46,6 +59,18 @@ class MapTabView extends StatelessWidget {
 
   /// Attribution strip above the pill: kept clear for the map logo and credits.
   static const attributionStrip = Gap.x6;
+
+  /// Data credit of the green map, in the attribution strip (CEO decision Q3, T-024).
+  static const greenAttribution = 'NASA · Mapterhorn · Copernicus';
+
+  /// Data credit of the flat map: its own style draws only Natural Earth shapes (T-025).
+  static const flatAttribution = 'Natural Earth';
+
+  static const _lookLabels = {
+    MapLook.flat: 'Map style, flat map',
+    MapLook.globe: 'Map style, globe',
+    MapLook.green: 'Map style, green map',
+  };
 
   /// Distance from the screen bottom to the bottom of the buttons and banners.
   static double controlsBottom(BuildContext context) =>
@@ -63,6 +88,21 @@ class MapTabView extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         RepaintBoundary(child: mapSlot),
+        if (MapChrome.visibleOf(context))
+          Positioned(
+            left: pad.left + Gap.edge,
+            bottom: Shell.pillTop(context),
+            height: attributionStrip,
+            child: ValueListenableBuilder<MapLook>(
+              valueListenable: look,
+              // The globe (Mapbox) draws its own logo and attribution.
+              builder: (_, l, _) => switch (l) {
+                MapLook.green => const _Attribution(greenAttribution, 'Map data: NASA, Mapterhorn, Copernicus'),
+                MapLook.flat => const _Attribution(flatAttribution, 'Map data: Natural Earth'),
+                MapLook.globe => const SizedBox.shrink(),
+              },
+            ),
+          ),
         // Hidden at once off the map tab (no Opacity above glass); the shell dim fades over it.
         // maintainState keeps a closed banner closed.
         Visibility(
@@ -82,7 +122,10 @@ class MapTabView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MapLegend(),
+                      ValueListenableBuilder<Set<Status>>(
+                        valueListenable: shown ?? _allShown,
+                        builder: (_, v, _) => MapLegend(shown: v, onToggle: onToggle),
+                      ),
                       const SizedBox(height: Gap.x3),
                       // At 200% text the banners scroll inside the free height; they never cover the legend.
                       Expanded(
@@ -111,11 +154,11 @@ class MapTabView extends StatelessWidget {
                       RoundMapButton(icon: Ph.magnifyingGlass, label: 'Search countries', onTap: onSearch),
                       const SizedBox(height: Gap.x3),
                     ],
-                    ValueListenableBuilder<bool>(
-                      valueListenable: globe,
-                      builder: (_, g, _) => RoundMapButton(
+                    ValueListenableBuilder<MapLook>(
+                      valueListenable: look,
+                      builder: (_, l, _) => RoundMapButton(
                         icon: Ph.stack,
-                        label: g ? 'Map style, globe' : 'Map style, flat map',
+                        label: _lookLabels[l]!,
                         onTap: onMapChoice,
                       ),
                     ),
@@ -135,6 +178,32 @@ class MapTabView extends StatelessWidget {
   }
 }
 
+/// Map credit text: one line, no tap, fixed size so it fits the 24 dp strip.
+class _Attribution extends StatelessWidget {
+  const _Attribution(this.text, this.label);
+  final String text, label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    excludeSemantics: true,
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        textScaler: TextScaler.noScaling,
+        style: TextStyles.label.copyWith(
+          letterSpacing: 0,
+          color: Palette.ink2,
+          shadows: const [Shadow(color: Palette.bg, blurRadius: 4)],
+        ),
+      ),
+    ),
+  );
+}
+
 /// Tells the map tab if its controls (legend, buttons, banners) show. Off the map tab only the
 /// dimmed map shows behind Stats and Settings, so its controls do not clutter or overlap them.
 class MapChrome extends InheritedWidget {
@@ -149,81 +218,28 @@ class MapChrome extends InheritedWidget {
   bool updateShouldNotify(MapChrome old) => old.visible != visible;
 }
 
-/// Glass legend: one compact chip per status (pattern swatch + word). The map pattern is the
-/// second cue next to colour (SPEC §2); the swatch uses the high-zoom map tint.
+/// Glass legend: the status filter chips (T-027) on one glass panel. A tap hides or shows that
+/// status on the map. The map pattern in each swatch is the second cue next to colour (SPEC §2).
 class MapLegend extends StatelessWidget {
-  const MapLegend({super.key});
+  const MapLegend({super.key, required this.shown, required this.onToggle});
 
-  static const _items = [(StatusKind.been, 'Been'), (StatusKind.lived, 'Lived'), (StatusKind.wishlist, 'Wishlist')];
+  final Set<Status> shown;
+  final ValueChanged<Status>? onToggle;
 
+  // A group label only: each chip is its own TalkBack node (no excludeSemantics).
   @override
-  Widget build(BuildContext context) {
-    final sw = IconSize.scaled(context, IconSize.sm);
-    return Semantics(
-      container: true,
-      label: 'Map legend: Been, solid blue. Lived, green with lines. Wishlist, orange with dots.',
-      excludeSemantics: true,
-      child: Glass(
-        radius: Corners.lg,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Gap.x3, vertical: Gap.x2),
-          child: Wrap(
-            spacing: Gap.x3,
-            runSpacing: Gap.x1,
-            children: [
-              for (final (k, word) in _items)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Gap.x1),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CustomPaint(size: Size.square(sw), painter: _Swatch(k)),
-                      const SizedBox(width: Gap.x2 - 2),
-                      Text(word, style: TextStyles.chip.copyWith(color: Palette.ink2)),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    label: 'Map legend',
+    child: Glass(
+      radius: Corners.lg,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Gap.x1),
+        child: StatusFilterChips(shown: shown, onToggle: onToggle),
       ),
-    );
-  }
-}
-
-class _Swatch extends CustomPainter {
-  const _Swatch(this.kind);
-  final StatusKind kind;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final style = StatusStyle.of(kind);
-    final c = style.color0;
-    final r = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(Corners.xs / 2));
-    canvas.drawRRect(r, Paint()..color = c.withValues(alpha: MapFill.tintHigh(kind)));
-    canvas.save();
-    canvas.clipRRect(r);
-    final line = c.withValues(alpha: MapFill.pattern);
-    switch (style.pattern) {
-      case StatusPattern.hatch:
-        paintHatch(canvas, size, line, stroke: size.width / 12, gap: size.width / 3);
-      case StatusPattern.dots:
-        paintDots(canvas, size, line, radius: size.width * 0.12);
-      case StatusPattern.solid || StatusPattern.none:
-        break;
-    }
-    canvas.restore();
-    canvas.drawRRect(
-      r.deflate(Line.hairline / 2),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = Line.hairline
-        ..color = c,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Swatch old) => old.kind != kind;
+    ),
+  );
 }
 
 /// Error or note from the map session as a [GlassBanner]. Close hides this message until it changes.

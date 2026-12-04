@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Brightness;
 import 'package:summit_tracker/app/map/mapbox_probe.dart';
 import 'package:summit_tracker/app/map/maplibre_probe.dart';
 import 'package:summit_tracker/app/map/status_colors.dart';
@@ -41,11 +40,10 @@ void main() {
     expect(() => p.error.addListener(() {}), throwsStateError);
   });
 
-  for (final b in Brightness.values) {
-    test(
-      'MapLibre style ${b.name}: water, land, borders on the land source',
+  test(
+      'MapLibre dark style: water, land, borders on the land source',
       () {
-        final raw = File(styleAssetFor(b)).readAsStringSync();
+        final raw = File(darkStyleAsset).readAsStringSync();
         final style = jsonDecode(raw) as Map<String, Object?>;
         expect(style['version'], 8);
         expect((style['sources'] as Map)['land'], {
@@ -70,7 +68,6 @@ void main() {
         });
       },
     );
-  }
 
   test('injectLand fails without the placeholder', () {
     expect(() => injectLand('{}', '{}'), throwsStateError);

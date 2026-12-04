@@ -7,17 +7,24 @@ import '../../design/design.dart';
 const hatchTileSize = 32;
 const _gap = 8.0; // divides the tile size, so the lines join across tiles
 
-/// Diagonal lines. Used by the map tiles and by the legend swatch.
+/// Diagonal lines. Used by the map tiles and by the status chip swatch.
 /// [gap] must divide the tile size, so the lines join across tiles.
 void paintHatch(Canvas canvas, Size size, Color color, {double stroke = 1.5, double gap = _gap}) {
   final p = Paint()
     ..color = color
     ..strokeWidth = stroke
     ..strokeCap = StrokeCap.butt;
+  canvas.save();
   canvas.clipRect(Offset.zero & size);
-  for (var k = -size.height; k <= size.width; k += gap) {
-    canvas.drawLine(Offset(k, size.height), Offset(k + size.height, 0), p);
+  // Lines x + y = i * gap. Each line runs [stroke] past the tile and one extra line sits past each
+  // corner, so the butt ends and the anti-aliased rims are cut only by the clip: tiles wrap seamless.
+  final h = size.height, e = stroke;
+  final first = -(h / gap).ceil() - 1, last = (size.width / gap).ceil() + 1;
+  for (var i = first; i <= last; i++) {
+    final k = i * gap;
+    canvas.drawLine(Offset(k - e, h + e), Offset(k + h + e, -e), p);
   }
+  canvas.restore();
 }
 
 /// Dots on a staggered grid: two per tile (top-left and bottom-right quarter), so the rows offset
@@ -49,53 +56,10 @@ Future<ui.Image> buildPatternTile(StatusKind k, int px) {
   return rec.endRecording().toImage(px, px);
 }
 
-/// 32 px transparent tile with hatch lines in the outlineStrong token colour.
-Future<ui.Image> buildHatchTile(Brightness b) {
+/// 32 px transparent tile with hatch lines in the unmarked colour (rough area shapes).
+Future<ui.Image> buildHatchTile() {
   final rec = ui.PictureRecorder();
   const s = Size(32, 32);
-  paintHatch(Canvas(rec), s, AppColors.forBrightness(b).outlineStrong);
+  paintHatch(Canvas(rec), s, Palette.unmarked);
   return rec.endRecording().toImage(hatchTileSize, hatchTileSize);
-}
-
-/// Small legend swatch with the hatch.
-class HatchSwatch extends StatelessWidget {
-  const HatchSwatch({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    return ExcludeSemantics(
-      child: CustomPaint(
-        size: const Size.square(Space.chipIconSize),
-        painter: _SwatchPainter(c.outlineStrong, c.surface),
-      ),
-    );
-  }
-}
-
-class _SwatchPainter extends CustomPainter {
-  const _SwatchPainter(this.line, this.fill);
-  final Color line, fill;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      const Radius.circular(Radii.sm / 2),
-    );
-    canvas.drawRRect(r, Paint()..color = fill);
-    canvas.save();
-    canvas.clipRRect(r);
-    paintHatch(canvas, size, line);
-    canvas.restore();
-    canvas.drawRRect(
-      r.deflate(.5),
-      Paint()
-        ..color = line
-        ..style = PaintingStyle.stroke,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SwatchPainter o) => o.line != line || o.fill != fill;
 }

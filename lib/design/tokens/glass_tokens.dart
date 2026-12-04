@@ -46,6 +46,10 @@ abstract final class Gap {
   static const x1 = 4.0, x2 = 8.0, x3 = 12.0, x4 = 16.0, x5 = 20.0, x6 = 24.0, x8 = 32.0, x10 = 40.0, x14 = 56.0;
   static const edge = 16.0; // screen edge inset
   static const tap = 48.0; // minimum touch target
+  static const maxContent = 640.0; // max width of a page column and a sheet
+
+  /// Page edge inset: [edge], and 24 from 600 dp wide.
+  static double edgeFor(double width) => width >= 600 ? x6 : edge;
 }
 
 /// Corner radii (dp). Nested corners: [concentricRadius].
@@ -104,29 +108,8 @@ abstract final class MapFill {
   static const borderWidth = Line.border;
   static const borderOpacity = 0.6;
 
-  /// Status dot for small marked countries (T-023 fix loop 2). A shape under [dotMinPx] does not read.
-  /// Point: label point from `country_centers.v1.json` (inside the main land). Circle layer above borders.
-  /// Width in degrees: w = sqrt(A / cos(labelLat)), A = shoelace area (lon x lat deg²) of the largest polygon.
-  static const dotRadius = 4.0, dotStroke = 1.5, dotOpacity = 1.0;
-  static const dotStrokeColor = Palette.bg; // dark ring: reads over white borders and any basemap
-  static const dotMinPx = 12.0;
-
-  /// Size classes by [readableZoom]: zr > dotClassBreaks[i] gives class i (0 medium, 1 small, 2 tiny).
-  /// The dot is at [dotOpacity] up to dotFadeEnd[i] - [dotFade] and 0 at dotFadeEnd[i] (zoom stops).
-  static const dotClassBreaks = [1.5, 3.0, 4.5], dotFadeEnd = [3.0, 4.5, 6.0];
-  static const dotFade = 1.0;
-
-  /// Zoom where a country [widthDeg] wide (512 px world tile) reaches [dotMinPx].
-  static double readableZoom(double widthDeg) => math.log(dotMinPx * 360 / (512 * widthDeg)) / math.ln2;
-
-  /// Size class 0..2, or null when the country needs no dot.
-  static int? dotClass(double widthDeg) {
-    final zr = readableZoom(widthDeg);
-    for (var i = dotClassBreaks.length - 1; i >= 0; i--) {
-      if (zr > dotClassBreaks[i]) return i;
-    }
-    return null;
-  }
+  /// Dark ring of the share card tiny-country dots: reads over white borders and any basemap.
+  static const dotStrokeColor = Palette.bg;
 }
 
 /// Durations and curves (SPEC §8, D-006). Every duration goes through [Motion.of].
@@ -143,10 +126,6 @@ abstract final class Motion {
   static const entrance = Duration(milliseconds: 280);
   static const stagger = Duration(milliseconds: 80);
   static const entranceCurve = Curves.easeOutBack;
-
-  // shortcut: old T-002 names, T-023/T-025 remove them.
-  static const fast = press, slow = sheet, enter = ease;
-  static const Curve leave = Curves.easeInCubic;
 
   /// Reduce motion turns every duration to 0.
   static Duration of(BuildContext context, Duration d) =>
@@ -211,4 +190,5 @@ abstract final class Ph {
   static const warningCircle = IconData(0xe4e2, fontFamily: _f);
   static const hourglass = IconData(0xe2b2, fontFamily: _f);
   static const info = IconData(0xe2ce, fontFamily: _f);
+  static const listPlus = IconData(0xe2f8, fontFamily: _f);
 }

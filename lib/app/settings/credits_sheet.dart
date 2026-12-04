@@ -4,20 +4,8 @@ import '../../design/design.dart';
 import '../map/area_credit.dart';
 
 /// Data credits and map info.
-Future<void> showCreditsSheet(BuildContext context) {
-  final c = AppColors.of(context);
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    backgroundColor: c.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
-    ),
-    builder: (_) => const CreditsSheetView(),
-  );
-}
+Future<void> showCreditsSheet(BuildContext context) =>
+    showGlassSheet<void>(context, title: 'Credits and map info', builder: (_) => const CreditsSheetView());
 
 /// The area credit text. The fallback [areaCredit] ends with the Natural Earth line,
 /// which this sheet already shows, so that clause is cut here.
@@ -33,62 +21,51 @@ class CreditsSheetView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     Widget head(String t) => Padding(
-      padding: const EdgeInsets.only(bottom: Space.s8),
-      child: Semantics(
-        header: true,
-        child: Text(t, style: AppType.label.copyWith(color: c.textMuted)),
-      ),
+      padding: const EdgeInsets.only(bottom: Gap.x2),
+      child: Semantics(header: true, child: Text(t, style: TextStyles.label)),
     );
-    final body = AppType.body.copyWith(color: c.text);
-    return SafeArea(
-      // Scrolls: the credit text from SOURCES.json is long on small screens.
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          Space.screenPadding(MediaQuery.sizeOf(context).width),
-          0,
-          Space.screenPadding(MediaQuery.sizeOf(context).width),
-          Space.s16,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Credits and map info', style: AppType.title.copyWith(color: c.text)),
-            const SizedBox(height: Space.s16),
-            head('Data credits'),
-            Text('Country shapes: Natural Earth (public domain).', style: body),
-            const SizedBox(height: Space.s8),
-            FutureBuilder<String>(
-              future: areaCreditText,
-              // One Text per credit line, with the paragraph gap between lines.
-              builder: (_, s) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, line) in creditBody(s.data).split('\n').indexed) ...[
-                    if (i > 0) const SizedBox(height: Space.s8),
-                    Text(line, style: body),
-                  ],
+    const body = TextStyles.body;
+    // Scrolls: the credit text from SOURCES.json is long on small screens. No RepaintBoundary (glass rule).
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: Gap.x2),
+          head('Data credits'),
+          const Text('Country shapes: Natural Earth (public domain).', style: body),
+          const SizedBox(height: Gap.x2),
+          const Text('Green map imagery: NASA Earth Observatory (Blue Marble Next Generation).', style: body),
+          const SizedBox(height: Gap.x2),
+          const Text(
+            'Green map relief: Mapterhorn, from Copernicus GLO-30 '
+            '(© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 '
+            'provided under COPERNICUS by the European Union and ESA).',
+            style: body,
+          ),
+          const SizedBox(height: Gap.x2),
+          FutureBuilder<String>(
+            future: areaCreditText,
+            // One Text per credit line, with the paragraph gap between lines.
+            builder: (_, s) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, line) in creditBody(s.data).split('\n').indexed) ...[
+                  if (i > 0) const SizedBox(height: Gap.x2),
+                  Text(line, style: body),
                 ],
-              ),
+              ],
             ),
-            const SizedBox(height: Space.s24),
-            head('Map info'),
-            Text('Flat map: MapLibre, own style. Works offline.', style: body),
-            const SizedBox(height: Space.s8),
-            Text('Globe: Mapbox. Needs the internet.', style: body),
-            const SizedBox(height: Space.s16),
-            Align(
-              alignment: Alignment.centerRight,
-              child: AppButton(
-                label: 'Close',
-                variant: AppButtonVariant.text,
-                onPressed: () => Navigator.maybePop(context),
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: Gap.x6),
+          head('Map info'),
+          const Text('Flat map: MapLibre, own style. Works offline.', style: body),
+          const SizedBox(height: Gap.x2),
+          const Text('Green map: MapLibre with NASA imagery and relief. Works offline.', style: body),
+          const SizedBox(height: Gap.x2),
+          const Text('Globe: Mapbox. Needs the internet.', style: body),
+        ],
       ),
     );
   }

@@ -2,8 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Brightness;
-import 'package:summit_tracker/design/design.dart' show AppColors;
+import 'package:summit_tracker/design/design.dart' show Palette;
 import 'package:summit_tracker/geo/geo.dart';
 import 'package:summit_tracker/app/map/area_layer.dart';
 import 'package:summit_tracker/app/map/country_layer.dart';
@@ -121,14 +120,7 @@ void main() {
         ['get', 'extra'],
         true,
       ]);
-      expect(
-        extraLandColor(Brightness.light),
-        AppColors.forBrightness(Brightness.light).surface,
-      );
-      expect(
-        extraLandColor(Brightness.dark),
-        AppColors.forBrightness(Brightness.dark).outline,
-      );
+      expect(extraLandColor, Palette.mapLand); // land of maplibre_style_dark.json
     });
 
     test('empty set and degenerate rings give valid JSON, no crash', () {
@@ -200,7 +192,7 @@ void main() {
     };
 
     test('colour: match on id, sorted ids, one branch per status', () {
-      final e = fillColorExpression(s, Brightness.light, key: 'id');
+      final e = fillColorExpression(s, key: 'id');
       expect(e.take(2), [
         'match',
         ['get', 'id'],

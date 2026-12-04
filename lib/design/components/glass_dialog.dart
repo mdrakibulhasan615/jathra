@@ -4,7 +4,7 @@ import '../glass/glass.dart';
 import '../tokens/glass_tokens.dart';
 
 /// Dialog: raised glass, radius 28, padding 24, max width 400. Buttons keep their own pill radius (24 dp gap).
-/// [actions] are stacked full width in the given order (SPEC: destructive first, Cancel last).
+/// [actions] are stacked full width in the given order (SPEC §6: Cancel first, then the destructive action).
 /// Give the Cancel button `autofocus: true` so the safe action has the first focus.
 class GlassDialog extends StatelessWidget {
   const GlassDialog({super.key, required this.title, required this.body, required this.actions});

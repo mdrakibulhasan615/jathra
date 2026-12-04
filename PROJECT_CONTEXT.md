@@ -22,6 +22,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 
 ## Milestone log
 <!-- M0 | YYYY-MM-DD | what works (one line). The CEO adds a line when a milestone ends. -->
+- Glass redesign | 2026-12-04 | T-022..T-029 DONE: glass UI, green map, filters, share card, bulk pick, Lived-as-Been. Next MVP: T-011 (sign-in, sync), T-014 (beta APK).
 
 ## Wayfinder map
 <!-- Path of the active map, e.g. wayfinder/<effort>/MAP.md. Empty if wayfinder is not in use. -->
@@ -57,8 +58,9 @@ MVP = M0 (prototype) + M1 (core). Android only.
 
 ## Design system
 - NEW (D20, approved 2026-12-03): dark liquid glass, Outfit, Phosphor Light, concentric radii. Spec `wayfinder/glass-redesign/SPEC.md`; summary in PLAN_OVERVIEW §8 "Visual design". Built in T-022; the T-002 notes below are replaced by it.
-- Code (T-022): tokens `lib/design/tokens/glass_tokens.dart`; glass `lib/design/glass/glass.dart` + `shaders/glass.frag` (null program = frosted fallback). Old token files are a dark-only compatibility layer until T-023/T-025.
+- Code (T-022): tokens `lib/design/tokens/glass_tokens.dart`; glass `lib/design/glass/glass.dart` + `shaders/glass.frag` (null program = frosted fallback). Old token files (AppColors, AppType, Space, Radii) are removed (T-025); `buildTheme()` has no parameter.
 - Glass rules: never put Opacity, ImageFiltered or an overscroll stretch above a Glass (offscreen layer = black backdrop). No per-item RepaintBoundary behind Glass. App scroll: overscroll off, clamping. During a route transition, shader glass draws the frosted body (T-023). The shell Scaffold has `resizeToAvoidBottomInset: false` so the map never resizes with the keyboard.
+- T-025: open sheets with `showGlassSheet` (300/200 ms slide, no dim, Back/Close/outside tap close, lifts with the keyboard). Dialogs: Cancel first with autofocus, then the destructive action. Snacks: floating, bgRaised, above the pill (theme). Shell dim over the map is 65%. GlassEntrance waits until TickerMode is on.
 - Light theme, ThemeSwitch, ShatterTransition, Inter, debug screens and route3d removed (tag `pre-glass-theme-removal`; route3d `legLine` fix: restore from the tag in M5).
 
 ## Conventions
@@ -89,10 +91,12 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-021 | M1 quick pick, share image, back-up banner (part c) | DONE | ceo | 2026-12-03. 379 tests. Quick pick, share image (share_plus 13.3.1), back-up banner. AppScope moved above the Navigator.
 - T-022 | M1 glass design system foundation | DONE 2026-12-03 | - | ui, high. Tag `pre-glass-theme-removal` keeps the removed code.
 - T-023 | M1 map screen and navigation (glass pill, map buttons, fills by zoom) | DONE 2026-12-04 | - | ui, high. 3 fix loops. Live map files now in `lib/app/map/`.
-- T-024 | M1 green map (Moss, RICH pmtiles, map choice sheet) | BACKLOG | - | ui, tdd. After T-023; parallel with T-025.
-- T-025 | M1 screens restyle (sheet, search, stats, settings, quick pick, banner, dialogs) | BACKLOG | - | ui. After T-023; parallel with T-024.
-- T-026 | M1 share card in glass style | BACKLOG | - | ui. After T-025.
-- T-027 | M1 status filters (legend chips on map; share map filter, default Been + Lived) | BACKLOG | - | ui, tdd. Developer request 2026-12-04. After T-023.
+- T-024 | M1 green map (Moss, map choice sheet) | DONE | ceo | 2026-12-04.
+- T-025 | M1 screens restyle | DONE | ceo | 2026-12-04.
+- T-026 | M1 share card in glass style (solid fills, tiny-country dots, centres fallback) | DONE | ceo | 2026-12-04.
+- T-027 | M1 status filters (map legend chips; share filter default Been + Lived) | DONE | ceo | 2026-12-04. Chips in lib/app/map; lib/design has no app imports.
+- T-028 | M1 bulk pick again (Settings row "Add countries in bulk") | DONE | ceo | 2026-12-04.
+- T-029 | M1 Lived hidden -> shows as Been; no map small-country dots | DONE | ceo | 2026-12-04.
 - T-011 | M1 sign-in and offline sync | BACKLOG | - | tdd, high. After T-022 and T-025 (glass style).
 - T-012 | M1 private photos | BACKLOG | - | ui, tdd
 - T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd
@@ -112,7 +116,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 
 ## External steps (developer does)
 <!-- ES1 | what | needed by tickets | todo/done -->
-- ES1 | Start Android emulator or connect phone with USB debugging (for screenshots) | UI tickets | done (2026-12-03; S24+ on adb)
+- ES1 | Start Android emulator or connect phone with USB debugging (for screenshots) | UI tickets | done (2026-12-03; S24+ on adb). Note: the adb device is SM-S918B (Galaxy S23 Ultra), serial R5CW22W65RF; older "S24+" lines mean this phone.
 - ES2 | Mapbox public token (pk.) saved in env.local.json (git-ignored). Mapbox account done, no card asked. | T-003 | done (pk. token present)
 - ES3 | Mapbox secret token (sk., DOWNLOADS:READ) in C:\Users\User\.gradle\gradle.properties, only if the build gives 401 | T-003 | not needed (no 401)
 - ES4 | Supabase account (free plan, region Southeast Asia (Singapore)), project created; in env.local.json add `"SUPABASE_URL"` (https://<ref>.supabase.co) and `"SUPABASE_ANON_KEY"` (the public anon or publishable key; NEVER the service_role or secret key); DB password kept in the developer's password manager, not in the project (developer creates; CEO never creates accounts; never paste keys in chat) | T-008, T-011 | done (2026-12-03; key is publishable, file git-ignored)
@@ -124,6 +128,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - Free tier limits may break sync or storage. See D8.
 
 ## Deferred Recommendations
+- 2026-12-04 small items: Greenland/Antarctica still the lightest land (darken more?); share card Singapore dot covers part of Malaysia; glass dialog lets text behind show through; a sheet opened from search leaves the country under the sheet; unneeded single-tap guard in maplibre_probe.dart + missing `{been, lived}` filterMarks test.
 - T-023 (2026-12-04, developer): Locate button ships disabled. Later ticket: `geolocator`, coarse permission, one fix, no dot, never stored or logged.
 - T-020 (POST_MVP): ThemeSwitch shows "Sys..." at 200% text. Wrap the label or show icons only at a large text scale.
 - T-005 (for M5 real flights): fix `legLine` in `lib/m0/route3d/route_data.dart` (about lines 209-213): a flight leg with 3 or more points crossing 180 gets a 360-degree jump at segment joins; carry the last unwrapped longitude forward (about 5 lines + 1 test). Minor: the "Terrain tiles are slow" note shows during replay B while terrain is visible; the theme test (`route3d_page_test.dart` line 263) tests a copy of the demo-screen code; hike line can hide behind the summit at pitch 60/75; the map renders at idle (battery cost unmeasured).
@@ -132,6 +137,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-002: align helper text, error text and text buttons flush left (now 16 dp indent). Spinner faint in light mode. No tests for focus ring, hover, reduce-motion, fullWidth button.
 
 ## Changelog (latest 10 only)
+- 2026-12-04 (developer away, CEO decision): dialog buttons Cancel first with autofocus, then the destructive action (PLAN_OVERVIEW line 166). SPEC §6 to match. Developer may reverse.
 - 2026-12-04: T-023 DONE (glass pill shell, map buttons, fills by zoom, small-country dots, white borders, globe TLHC_VD). Locate disabled by developer choice. T-027 status filters added. Small fixes deferred to T-025.
 - 2026-12-03: T-022 DONE (glass tokens, shader, 15 components; light theme and Inter removed). Open: dialog button order (Cancel first vs Delete first).
 - 2026-12-03: T-021 DONE. Glass redesign map DONE (D20): Outfit, own glass shader, bottom pill, green Moss map, status fills by zoom. Tickets T-022..T-026 before T-014. Checkpoint tag `checkpoint-t021-done`.

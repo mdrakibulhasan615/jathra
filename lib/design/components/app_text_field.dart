@@ -1,11 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../tokens/colors.dart';
 import '../tokens/glass_tokens.dart';
-import '../tokens/spacing.dart';
-import '../tokens/typography.dart';
 
 /// Text field with a visible label above. All strings come from the caller.
+/// Glass style: 10% white fill, hairline rim, 2 dp focus ring, radius 16, min height 56.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -21,6 +20,9 @@ class AppTextField extends StatelessWidget {
     this.autofocus = false,
     this.textInputAction,
     this.hintText,
+    this.minLines,
+    this.maxLines = 1,
+    this.inputFormatters,
   });
 
   final String label;
@@ -40,9 +42,13 @@ class AppTextField extends StatelessWidget {
   /// Example text inside the field. Never the only label.
   final String? hintText;
 
+  /// Multi-line fields (notes): for example minLines 3, maxLines 8.
+  final int? minLines;
+  final int? maxLines;
+  final List<TextInputFormatter>? inputFormatters;
+
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     OutlineInputBorder b(Color color, double w) => OutlineInputBorder(
           borderRadius: BorderRadius.circular(Corners.md),
           borderSide: BorderSide(color: color, width: w),
@@ -60,35 +66,35 @@ class AppTextField extends StatelessWidget {
         onChanged: onChanged,
         autofocus: autofocus,
         textInputAction: textInputAction,
-        style: AppType.body.copyWith(color: c.text),
-        cursorColor: c.text,
+        minLines: minLines,
+        maxLines: maxLines,
+        inputFormatters: inputFormatters,
+        style: TextStyles.body,
+        cursorColor: Palette.ink,
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: AppType.body.copyWith(color: c.textMuted),
+          hintStyle: TextStyles.body.copyWith(color: Palette.ink3),
           filled: true,
           fillColor: Palette.fillSecondary,
-          contentPadding: const EdgeInsets.all(Space.s16),
-          constraints: const BoxConstraints(minHeight: 56),
+          contentPadding: const EdgeInsets.all(Gap.x4),
+          constraints: const BoxConstraints(minHeight: Gap.x14),
+          counterText: '',
           enabledBorder: readOnly ? none : b(Palette.rimStrong, Line.hairline),
           disabledBorder: b(Palette.rim, Line.hairline),
           focusedBorder: readOnly ? none : b(Palette.focus, Line.focus),
-          errorBorder: b(c.error, 2),
-          focusedErrorBorder: b(c.error, 2),
+          errorBorder: b(Palette.danger, Line.focus),
+          focusedErrorBorder: b(Palette.danger, Line.focus),
           error: errorText == null
               ? null
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Ph.warningCircle, size: IconSize.scaled(context, IconSize.sm), color: c.error),
-                    const SizedBox(width: Space.s4),
-                    Expanded(
-                      child: Text(errorText!, style: AppType.caption.copyWith(color: c.error)),
-                    ),
+                    Icon(Ph.warningCircle, size: IconSize.scaled(context, IconSize.sm), color: Palette.danger),
+                    const SizedBox(width: Gap.x1),
+                    Expanded(child: Text(errorText!, style: TextStyles.bodySm.copyWith(color: Palette.danger))),
                   ],
                 ),
-          helper: helperText == null
-              ? null
-              : Text(helperText!, style: AppType.caption.copyWith(color: c.textMuted)),
+          helper: helperText == null ? null : Text(helperText!, style: TextStyles.bodySm),
         ),
       ),
     );
@@ -98,13 +104,8 @@ class AppTextField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ExcludeSemantics(
-            child: Text(
-              fullLabel,
-              style: TextStyles.bodySm.copyWith(color: Palette.ink2),
-            ),
-          ),
-          const SizedBox(height: Space.s8),
+          ExcludeSemantics(child: Text(fullLabel, style: TextStyles.bodySm)),
+          const SizedBox(height: Gap.x2),
           field,
         ],
       ),

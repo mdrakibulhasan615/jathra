@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
+import '../map/status_colors.dart' show Status;
+import '../map/status_filter_chips.dart';
 import 'share_card.dart';
 
 /// Share page, view only. [card] null and [error] null = loading.
@@ -11,6 +13,8 @@ class ShareView extends StatelessWidget {
     required this.captureKey,
     required this.card,
     required this.onShare,
+    this.shown = defaultShown,
+    this.onToggle = _noToggle,
     this.error,
     this.busy = false,
   });
@@ -22,6 +26,17 @@ class ShareView extends StatelessWidget {
   /// Null turns the button off. The view also turns it off while there is no card.
   final VoidCallback? onShare;
 
+  /// Statuses on the shared map (filter chips, T-027). Default from the flow: Been + Lived.
+  final Set<Status> shown;
+
+  /// Filter chip tap: hides or shows that status on the card. The share flow always sets it.
+  final ValueChanged<Status> onToggle;
+
+  static void _noToggle(Status _) {}
+
+  /// Share filter at each open: Been + Lived (Wishlist is not a visit).
+  static const defaultShown = {Status.been, Status.lived};
+
   /// Fixed, user-safe text. Never the raw exception.
   final String? error;
 
@@ -30,7 +45,6 @@ class ShareView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     final ready = card != null && error == null;
     return AppScaffold(
       title: 'Share my map',
@@ -39,31 +53,37 @@ class ShareView extends StatelessWidget {
         children: [
           Text(
             'This image shows your marks and stats. It has no names or places of yours.',
-            style: AppType.body.copyWith(color: c.textMuted),
+            style: TextStyles.body.copyWith(color: Palette.ink2),
           ),
-          const SizedBox(height: Space.s16),
+          const SizedBox(height: Gap.x2),
+          // Pull back the chip's inner padding so the first swatch aligns with the intro text.
+          Transform.translate(
+            offset: const Offset(-Gap.x2, 0),
+            child: StatusFilterChips(shown: shown, onToggle: onToggle, solid: true),
+          ),
+          const SizedBox(height: Gap.x2),
           AspectRatio(
             aspectRatio: ShareCard.size.aspectRatio,
             child: DecoratedBox(
               key: const Key('share-preview'),
               position: DecorationPosition.foreground,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Radii.lg),
-                border: Border.all(color: c.outline),
+                borderRadius: BorderRadius.circular(Corners.lg),
+                border: Border.all(color: Palette.rim, width: Line.hairline),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(Radii.lg),
+                borderRadius: BorderRadius.circular(Corners.lg),
                 child: ready
                     ? FittedBox(child: RepaintBoundary(key: captureKey, child: card))
                     : _Placeholder(error: error),
               ),
             ),
           ),
-          const SizedBox(height: Space.s24),
+          const SizedBox(height: Gap.x6),
           AppButton(
             key: const Key('share-button'),
             label: 'Share image',
-            icon: Icons.share_rounded,
+            icon: Ph.shareNetwork,
             fullWidth: true,
             loading: busy,
             onPressed: ready ? onShare : null,
@@ -81,33 +101,29 @@ class _Placeholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     final still = MediaQuery.disableAnimationsOf(context);
+    final icon = IconSize.scaled(context, IconSize.lg);
     return ColoredBox(
-      color: c.surface,
+      color: Palette.bgRaised,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(Space.s24),
+          padding: const EdgeInsets.all(Gap.x6),
           child: Semantics(
             liveRegion: true,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (error != null)
-                  Icon(Icons.error_outline_rounded, size: Space.iconSize, color: c.error)
+                  Icon(Ph.warningCircle, size: icon, color: Palette.warning)
                 else if (still)
-                  Icon(Icons.hourglass_empty_rounded, size: Space.iconSize, color: c.textMuted)
+                  Icon(Ph.hourglass, size: icon, color: Palette.ink2)
                 else
-                  SizedBox.square(
-                    dimension: Space.iconSize,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: c.text),
+                  const SizedBox.square(
+                    dimension: IconSize.lg,
+                    child: CircularProgressIndicator(strokeWidth: Line.icon, color: Palette.ink),
                   ),
-                const SizedBox(height: Space.s12),
-                Text(
-                  error ?? 'Making your map image…',
-                  textAlign: TextAlign.center,
-                  style: AppType.body.copyWith(color: c.text),
-                ),
+                const SizedBox(height: Gap.x3),
+                Text(error ?? 'Making your map image…', textAlign: TextAlign.center, style: TextStyles.body),
               ],
             ),
           ),

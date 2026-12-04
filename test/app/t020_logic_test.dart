@@ -22,10 +22,12 @@ import 'helpers.dart';
 
 const _names = testNames;
 
+/// The numeral of a stats card (T-025: a Text.rich with head + dimmed tail).
 String text(WidgetTester t, String key) => t
     .widgetList<Text>(find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text)))
-    .last
-    .data!;
+    .firstWhere((w) => w.textSpan != null)
+    .textSpan!
+    .toPlainText();
 
 void main() {
   group('searchCountries', () {

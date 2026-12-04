@@ -100,40 +100,6 @@ void main() {
     expect(v, 'Chile');
   });
 
-  testWidgets('StatusChip: icon + label; unmarked has no icon; tap area >= 48', (t) async {
-    var n = 0;
-    await t.pumpWidget(wrap(Column(mainAxisSize: MainAxisSize.min, children: [
-      StatusChip(status: StatusKind.been, label: 'Been', onTap: () => n++),
-      const StatusChip(status: StatusKind.unmarked, label: 'Not visited'),
-    ])));
-    expect(find.text('Been'), findsOneWidget);
-    expect(find.byIcon(StatusStyle.of(StatusKind.been).icon!), findsOneWidget);
-    expect(find.byType(Icon), findsOneWidget); // unmarked chip has none
-    expect(t.getSize(find.byType(StatusChip).first).height, greaterThanOrEqualTo(48));
-    await t.tap(find.text('Been'));
-    expect(n, 1);
-  });
-
-  testWidgets('StatusChip semantics: label and selected', (t) async {
-    final h = t.ensureSemantics();
-    await t.pumpWidget(wrap(const StatusChip(status: StatusKind.lived, label: 'Lived', selected: true)));
-    expect(t.getSemantics(find.byType(StatusChip)), matchesSemantics(label: 'Lived', isSelected: true, hasSelectedState: true));
-    h.dispose();
-  });
-
-  testWidgets('AppCard: slots, tap, empty variant button', (t) async {
-    var card = 0, act = 0;
-    await t.pumpWidget(wrap(Column(mainAxisSize: MainAxisSize.min, children: [
-      AppCard(title: 'Malaysia', body: const Text('Visited'), onTap: () => card++),
-      AppCard.empty(icon: Icons.map_outlined, message: 'None', actionLabel: 'Add', onAction: () => act++),
-    ])));
-    await t.tap(find.text('Malaysia'));
-    await t.tap(find.text('Add'));
-    expect(card, 1);
-    expect(act, 1);
-    expect(find.text('None'), findsOneWidget);
-  });
-
   testWidgets('AppScaffold: title and body', (t) async {
     await t.pumpWidget(MaterialApp(
       theme: buildTheme(),

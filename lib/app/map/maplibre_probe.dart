@@ -6,11 +6,12 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:maplibre/maplibre.dart' as ml;
 import 'package:material_ui/material_ui.dart';
 
-import '../../design/design.dart' show AppColors, MapFill;
+import '../../design/design.dart' show MapFill, Palette;
 import '../safe_error.dart';
 import 'area_layer.dart';
 import 'area_view_controller.dart';
 import 'country_layer.dart';
+import 'green_tiles.dart';
 import 'hatch_tile.dart';
 import 'map_probe.dart';
 import 'status_colors.dart';
@@ -21,9 +22,8 @@ const landPlaceholder = '"REPLACE_BY_CODE"';
 /// Country border line layer in the style assets. Our fills go below it.
 const bordersLayerId = 'borders';
 
-String styleAssetFor(Brightness b) => b == Brightness.dark
-    ? 'assets/m0/maplibre_style_dark.json'
-    : 'assets/m0/maplibre_style_light.json';
+/// The app is always dark (theme.dart), so the flat map has one style.
+const darkStyleAsset = 'assets/m0/maplibre_style_dark.json';
 
 /// Puts the prepared GeoJSON (valid JSON from [prepareCountries]) into the `land` source.
 String injectLand(String style, String geojson) {
@@ -33,13 +33,18 @@ String injectLand(String style, String geojson) {
   return style.replaceFirst(landPlaceholder, geojson);
 }
 
-/// MapLibre test probe (T-017). Own style from assets plus Natural Earth 50m.
-/// No tiles, no key, no network. Flat only.
+/// Green map style asset (T-024): raster tiles + land + borders.
+const greenStyleAsset = 'assets/m0/maplibre_style_green.json';
+
+/// MapLibre probe (T-017). Own style from assets plus Natural Earth 50m. No key, no network. Flat only.
+/// [green] = absolute path of the green tiles file (T-024): the green look, with tilt up to 60 degrees.
 class MapLibreProbe implements MapProbe {
-  MapLibreProbe({this.areas});
+  MapLibreProbe({this.areas, this.green});
 
   /// Area view (T-004 Part B). It lives longer than the probe: the page keeps one.
   final MapLibreAreas? areas;
+
+  final String? green;
 
   /// maplibre 0.4.0: non-Mercator projections work on web only (StyleController.setProjection docs).
   static const globeNote =
@@ -50,23 +55,38 @@ class MapLibreProbe implements MapProbe {
   /// Flat map: pan and zoom only. No rotate, no tilt (developer, T-010).
   static const flatMovements = ml.MapMovements(rotate: false, pitch: false);
 
+  /// Green map: tilt with two fingers, no rotate (T-024).
+  static const greenMovements = ml.MapMovements(rotate: false, pitch: true);
+
+  double get maxPitch => green == null ? 0 : 60;
+  ml.MapMovements get movements => green == null ? flatMovements : greenMovements;
+
   final _taps = StreamController<String>.broadcast();
   final _error = ValueNotifier<String?>(null);
   final _style = ValueNotifier<ml.MapStyle?>(null);
-  final _styles = <Brightness, Future<ml.MapStyle>>{};
   final _status = <String, Status>{};
   ml.FillStyleLayer? _layer, _pattern;
-  ml.CircleStyleLayer? _dots;
   ml.MapController? _controller;
   double _dpr = 1;
   Widget? _widget;
   String? _mapError;
   bool _globe = false;
   bool _disposed = false;
-  Brightness? _brightness;
+  Future<void>? _styleLoad;
 
   @override
   Stream<String> get onCountryTap => _taps.stream;
+
+  bool _tapTaken = false;
+
+  /// One tap = one country. MapLibre reports every layer under the tap in one sync loop,
+  /// topmost first; the first iso3 wins, the rest of the loop is dropped.
+  void _tap(Object? iso3) {
+    if (iso3 is! String || _tapTaken || _taps.isClosed) return;
+    _tapTaken = true;
+    scheduleMicrotask(() => _tapTaken = false);
+    _taps.add(iso3);
+  }
 
   @override
   ValueListenable<String?> get error => _error;
@@ -125,11 +145,7 @@ class MapLibreProbe implements MapProbe {
   @override
   Widget build(BuildContext context) {
     _dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-    final b = Theme.brightnessOf(context);
-    if (b != _brightness) {
-      _brightness = b;
-      unawaited(_loadStyle(b));
-    }
+    _styleLoad ??= _loadStyle();
     // Same instance on every page rebuild, so the map is not rebuilt per frame.
     return _widget ??= ValueListenableBuilder<ml.MapStyle?>(
       valueListenable: _style,
@@ -146,8 +162,8 @@ class MapLibreProbe implements MapProbe {
                   bearing: 0,
                   pitch: 0,
                 ),
-                maxPitch: 0,
-                movements: flatMovements,
+                maxPitch: maxPitch,
+                movements: movements,
               ),
               onMapCreated: (c) => _controller = c,
               onStyleLoaded: (s) => unawaited(
@@ -158,22 +174,22 @@ class MapLibreProbe implements MapProbe {
     );
   }
 
-  /// Style JSON is built once per theme. The await always yields, so no notifier changes inside build().
-  Future<void> _loadStyle(Brightness b) async {
+  /// Style JSON is built once. The await always yields, so no notifier changes inside build().
+  Future<void> _loadStyle() async {
     try {
-      final style = await (_styles[b] ??= _makeStyle(b));
-      if (_disposed || b != _brightness) return;
-      _layer = _pattern = null; // the old style and its layers go away.
-      _dots = null;
+      final style = await _makeStyle();
+      if (_disposed) return;
       _style.value = style;
     } catch (e) {
-      _styles.remove(b); // allow a retry on the next theme change.
       setMapError('$e');
     }
   }
 
-  static Future<ml.MapStyle> _makeStyle(Brightness b) async {
-    final style = await rootBundle.loadString(styleAssetFor(b));
+  Future<ml.MapStyle> _makeStyle() async {
+    final g = green;
+    final style = g == null
+        ? await rootBundle.loadString(darkStyleAsset)
+        : greenStyle(await rootBundle.loadString(greenStyleAsset), g);
     final data = await loadCountries(
       countries50mAsset,
       clampForMercator: true,
@@ -188,15 +204,12 @@ class MapLibreProbe implements MapProbe {
       id: countriesLayerId,
       sourceId: 'land',
       color: ml.Expression<Color>.raw(
-        fillColorExpression(_status, _brightness ?? Brightness.light),
+        fillColorExpression(_status),
       ),
       // Unmarked = opacity 0: still on the layer, so a tap on it still calls onClick.
       opacity: ml.Expression<num>.raw(tintOpacityByZoom(_status)),
       // Called with the topmost feature of this layer at the tap point. Ocean taps do not call it.
-      onClick: (e) {
-        final iso3 = e.feature.properties['iso3'];
-        if (iso3 is String && !_taps.isClosed) _taps.add(iso3);
-      },
+      onClick: (e) => _tap(e.feature.properties['iso3']),
     );
     // Below the style borders, so the white lines stay on top of the tint.
     await style.layers.add(layer, belowLayerId: bordersLayerId);
@@ -204,16 +217,12 @@ class MapLibreProbe implements MapProbe {
     _layer = layer;
     _pattern = await _addPattern(style);
     if (_disposed) return;
-    _dots = await _addDots(style);
-    if (_disposed) return;
     _applyColors(); // statuses set while the layers were added.
     // A new style has none of the area layers: add them again (theme change too).
     areas?.attach(
       style,
-      _brightness ?? Brightness.light,
       countries: layer,
       pattern: _pattern,
-      dots: _dots,
       onError: setMapError,
     );
   }
@@ -242,36 +251,7 @@ class MapLibreProbe implements MapProbe {
     return pattern;
   }
 
-  /// Status dots on top of all country layers. No onClick: taps still go to the fill layer.
-  /// Failure: no dots (null), the map still works.
-  Future<ml.CircleStyleLayer?> _addDots(ml.StyleController style) async {
-    try {
-      final data = await loadDots();
-      if (_disposed) return null;
-      await style.sources.add(
-        ml.GeoJsonSource.data(id: countriesDotSourceId, data: ml.GeoJsonData.text(data)),
-      );
-      final opacity = ml.Expression<num>.raw(dotOpacityExpression());
-      final dots = ml.CircleStyleLayer(
-        id: countriesDotLayerId,
-        sourceId: countriesDotSourceId,
-        filter: ml.Expression<bool>.raw(dotFilter(_status)),
-        color: ml.Expression<Color>.raw(_colorExpr()),
-        radius: const ml.Expression<num>.literal(MapFill.dotRadius),
-        opacity: opacity,
-        strokeWidth: const ml.Expression<num>.literal(MapFill.dotStroke),
-        strokeColor: const ml.Expression<Color>.literal(MapFill.dotStrokeColor),
-        strokeOpacity: opacity,
-      );
-      await style.layers.add(dots);
-      return dots;
-    } catch (e) {
-      debugPrint('MapLibre dots failed, no dots: ${safeError(e)}');
-      return null;
-    }
-  }
-
-  List<Object> _colorExpr() => fillColorExpression(_status, _brightness ?? Brightness.light);
+  List<Object> _colorExpr() => fillColorExpression(_status);
 
   void _applyColors() {
     if (_disposed) return;
@@ -282,9 +262,6 @@ class MapLibreProbe implements MapProbe {
     _pattern
       ?..filter = ml.Expression<bool>.raw(patternFilter(_status))
       ..pattern = ml.Expression<String>.raw(patternImageExpression(_status));
-    _dots
-      ?..filter = ml.Expression<bool>.raw(dotFilter(_status))
-      ..color = ml.Expression<Color>.raw(_colorExpr());
   }
 
   /// Raw text goes to the log only. The screen shows a fixed message.
@@ -303,7 +280,6 @@ class MapLibreProbe implements MapProbe {
   void dispose() {
     _disposed = true;
     _layer = _pattern = null;
-    _dots = null;
     _controller = null;
     areas?.detach();
     _taps.close();
@@ -327,9 +303,7 @@ class MapLibreAreas implements AreaViewController {
   Future<void> _queue = Future.value();
   ml.StyleController? _style;
   ml.FillStyleLayer? _countries, _pattern, _fill;
-  ml.CircleStyleLayer? _dots;
   void Function(String raw)? _onError;
-  Brightness _b = Brightness.light;
   String? _want; // asked for by the page
   String? _shown; // on the current style
   bool _hatch = false; // hatch image is on the current style
@@ -358,18 +332,14 @@ class MapLibreAreas implements AreaViewController {
 
   /// A new style is loaded. Its old area layers went with the old style.
   void attach(
-    ml.StyleController style,
-    Brightness b, {
+    ml.StyleController style, {
     required ml.FillStyleLayer countries,
     ml.FillStyleLayer? pattern,
-    ml.CircleStyleLayer? dots,
     required void Function(String raw) onError,
   }) {
     _style = style;
-    _b = b;
     _countries = countries;
     _pattern = pattern;
-    _dots = dots;
     _onError = onError;
     _fill = null;
     _shown = null;
@@ -381,7 +351,6 @@ class MapLibreAreas implements AreaViewController {
   void detach() {
     _style = null;
     _countries = _pattern = _fill = null;
-    _dots = null;
     _onError = null;
     _want = _shown = null;
     _status.clear();
@@ -401,7 +370,6 @@ class MapLibreAreas implements AreaViewController {
     if (want == null) {
       _countries?.visible = true;
       _pattern?.visible = true;
-      _dots?.visible = true;
       return;
     }
     final asset = areaAssets[want];
@@ -428,7 +396,7 @@ class MapLibreAreas implements AreaViewController {
         filter: ml.Expression<bool>.raw(extraLandFilter),
         color: ml.Expression<Color>.raw([
           'to-color',
-          hexOf(extraLandColor(_b)),
+          hexOf(extraLandColor),
         ]),
         opacity: const ml.Expression<num>.literal(1),
       ),
@@ -458,13 +426,13 @@ class MapLibreAreas implements AreaViewController {
           id: hatchId,
           sourceId: src,
           filter: _approx(true),
-          pattern: ml.Expression<String>.literal(_hatchName(_b)),
+          pattern: const ml.Expression<String>.literal(_hatchName),
         ),
       );
     }
     final line = ml.Expression<Color>.raw([
       'to-color',
-      hexOf(AppColors.forBrightness(_b).outlineStrong),
+      hexOf(Palette.unmarked), // the old outlineStrong token
     ]);
     await style.layers.add(
       ml.LineStyleLayer(
@@ -487,7 +455,6 @@ class MapLibreAreas implements AreaViewController {
     );
     _countries?.visible = false;
     _pattern?.visible = false; // the pattern would draw over the areas
-    _dots?.visible = false;
     // shortcut: addMs ends when the add calls return, not at the first idle frame.
     _stats.value = AreaLoadStats(
       loadMs: loadMs,
@@ -506,7 +473,7 @@ class MapLibreAreas implements AreaViewController {
     _fill = null;
   }
 
-  static String _hatchName(Brightness b) => 'hatch-${b.name}';
+  static const _hatchName = 'hatch-dark';
 
   static ml.Expression<bool> _approx(bool v) => ml.Expression<bool>.raw([
     '==',
@@ -516,9 +483,9 @@ class MapLibreAreas implements AreaViewController {
 
   /// Fallback: if the image fails, rough shapes keep the dashed outline only.
   Future<bool> _addHatch(ml.StyleController style) async {
-    final img = await buildHatchTile(_b);
+    final img = await buildHatchTile();
     try {
-      await style.addImageFromUiImage(id: _hatchName(_b), image: img);
+      await style.addImageFromUiImage(id: _hatchName, image: img);
       return true;
     } catch (e) {
       debugPrint('MapLibre hatch image failed, dashed outline only: ${safeError(e)}');
@@ -530,10 +497,10 @@ class MapLibreAreas implements AreaViewController {
   }
 
   ml.Expression<Color> _colorExpr() =>
-      ml.Expression<Color>.raw(fillColorExpression(_status, _b, key: 'id'));
+      ml.Expression<Color>.raw(fillColorExpression(_status, key: 'id'));
 
   ml.Expression<num> _opacityExpr() => ml.Expression<num>.raw(
-    fillOpacityExpression(_status, mapLibreOpacity(_b), 'id'),
+    fillOpacityExpression(_status, countriesOpacity, 'id'),
   );
 
   void _applyColors() {

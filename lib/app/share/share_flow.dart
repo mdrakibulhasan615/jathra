@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/data.dart';
 import '../app_scope.dart';
+import '../map/status_colors.dart';
 import '../safe_error.dart';
 import 'share_card.dart';
 import 'share_page.dart';
@@ -53,7 +54,12 @@ class SharePage extends StatefulWidget {
 
 class _SharePageState extends State<SharePage> {
   final _key = GlobalKey();
-  ShareCard? _card;
+  WorldShapes? _shapes;
+  Map<String, CountryCenter> _centers = const {};
+  Map<String, PlaceStatus> _statuses = const {};
+  StatsText? _text;
+  /// Share filter (T-027): starts at Been + Lived on each open; separate from the map filter.
+  Set<Status> _shown = const {Status.been, Status.lived};
   String? _error;
   bool _busy = false, _loading = false;
 
@@ -76,7 +82,13 @@ class _SharePageState extends State<SharePage> {
           .watchStats(includeTerritories: await s.settings.includeTerritories)
           .first;
       if (!mounted) return;
-      setState(() => _card = ShareCard(shapes: shapes, statuses: statuses, text: StatsText.build(stats)));
+      setState(() {
+        _shapes = shapes;
+        // Loaded once at boot (bootstrap): dots for countries with no shape, for example Malta.
+        _centers = s.centers;
+        _statuses = statuses;
+        _text = StatsText.build(stats);
+      });
     } catch (e) {
       debugPrint('Share card not loaded: ${safeError(e)}');
       if (mounted) setState(() => _error = 'Map image not made. Try again later.');
@@ -100,10 +112,26 @@ class _SharePageState extends State<SharePage> {
     }
   }
 
+  void _toggle(Status s) => setState(() {
+    final next = Set.of(_shown);
+    if (!next.remove(s)) next.add(s);
+    _shown = next;
+  });
+
   @override
   Widget build(BuildContext context) => ShareView(
     captureKey: _key,
-    card: _card,
+    card: _shapes == null || _text == null
+        ? null
+        : ShareCard(
+            shapes: _shapes!,
+            centers: _centers,
+            statuses: filterMarks(_statuses, _shown),
+            text: _text!,
+            shown: _shown,
+          ),
+    shown: _shown,
+    onToggle: _toggle,
     error: _error,
     busy: _busy,
     onShare: () => unawaited(_share()),
