@@ -5,6 +5,7 @@ import 'package:summit_tracker/app/map/map_style_sheet.dart';
 import 'package:summit_tracker/app/map/map_tab.dart';
 import 'package:summit_tracker/app/settings/settings_service.dart';
 import 'package:summit_tracker/data/data.dart';
+import 'package:summit_tracker/design/design.dart' show Motion;
 
 import 'fakes.dart';
 import 'helpers.dart';
@@ -47,6 +48,8 @@ void main() {
   Future<void> pick(WidgetTester t, String title) async {
     await t.tap(find.text(title));
     await settle(t);
+    await t.pump();
+    await t.pump(Motion.exit); // T-030 sheet: the 200 ms slide out ends
   }
 
   Finder sheet() => find.text('Map style');
@@ -75,11 +78,13 @@ void main() {
     });
     await openSheet(t);
     await pick(t, 'Green');
-    expect(find.text(MapStyleSheet.preparingText), findsOneWidget);
+    expect(find.text(MapStyleList.preparingText), findsOneWidget);
     expect(session.look.value, MapLook.flat);
     expect(sheet(), findsOneWidget);
     release = true;
     await settle(t);
+    await t.pump();
+    await t.pump(Motion.exit);
     expect(session.look.value, MapLook.green);
     expect(sheet(), findsNothing);
     await closeDb(t, db);
@@ -91,7 +96,7 @@ void main() {
     await openSheet(t);
     await pick(t, 'Green');
     expect(prep.calls, 1);
-    expect(find.text(MapStyleSheet.failedText), findsOneWidget);
+    expect(find.text(MapStyleList.failedText), findsOneWidget);
     expect(session.look.value, MapLook.flat);
     expect(session.greenProbe, isNull);
     expect(sheet(), findsOneWidget);
@@ -104,7 +109,7 @@ void main() {
     await pump(t, prep.call);
     await openSheet(t);
     await pick(t, 'Green');
-    expect(find.text(MapStyleSheet.failedText), findsOneWidget);
+    expect(find.text(MapStyleList.failedText), findsOneWidget);
     await pick(t, 'Green');
     expect(prep.calls, 2);
     expect(session.look.value, MapLook.green);
@@ -145,11 +150,11 @@ void main() {
     await pump(t, prep.call);
     await openSheet(t);
     await pick(t, 'Green');
-    expect(find.text(MapStyleSheet.failedText), findsOneWidget);
+    expect(find.text(MapStyleList.failedText), findsOneWidget);
     await pick(t, 'Simple');
     expect(sheet(), findsNothing);
     await openSheet(t);
-    expect(find.text(MapStyleSheet.failedText), findsNothing);
+    expect(find.text(MapStyleList.failedText), findsNothing);
     expect(find.text('Terrain colours and relief. Works offline. Tilt with two fingers.'), findsOneWidget);
     await closeDb(t, db);
   });

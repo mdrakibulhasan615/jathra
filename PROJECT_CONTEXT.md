@@ -60,7 +60,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - NEW (D20, approved 2026-12-03): dark liquid glass, Outfit, Phosphor Light, concentric radii. Spec `wayfinder/glass-redesign/SPEC.md`; summary in PLAN_OVERVIEW §8 "Visual design". Built in T-022; the T-002 notes below are replaced by it.
 - Code (T-022): tokens `lib/design/tokens/glass_tokens.dart`; glass `lib/design/glass/glass.dart` + `shaders/glass.frag` (null program = frosted fallback). Old token files (AppColors, AppType, Space, Radii) are removed (T-025); `buildTheme()` has no parameter.
 - Glass rules: never put Opacity, ImageFiltered or an overscroll stretch above a Glass (offscreen layer = black backdrop). No per-item RepaintBoundary behind Glass. App scroll: overscroll off, clamping. During a route transition, shader glass draws the frosted body (T-023). The shell Scaffold has `resizeToAvoidBottomInset: false` so the map never resizes with the keyboard.
-- T-025: open sheets with `showGlassSheet` (300/200 ms slide, no dim, Back/Close/outside tap close, lifts with the keyboard). Dialogs: Cancel first with autofocus, then the destructive action. Snacks: floating, bgRaised, above the pill (theme). Shell dim over the map is 65%. GlassEntrance waits until TickerMode is on.
+- T-025: open sheets with `showGlassSheet` (300/200 ms slide, no dim, lifts with the keyboard). T-030: no X; header drag (numbers in `SheetMotion`), fling, real map tap, Back and TalkBack dismiss close it. Map sheets only (`passThroughTaps: true`: country, Map style): pans and pinches pass to the map; other sheets keep a clear barrier. Dialogs: Cancel first with autofocus, then the destructive action. Snacks: floating, bgRaised, above the pill (theme). Shell dim over the map is 65%. GlassEntrance waits until TickerMode is on.
 - Light theme, ThemeSwitch, ShatterTransition, Inter, debug screens and route3d removed (tag `pre-glass-theme-removal`; route3d `legLine` fix: restore from the tag in M5).
 
 ## Conventions
@@ -97,6 +97,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-027 | M1 status filters (map legend chips; share filter default Been + Lived) | DONE | ceo | 2026-12-04. Chips in lib/app/map; lib/design has no app imports.
 - T-028 | M1 bulk pick again (Settings row "Add countries in bulk") | DONE | ceo | 2026-12-04.
 - T-029 | M1 Lived hidden -> shows as Been; no map small-country dots | DONE | ceo | 2026-12-04.
+- T-030 | M1 country sheet drag (no X, follow finger, snap back, drag/fling/map-tap close) | DONE | ceo | 2026-12-04. All sheets drag; map sheets pass map taps through (800 ms quiet).
 - T-011 | M1 sign-in and offline sync | BACKLOG | - | tdd, high. After T-022 and T-025 (glass style).
 - T-012 | M1 private photos | BACKLOG | - | ui, tdd
 - T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd

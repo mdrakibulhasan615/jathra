@@ -30,6 +30,9 @@ class _MapTabState extends State<MapTab> {
   StreamSubscription<Object?>? _marks, _taps;
   bool _sheetOpen = false, _searchOpen = false;
 
+  /// A map tap that closed the sheet also reaches the map (later, from native code): drop that tap (T-030).
+  DateTime? _quietUntil;
+
   /// Live entry count while the back-up banner shows; null = hidden.
   int? _backupEntries;
 
@@ -51,7 +54,12 @@ class _MapTabState extends State<MapTab> {
       },
       onError: (Object e) => debugPrint('Marks stream: ${safeError(e)}'),
     );
-    _taps = widget.session.onTap.listen(_open);
+    _taps = widget.session.onTap.listen((iso3) {
+      final quiet = _quietUntil;
+      _quietUntil = null;
+      if (quiet != null && DateTime.now().isBefore(quiet)) return;
+      _open(iso3);
+    });
   }
 
   @override
@@ -87,6 +95,9 @@ class _MapTabState extends State<MapTab> {
         onStatus: edit.setStatus,
         onClear: clearAndClose,
         onDetails: edit.details,
+        // shortcut: drops the first map tap within 800 ms even if the closing tap hit the ocean
+        // (no event); pass the tap point through the probes if that ever bites.
+        onMapTap: _quietMapTap,
       );
       open = false;
     } catch (e) {
@@ -95,6 +106,8 @@ class _MapTabState extends State<MapTab> {
       _sheetOpen = false;
     }
   }
+
+  void _quietMapTap() => _quietUntil = DateTime.now().add(const Duration(milliseconds: 800));
 
   Future<void> _search() async {
     // A fast double tap must not push two search pages.
@@ -116,7 +129,7 @@ class _MapTabState extends State<MapTab> {
   }
 
   void _chooseMap() => unawaited(
-    showMapStyleSheet(context, look: widget.session.look, prep: _prep, onSelect: _selectLook),
+    showMapStyleSheet(context, look: widget.session.look, prep: _prep, onSelect: _selectLook, onMapTap: _quietMapTap),
   );
 
   /// Saves and switches. Returns true when the sheet closes. The first green open copies the tiles;

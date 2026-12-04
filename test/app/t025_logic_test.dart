@@ -13,10 +13,13 @@ import 'package:summit_tracker/design/design.dart';
 import 'helpers.dart' show app, small;
 
 void main() {
-  testWidgets('credits: glass sheet with every credit line; Close closes it', (t) async {
+  testWidgets('credits: glass sheet with every credit line; a tap above closes it', (t) async {
     small(t);
     await t.pumpWidget(
-      app(Builder(builder: (c) => TextButton(onPressed: () => showCreditsSheet(c), child: const Text('open')))),
+      app(Align(
+        alignment: Alignment.bottomCenter, // a tap above the sheet also reaches the page below (T-030)
+        child: Builder(builder: (c) => TextButton(onPressed: () => showCreditsSheet(c), child: const Text('open'))),
+      )),
     );
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
@@ -38,7 +41,7 @@ void main() {
     ]) {
       expect(find.textContaining(s), findsWidgets, reason: s);
     }
-    await t.tap(find.bySemanticsLabel('Close'));
+    await t.tapAt(const Offset(180, 10));
     await t.pumpAndSettle();
     expect(find.byType(GlassSheet), findsNothing);
   });

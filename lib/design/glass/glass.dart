@@ -82,15 +82,14 @@ class Glass extends StatelessWidget {
               animation: Listenable.merge([appear.box, appear.content]),
               builder: (context, _) {
                 final c = appear.content.value.clamp(0.0, 1.0);
+                // Same tree at every value (also at 1): a changed tree remounts the content and its state (T-030).
                 Widget inner = child;
-                if (c < 1) {
-                  if (appear.blur) {
-                    final s = (1 - c) * GlassFx.contentBlur;
-                    inner = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: s, sigmaY: s), child: inner);
-                  }
-                  // Keep semantics while it fades in: TalkBack must not lose the card during the entrance.
-                  inner = Opacity(opacity: c, alwaysIncludeSemantics: true, child: inner);
+                if (appear.blur) {
+                  final s = (1 - c) * GlassFx.contentBlur;
+                  inner = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: s, sigmaY: s), enabled: c < 1, child: inner);
                 }
+                // Keep semantics while it fades in: TalkBack must not lose the card during the entrance.
+                inner = Opacity(opacity: c, alwaysIncludeSemantics: true, child: inner);
                 return _surface(context, appear.box.value.clamp(0.0, 1.0), inner);
               },
             ),

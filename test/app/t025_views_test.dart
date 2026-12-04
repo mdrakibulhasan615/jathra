@@ -21,7 +21,8 @@ const _stats = StatsTabView(countries: '12 of 197', percent: '6.1%', continents:
 
 /// A button that opens the country sheet for Malaysia.
 Widget _sheetOpener({double scale = 1}) => app(
-  Builder(
+  // Bottom, small: a tap that passes the sheet (T-030) must not hit the opener again.
+  Align(alignment: Alignment.bottomCenter, child: Builder(
     builder: (c) => TextButton(
       onPressed: () => showCountrySheet(
         c,
@@ -36,7 +37,7 @@ Widget _sheetOpener({double scale = 1}) => app(
       ),
       child: const Text('open'),
     ),
-  ),
+  )),
   scale: scale,
 );
 
@@ -81,7 +82,7 @@ void main() {
   });
 
   group('country sheet', () {
-    testWidgets('opens as a glass sheet; status chips show icon + word; Close closes', (t) async {
+    testWidgets('opens as a glass sheet; status chips show icon + word; no X (T-030), a map tap closes', (t) async {
       small(t);
       await t.pumpWidget(_sheetOpener());
       await t.tap(find.text('open'));
@@ -94,7 +95,8 @@ void main() {
       }
       expect(t.widget<PillChip>(find.ancestor(of: find.text('Lived'), matching: find.byType(PillChip))).selected, isTrue);
       await expectTargets(t);
-      await t.tap(find.bySemanticsLabel('Close Malaysia'));
+      expect(find.bySemanticsLabel('Close Malaysia'), findsNothing);
+      await t.tapAt(const Offset(180, 20)); // map above the sheet
       await t.pumpAndSettle();
       expect(find.byType(GlassSheet), findsNothing);
     });

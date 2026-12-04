@@ -182,7 +182,8 @@ void main() {
       expect(appearOf(i).box.value, 1);
       expect(appearOf(i).content.value, 1);
     }
-    expect(find.descendant(of: find.byType(Glass).first, matching: find.byType(ImageFiltered)), findsNothing); // sharp at the end
+    // Sharp at the end: the filter stays in the tree (no remount, T-030) but is off.
+    expect(t.widget<ImageFiltered>(find.descendant(of: find.byType(Glass).first, matching: find.byType(ImageFiltered))).enabled, isFalse);
   });
 
   testWidgets('GlassEntrance reduce motion: no stagger, no rise, no blur, 120 ms fade', (t) async {

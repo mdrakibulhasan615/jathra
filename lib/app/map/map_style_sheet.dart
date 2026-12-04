@@ -7,24 +7,19 @@ import 'map_session.dart';
 /// Copy state of the green tiles on the first green open (T-024).
 enum GreenPrep { idle, preparing, failed }
 
-/// "Map style" sheet (T-024 Design spec): three radio rows. The caller saves, switches and closes.
-class MapStyleSheet extends StatelessWidget {
-  const MapStyleSheet({
-    super.key,
-    required this.look,
-    required this.prep,
-    required this.onSelect,
-    required this.onClose,
-    this.maxBodyHeight = double.infinity,
-  });
+/// "Map style" rows (T-024 Design spec): three radio rows. The caller saves, switches and closes.
+/// T-030: [showMapStyleSheet] shows them in the shared glass sheet (no X; drag, fling, map tap, Back close).
+/// Scrolls inside the sheet's free height (200% text on a small screen).
+class MapStyleList extends StatelessWidget {
+  const MapStyleList({super.key, required this.look, required this.prep, required this.onSelect});
 
   final MapLook look;
   final GreenPrep prep;
   final ValueChanged<MapLook> onSelect;
-  final VoidCallback onClose;
 
-  /// Height for the rows; they scroll inside it (200% text on a small screen).
-  final double maxBodyHeight;
+  static const title = 'Map style';
+  static const preparingText = 'Preparing the map…';
+  static const failedText = 'Could not prepare the map. Tap to try again.';
 
   static const _rows = [
     (MapLook.flat, Ph.mapTrifold, 'Simple', 'Dark flat map. Works offline.'),
@@ -32,47 +27,37 @@ class MapStyleSheet extends StatelessWidget {
     (MapLook.green, Ph.mountains, 'Green', 'Terrain colours and relief. Works offline. Tilt with two fingers.'),
   ];
 
-  static const preparingText = 'Preparing the map…';
-  static const failedText = 'Could not prepare the map. Tap to try again.';
-
   @override
   Widget build(BuildContext context) {
     final busy = prep == GreenPrep.preparing;
-    return GlassSheet(
-      title: 'Map style',
-      onClose: onClose,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxBodyHeight),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (i, (l, icon, title, sub)) in _rows.indexed) ...[
-                if (i > 0) const SizedBox(height: Gap.x1),
-                if (l == MapLook.green && prep != GreenPrep.idle)
-                  _StyleRow(
-                    icon: icon,
-                    title: title,
-                    subtitle: busy ? preparingText : failedText,
-                    subtitleColor: busy ? null : Palette.danger,
-                    selected: look == l,
-                    live: true,
-                    trailing: busy ? const _Spinner() : const _Warning(),
-                    onTap: () => onSelect(l),
-                  )
-                else
-                  _StyleRow(
-                    icon: icon,
-                    title: title,
-                    subtitle: sub,
-                    selected: look == l,
-                    trailing: _Radio(selected: look == l),
-                    onTap: busy && l != MapLook.green ? null : () => onSelect(l),
-                  ),
-              ],
-            ],
-          ),
-        ),
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, (l, icon, title, sub)) in _rows.indexed) ...[
+            if (i > 0) const SizedBox(height: Gap.x1),
+            if (l == MapLook.green && prep != GreenPrep.idle)
+              _StyleRow(
+                icon: icon,
+                title: title,
+                subtitle: busy ? MapStyleList.preparingText : MapStyleList.failedText,
+                subtitleColor: busy ? null : Palette.danger,
+                selected: look == l,
+                live: true,
+                trailing: busy ? const _Spinner() : const _Warning(),
+                onTap: () => onSelect(l),
+              )
+            else
+              _StyleRow(
+                icon: icon,
+                title: title,
+                subtitle: sub,
+                selected: look == l,
+                trailing: _Radio(selected: look == l),
+                onTap: busy && l != MapLook.green ? null : () => onSelect(l),
+              ),
+          ],
+        ],
       ),
     );
   }
@@ -201,63 +186,35 @@ class _Warning extends StatelessWidget {
       Icon(Ph.warningCircle, size: IconSize.scaled(context, IconSize.md), color: Palette.danger);
 }
 
-/// Shows [MapStyleSheet] 8 dp from the screen edges. Slides in 300 ms and out 200 ms (0 with reduce motion).
-/// [onSelect] returns true when the sheet must close. Back and a scrim tap close it.
+/// Shows the Map style rows in the shared glass sheet ([showGlassSheet], T-030): no dim, no X.
+/// [onSelect] returns true when the sheet must close. [onMapTap]: a map tap closed the sheet (the map gets it too). Drag, fling, a map tap, Back and TalkBack dismiss close it.
 Future<void> showMapStyleSheet(
   BuildContext context, {
   required ValueListenable<MapLook> look,
   required ValueListenable<GreenPrep> prep,
   required Future<bool> Function(MapLook) onSelect,
+  VoidCallback? onMapTap,
 }) {
-  return Navigator.of(context).push(
-    PageRouteBuilder<void>(
-      opaque: false,
-      barrierDismissible: true,
-      barrierColor: Palette.scrim,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      transitionDuration: Motion.of(context, Motion.sheet),
-      reverseTransitionDuration: Motion.of(context, Motion.exit),
-      // Transform only: no fade above the glass (offscreen layer = black backdrop).
-      transitionsBuilder: (_, a, _, child) => SlideTransition(
-        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Motion.ease)),
-        child: child,
-      ),
-      pageBuilder: (c, _, _) {
-        void close() {
-          if (c.mounted && (ModalRoute.of(c)?.isCurrent ?? false)) Navigator.of(c).pop();
-        }
+  return showGlassSheet<void>(
+    context,
+    title: MapStyleList.title,
+    passThroughTaps: true,
+    onOutsideTap: onMapTap,
+    builder: (c) {
+      void close() {
+        if (c.mounted && (ModalRoute.of(c)?.isCurrent ?? false)) Navigator.of(c).pop();
+      }
 
-        return SafeArea(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(Gap.x2),
-              child: Material(
-                type: MaterialType.transparency,
-                child: LayoutBuilder(
-                  builder: (lc, box) {
-                    // GlassSheet header: padding, handle, title row (48 dp or the scaled title).
-                    final title = MediaQuery.textScalerOf(lc).scale(TextStyles.title.fontSize!) * TextStyles.title.height!;
-                    final head = Gap.x2 + 4 + (title > Gap.tap ? title : Gap.tap) + Gap.x6;
-                    return ListenableBuilder(
-                      listenable: Listenable.merge([look, prep]),
-                      builder: (_, _) => MapStyleSheet(
-                        look: look.value,
-                        prep: prep.value,
-                        maxBodyHeight: (box.maxHeight - head).clamp(Gap.x14, double.infinity),
-                        onClose: close,
-                        onSelect: (l) async {
-                          if (await onSelect(l)) close();
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    ),
+      return ListenableBuilder(
+        listenable: Listenable.merge([look, prep]),
+        builder: (_, _) => MapStyleList(
+          look: look.value,
+          prep: prep.value,
+          onSelect: (l) async {
+            if (await onSelect(l)) close();
+          },
+        ),
+      );
+    },
   );
 }

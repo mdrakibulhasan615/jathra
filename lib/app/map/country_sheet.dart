@@ -12,6 +12,7 @@ typedef DetailsCallback = void Function({
 });
 
 /// Opens the country sheet (glass sheet, title = country name). Callbacks fire on each change; the Builder saves them.
+/// [onMapTap] runs when a tap on the map above closes the sheet (the map gets that tap too).
 Future<void> showCountrySheet(
   BuildContext context, {
   required String iso3,
@@ -23,10 +24,13 @@ Future<void> showCountrySheet(
   required void Function(PlaceStatus) onStatus,
   required VoidCallback onClear,
   required DetailsCallback onDetails,
+  VoidCallback? onMapTap,
 }) => showGlassSheet<void>(
   context,
   title: name,
   closeLabel: 'Close $name',
+  passThroughTaps: true,
+  onOutsideTap: onMapTap,
   builder: (_) => CountrySheetView(
     iso3: iso3,
     name: name,
