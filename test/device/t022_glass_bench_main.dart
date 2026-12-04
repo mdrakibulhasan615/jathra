@@ -4,7 +4,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/design/design.dart';
-import 'package:summit_tracker/m0/maplibre_probe.dart';
+import 'package:summit_tracker/app/map/maplibre_probe.dart';
 
 const _noGlass = bool.fromEnvironment('NOGLASS');
 

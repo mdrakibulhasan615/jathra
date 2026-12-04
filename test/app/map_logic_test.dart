@@ -10,10 +10,10 @@ import 'package:summit_tracker/app/safe_error.dart';
 import 'package:summit_tracker/app/map/map_session.dart';
 import 'package:summit_tracker/app/settings/settings_service.dart';
 import 'package:summit_tracker/data/data.dart';
-import 'package:summit_tracker/m0/country_layer.dart';
-import 'package:summit_tracker/m0/mapbox_probe.dart';
-import 'package:summit_tracker/m0/maplibre_probe.dart';
-import 'package:summit_tracker/m0/status_colors.dart';
+import 'package:summit_tracker/app/map/country_layer.dart';
+import 'package:summit_tracker/app/map/mapbox_probe.dart';
+import 'package:summit_tracker/app/map/maplibre_probe.dart';
+import 'package:summit_tracker/app/map/status_colors.dart';
 
 import 'fakes.dart';
 

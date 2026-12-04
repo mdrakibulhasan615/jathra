@@ -5,6 +5,7 @@ import '../tokens/glass_tokens.dart';
 import 'press.dart';
 
 /// Round glass map button: 52 dp circle, plain (no ring). Active tints the icon Been blue.
+/// Null [onTap] = disabled: greyed icon, TalkBack reports it as not enabled.
 class RoundMapButton extends StatelessWidget {
   const RoundMapButton({super.key, required this.icon, required this.label, required this.onTap, this.active = false});
 
@@ -25,7 +26,7 @@ class RoundMapButton extends StatelessWidget {
         radius: size / 2,
         child: SizedBox.square(
           dimension: size,
-          child: Icon(icon, size: IconSize.scaled(context, IconSize.lg, max: 1.3), color: active ? Palette.been : Palette.ink),
+          child: Icon(icon, size: IconSize.scaled(context, IconSize.lg, max: 1.3), color: onTap == null ? Palette.inkDisabled : (active ? Palette.been : Palette.ink)),
         ),
       ),
     );

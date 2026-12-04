@@ -39,6 +39,7 @@ class StatsTabView extends StatelessWidget {
     final c = AppColors.of(context);
     return AppScaffold(
       title: 'Stats',
+      background: const Color(0x00000000), // the shell shows the dimmed map behind
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

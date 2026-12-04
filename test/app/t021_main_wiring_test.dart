@@ -6,6 +6,7 @@ import 'package:summit_tracker/app/settings/settings_service.dart';
 import 'package:summit_tracker/app/share/share_flow.dart';
 import 'package:summit_tracker/app/shell.dart';
 import 'package:summit_tracker/data/data.dart';
+import 'package:summit_tracker/design/components/bottom_pill.dart';
 import 'package:summit_tracker/main.dart';
 
 import '../data/data_helpers.dart';
@@ -29,7 +30,7 @@ Future<void> _end(WidgetTester t) async {
 }
 
 Future<void> _tab(WidgetTester t, String label) async {
-  await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+  await t.tap(find.descendant(of: find.byType(BottomPill), matching: find.text(label)));
   await settle(t);
 }
 

@@ -7,9 +7,9 @@ import 'press.dart';
 /// Banner: raised glass, radius 24, orange warning triangle, title + body + optional text action + close.
 /// Live region: TalkBack reads it when it appears.
 class GlassBanner extends StatelessWidget {
-  const GlassBanner({super.key, required this.title, required this.body, this.action, this.onAction, this.onClose, this.closeLabel = 'Close'});
-  final String title, body, closeLabel;
-  final String? action;
+  const GlassBanner({super.key, required this.title, this.body, this.action, this.onAction, this.onClose, this.closeLabel = 'Close'});
+  final String title, closeLabel;
+  final String? body, action;
   final VoidCallback? onAction, onClose;
 
   @override
@@ -17,13 +17,15 @@ class GlassBanner extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       container: true,
+      explicitChildNodes: true, // close and action stay own buttons; they do not merge into the message
       child: Glass(
         radius: Corners.lg,
         level: GlassLevel.raised,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Gap.x4, Gap.x3, Gap.x1, Gap.x3),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            // Title only: centre it on the 48 dp close target.
+            crossAxisAlignment: body == null && action == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2),
@@ -35,7 +37,7 @@ class GlassBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: TextStyles.body),
-                    Text(body, style: TextStyles.bodySm),
+                    if (body != null) Text(body!, style: TextStyles.bodySm),
                     if (action != null)
                       Press(
                         onTap: onAction,

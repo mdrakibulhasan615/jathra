@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Brightness, Color;
-import 'package:summit_tracker/m0/country_layer.dart';
-import 'package:summit_tracker/m0/status_colors.dart';
+import 'package:summit_tracker/app/map/country_layer.dart';
+import 'package:summit_tracker/app/map/status_colors.dart';
 
 void main() {
   group('iso3Of', () {
@@ -59,7 +59,7 @@ void main() {
     expect(codes, containsAll(['KOS', 'CYN', 'SOL', 'IOA', 'ATC', 'AUS']));
   });
 
-  test('fillOpacityExpression: only marked countries fill, unmarked is transparent', () {
+  test('fillOpacityExpression (area fill; countries use tintOpacityByZoom): only marked fill, unmarked is transparent', () {
     expect(fillOpacityExpression({}), ['literal', 0]);
     expect(fillOpacityExpression({'FRA': Status.unmarked}), ['literal', 0]);
     expect(

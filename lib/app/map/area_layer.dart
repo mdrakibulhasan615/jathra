@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart' show Brightness, Color;
 
-import '../design/design.dart' show AppColors;
-import '../geo/geo.dart';
+import '../../design/design.dart' show AppColors;
+import '../../geo/geo.dart';
 
 /// MapLibre filter for missed-island features (see [areasToGeoJson]).
 const extraLandFilter = [

@@ -2,21 +2,51 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../design/design.dart';
+import '../../design/design.dart';
 
 const hatchTileSize = 32;
 const _gap = 8.0; // divides the tile size, so the lines join across tiles
 
-/// Diagonal lines. Used by the map tile and by the legend swatch.
-void paintHatch(Canvas canvas, Size size, Color color, {double stroke = 1.5}) {
+/// Diagonal lines. Used by the map tiles and by the legend swatch.
+/// [gap] must divide the tile size, so the lines join across tiles.
+void paintHatch(Canvas canvas, Size size, Color color, {double stroke = 1.5, double gap = _gap}) {
   final p = Paint()
     ..color = color
     ..strokeWidth = stroke
     ..strokeCap = StrokeCap.butt;
   canvas.clipRect(Offset.zero & size);
-  for (var k = -size.height; k <= size.width; k += _gap) {
+  for (var k = -size.height; k <= size.width; k += gap) {
     canvas.drawLine(Offset(k, size.height), Offset(k + size.height, 0), p);
   }
+}
+
+/// Dots on a staggered grid: two per tile (top-left and bottom-right quarter), so the rows offset
+/// across tiles. Used by the Wishlist map tiles and the legend swatch.
+void paintDots(Canvas canvas, Size size, Color color, {double? radius}) {
+  final p = Paint()..color = color;
+  final r = radius ?? size.width * 0.09;
+  canvas.drawCircle(Offset(size.width / 4, size.height / 4), r, p);
+  canvas.drawCircle(Offset(size.width * 3 / 4, size.height * 3 / 4), r, p);
+}
+
+/// Map pattern tile for a status (T-023): Lived = hatch, Wishlist = dots, in the full status colour
+/// on a transparent tile (the layer sets the opacity, MapFill.pattern). [px] = tile size in pixels
+/// (MapFill.tileSmall or tileLarge x device pixel ratio). Two lines and two dots per tile in both sizes.
+/// Been and Unmarked have no pattern: ArgumentError.
+Future<ui.Image> buildPatternTile(StatusKind k, int px) {
+  final style = StatusStyle.of(k);
+  if (style.pattern != StatusPattern.hatch && style.pattern != StatusPattern.dots) {
+    throw ArgumentError.value(k, 'k', 'no map pattern');
+  }
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec);
+  final s = Size.square(px.toDouble());
+  if (style.pattern == StatusPattern.hatch) {
+    paintHatch(c, s, style.color0, stroke: px / 16, gap: px / 2);
+  } else {
+    paintDots(c, s, style.color0);
+  }
+  return rec.endRecording().toImage(px, px);
 }
 
 /// 32 px transparent tile with hatch lines in the outlineStrong token colour.

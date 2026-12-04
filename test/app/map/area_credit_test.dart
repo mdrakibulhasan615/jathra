@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:summit_tracker/m0/area_credit.dart';
+import 'package:summit_tracker/app/map/area_credit.dart';
 
 void main() {
   test('areaCreditFrom names every source and licence', () {

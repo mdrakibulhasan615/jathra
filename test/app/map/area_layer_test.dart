@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Brightness;
 import 'package:summit_tracker/design/design.dart' show AppColors;
 import 'package:summit_tracker/geo/geo.dart';
-import 'package:summit_tracker/m0/area_layer.dart';
-import 'package:summit_tracker/m0/country_layer.dart';
-import 'package:summit_tracker/m0/status_colors.dart';
+import 'package:summit_tracker/app/map/area_layer.dart';
+import 'package:summit_tracker/app/map/country_layer.dart';
+import 'package:summit_tracker/app/map/status_colors.dart';
 
 AreaSet _set(List<Area> areas) =>
     AreaSet(source: 't', version: '1', licence: 'CC BY 4.0', areas: areas);

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:summit_tracker/m0/country_layer.dart';
+import 'package:summit_tracker/app/map/country_layer.dart';
 
 void main() {
   final raw = File(countries50mAsset).readAsStringSync();

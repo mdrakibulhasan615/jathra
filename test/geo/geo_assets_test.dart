@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:summit_tracker/geo/geo.dart';
-import 'package:summit_tracker/m0/country_layer.dart' show iso3Of;
+import 'package:summit_tracker/app/map/country_layer.dart' show iso3Of;
 
 import 'geo_fixtures.dart';
 

@@ -260,7 +260,7 @@ void main() {
           body: MapTabView(
             mapSlot: const ColoredBox(color: Colors.grey),
             globe: ValueNotifier(false),
-            onToggleGlobe: () {},
+            onMapChoice: () {},
             onSearch: () => n++,
           ),
         ),

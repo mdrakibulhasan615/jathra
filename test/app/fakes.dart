@@ -4,14 +4,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/data/data.dart';
-import 'package:summit_tracker/m0/map_probe.dart';
-import 'package:summit_tracker/m0/status_colors.dart';
+import 'package:summit_tracker/app/map/map_probe.dart';
+import 'package:summit_tracker/app/map/status_colors.dart';
 
 class FakeProbe extends MapProbe {
   final taps = StreamController<String>.broadcast();
   final err = ValueNotifier<String?>(null);
   Map<String, Status> marks = const {};
   final focused = <List<double>>[];
+  final zooms = <double>[];
   bool? globe;
   bool disposed = false;
 
@@ -22,6 +23,8 @@ class FakeProbe extends MapProbe {
   @override
   void focus(double lon, double lat, double zoom) =>
       focused.add([lon, lat, zoom]);
+  @override
+  void zoomBy(double delta) => zooms.add(delta);
   @override
   Stream<String> get onCountryTap => taps.stream;
   @override

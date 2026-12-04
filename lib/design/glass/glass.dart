@@ -62,6 +62,9 @@ Future<void> loadGlass() async {
 /// One glass surface. Put all surfaces of a screen under one [BackdropGroup].
 /// The shader position is read in paint(), so moving glass (sheets, scroll) stays correct.
 /// Rule: no RepaintBoundary between a moving ancestor and a Glass (paint must run when it moves).
+/// Route transitions break that rule (page boundary, snapshot), so a Glass repaints on every tick
+/// of its route's animations. Else a paint mid-transition keeps the slid rect (T-023 pill bug).
+/// While a route transition runs, the shader glass paints the frosted body instead (T-023 fix loop 4).
 class Glass extends StatelessWidget {
   const Glass({super.key, required this.radius, this.level = GlassLevel.base, required this.child});
 
@@ -103,6 +106,7 @@ class Glass extends StatelessWidget {
       frosted: frosted,
       dpr: MediaQuery.devicePixelRatioOf(context),
       backdropKey: BackdropGroup.of(context)?.backdropKey,
+      motion: _routeMotion(context),
       child: frosted ? CustomPaint(painter: _FrostPainter(radius, level.tint * appear, appear), child: content) : content,
     );
     // Shader: the shader draws the shape and its anti-aliased edge on a pixel-snapped rect; the clip is a
@@ -114,6 +118,20 @@ class Glass extends StatelessWidget {
         : ClipRect(clipper: const _Inflated(2), child: filter);
   }
 }
+
+/// Both animations of the enclosing route: push/pop of this route and of the route above it.
+List<Animation<double>> _routeMotion(BuildContext context) {
+  final route = ModalRoute.of(context);
+  return [?route?.animation, ?route?.secondaryAnimation];
+}
+
+/// Screen rect that the last paint gave the glass shader. For tests.
+@visibleForTesting
+Rect? glassPaintedRect(RenderObject r) => r is _RenderGlass ? r._painted : null;
+
+/// True while a route transition runs: shader glass then paints the frosted body. For tests.
+@visibleForTesting
+bool glassRouteMoving(RenderObject r) => r is _RenderGlass && r._moving;
 
 class _Inflated extends CustomClipper<Rect> {
   const _Inflated(this.by);
@@ -134,12 +152,14 @@ class _GlassFilter extends SingleChildRenderObjectWidget {
     required this.frosted,
     required this.dpr,
     required this.backdropKey,
+    required this.motion,
     super.child,
   });
 
   final double radius, tint, appear, dpr;
   final bool frosted;
   final BackdropKey? backdropKey;
+  final List<Animation<double>> motion;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderGlass()..update(this);
@@ -153,8 +173,24 @@ class _RenderGlass extends RenderProxyBox {
   double _radius = 0, _tint = 0, _appear = 1, _dpr = 1;
   bool _frosted = true;
   BackdropKey? _key;
+  List<Animation<double>> _motion = const [];
+  Rect? _painted;
+  final _clip = LayerHandle<ClipRRectLayer>();
+
+  // A route transition fades the page: the page then paints into an offscreen layer whose pixel
+  // origin is not the screen origin, so the shader's screen rect misses (T-023 cut glass mid-pop).
+  bool get _moving => _motion.any((a) => a.isAnimating);
 
   void update(_GlassFilter w) {
+    if (attached) {
+      for (final a in _motion) {
+        a.removeListener(markNeedsPaint);
+      }
+      for (final a in w.motion) {
+        a.addListener(markNeedsPaint);
+      }
+    }
+    _motion = w.motion;
     _radius = w.radius;
     _tint = w.tint;
     _appear = w.appear;
@@ -172,19 +208,35 @@ class _RenderGlass extends RenderProxyBox {
   bool get alwaysNeedsCompositing => child != null;
 
   @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    for (final a in _motion) {
+      a.addListener(markNeedsPaint);
+    }
+  }
+
+  @override
+  void detach() {
+    for (final a in _motion) {
+      a.removeListener(markNeedsPaint);
+    }
+    super.detach();
+  }
+
+  @override
   void dispose() {
     _shader?.dispose();
+    _clip.layer = null;
     super.dispose();
   }
 
   ui.ImageFilter _filter() {
+    final r = _painted!;
     final shader = _shader;
-    if (_frosted || shader == null) {
+    if (_frosted || shader == null || _moving) {
       final s = GlassFx.frostSigma * _appear;
       return ui.ImageFilter.blur(sigmaX: s, sigmaY: s);
     }
-    // Screen rect including ancestor transforms (press scale, sheet slide, scroll).
-    final r = MatrixUtils.transformRect(getTransformTo(null), Offset.zero & size);
     final d = _dpr;
     // Snap to physical pixels: a sub-pixel rect moved the 2 px rim across pixel rows each
     // scroll frame (edge flicker). The shader anti-aliases the edge itself.
@@ -205,12 +257,31 @@ class _RenderGlass extends RenderProxyBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     if (child == null) return;
+    // Screen rect including ancestor transforms (press scale, sheet slide, scroll, route transition).
+    _painted = MatrixUtils.transformRect(getTransformTo(null), Offset.zero & size);
     layer ??= BackdropFilterLayer();
     layer!
       ..filter = _filter()
       ..backdropKey = _key;
-    context.pushLayer(layer!, super.paint, offset);
+    if (_frosted || !_moving) {
+      _clip.layer = null;
+      context.pushLayer(layer!, super.paint, offset);
+      return;
+    }
+    // Frosted body for the transition: blur has no position, so the offscreen origin does not matter.
+    final box = Offset.zero & size;
+    _clip.layer = context.pushClipRRect(true, offset, box, RRect.fromRectAndRadius(box, Radius.circular(_radius)),
+        (c, o) => c.pushLayer(layer!, (c, o) {
+              c.canvas
+                ..save()
+                ..translate(o.dx, o.dy);
+              _FrostPainter(_radius, _tint * _appear, _appear).paint(c.canvas, size);
+              c.canvas.restore();
+              super.paint(c, o);
+            }, o),
+        oldLayer: _clip.layer);
   }
+
 }
 
 /// Fallback (recipe C): tint plus a hairline rim lit from the top-left.

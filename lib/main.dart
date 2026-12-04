@@ -15,8 +15,8 @@ import 'app/settings/settings_tab.dart';
 import 'app/shell.dart';
 import 'app/stats/stats_tab.dart';
 import 'design/design.dart';
-import 'm0/mapbox_probe.dart';
-import 'm0/maplibre_probe.dart';
+import 'app/map/mapbox_probe.dart';
+import 'app/map/maplibre_probe.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

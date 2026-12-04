@@ -56,4 +56,11 @@ void main() {
     expect(TextStyles.numeralLg.fontFeatures, contains(const FontFeature.tabularFigures()));
     expect(TextStyles.body.fontSize, 16);
   });
+
+  test('MapFill.dotClass sizes small countries (width in degrees)', () {
+    expect(MapFill.dotClass(0.24), 2); // Singapore: tiny
+    expect(MapFill.dotClass(0.71), 1); // Luxembourg: small
+    expect(MapFill.dotClass(2.5), 0); // Belgium: medium
+    expect(MapFill.dotClass(10), isNull); // France: no dot
+  });
 }

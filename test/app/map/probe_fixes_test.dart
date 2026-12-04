@@ -3,10 +3,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Brightness;
-import 'package:summit_tracker/m0/mapbox_probe.dart';
-import 'package:summit_tracker/m0/maplibre_probe.dart';
+import 'package:summit_tracker/app/map/mapbox_probe.dart';
+import 'package:summit_tracker/app/map/maplibre_probe.dart';
+import 'package:summit_tracker/app/map/status_colors.dart';
 
 void main() {
+  test('Mapbox keeps unmarked countries at 0.01 opacity so globe taps hit them', () {
+    expect(mapboxTintOpacity(const {}), ['literal', 0.01]);
+    expect(mapboxTintOpacity(const {'FRA': Status.been}).toString(), contains('0.01'));
+  });
+
   test('MapLibre shows a fixed message, not raw exception text', () {
     final p = MapLibreProbe();
     p.setMapError('PlatformException(java.net.UnknownHostException: x)');

@@ -158,7 +158,10 @@ class _MapTabState extends State<MapTab> {
         ),
       ),
       globe: session.globe,
-      onToggleGlobe: session.toggleGlobe,
+      // TODO(builder): T-024 opens the map style sheet here.
+      onMapChoice: session.toggleGlobe,
+      onZoomIn: () => session.zoomBy(1),
+      onZoomOut: () => session.zoomBy(-1),
       onSearch: () => unawaited(_search()),
       error: session.error,
       banner: _backupEntries == null

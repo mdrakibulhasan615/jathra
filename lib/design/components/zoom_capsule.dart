@@ -17,7 +17,7 @@ class ZoomCapsule extends StatelessWidget {
           onTap: f,
           radius: s / 2,
           label: l,
-          child: SizedBox.square(dimension: s, child: Icon(i, size: IconSize.scaled(context, IconSize.lg, max: 1.3), color: Palette.ink)),
+          child: SizedBox.square(dimension: s, child: Icon(i, size: IconSize.scaled(context, IconSize.lg, max: 1.3), color: f == null ? Palette.inkDisabled : Palette.ink)),
         );
     return Glass(
       radius: s / 2,

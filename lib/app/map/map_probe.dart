@@ -14,6 +14,9 @@ abstract class MapProbe {
   /// Moves the camera to a point. No-op before the map exists.
   void focus(double lon, double lat, double zoom);
 
+  /// Animates the zoom by [delta] levels (+1 in, -1 out). No-op before the map exists.
+  void zoomBy(double delta);
+
   /// ISO_A3 code of a tapped country. Not emitted for an ocean tap.
   Stream<String> get onCountryTap;
 

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:summit_tracker/m0/hatch_tile.dart';
+import 'package:summit_tracker/app/map/hatch_tile.dart';
 
 void main() {
   testWidgets('hatch tile builds, 32 px', (t) async {

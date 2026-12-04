@@ -65,6 +65,33 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
   });
 
+  testWidgets('AppScaffold: no Back on the first route after a rebuild under a sheet', (t) async {
+    final tick = ValueNotifier(0);
+    addTearDown(tick.dispose);
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(),
+      home: ValueListenableBuilder<int>(
+        valueListenable: tick,
+        builder: (c, n, _) => AppScaffold(
+          title: 'Tab $n',
+          body: TextButton(
+            onPressed: () => showModalBottomSheet<void>(context: c, builder: (_) => const Text('sheet')),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ));
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+    tick.value++; // a mark change rebuilds the tab while the sheet is on top
+    await t.pump();
+    expect(find.byTooltip('Back'), findsNothing);
+    Navigator.pop(t.element(find.text('sheet')));
+    await t.pumpAndSettle();
+    expect(find.text('Tab 1'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsNothing);
+  });
+
   testWidgets('AppTextField: helper text and typing', (t) async {
     String? v;
     await t.pumpWidget(wrap(AppTextField(label: 'Country', helperText: 'Help', onChanged: (s) => v = s)));

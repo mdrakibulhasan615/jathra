@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/place_status.dart';
-import '../design/design.dart';
+import '../../data/place_status.dart';
+import '../../design/design.dart';
 
 /// Country status on the M0 map. Maps one to one to the T-002 [StatusKind].
 enum Status {

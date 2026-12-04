@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
-import '../../m0/area_credit.dart';
+import '../map/area_credit.dart';
 
 /// Data credits and map info.
 Future<void> showCreditsSheet(BuildContext context) {

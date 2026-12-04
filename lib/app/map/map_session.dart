@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../data/place_status.dart';
-import '../../m0/map_probe.dart';
-import '../../m0/status_colors.dart';
+import 'map_probe.dart';
+import 'status_colors.dart';
 
 /// Owns the map probes of the Map tab. The marks are one shared state (D17):
 /// every probe gets the same stored map, so a provider switch loses nothing.
@@ -81,6 +81,10 @@ class MapSession extends ChangeNotifier {
 
   void focus(double lon, double lat, double zoom) {
     if (!_disposed) active.focus(lon, lat, zoom);
+  }
+
+  void zoomBy(double delta) {
+    if (!_disposed) active.zoomBy(delta);
   }
 
   @override

@@ -7,6 +7,6 @@
     { "id": "land", "type": "fill", "source": "land", "paint": { "fill-color": "#2A313B" } },
     { "id": "borders", "type": "line", "source": "land",
       "layout": { "line-join": "round" },
-      "paint": { "line-color": "#8A93A3", "line-width": 0.6, "line-opacity": 0.5 } }
+      "paint": { "line-color": "#FFFFFF", "line-width": 0.8, "line-opacity": 0.6 } }
   ]
 }

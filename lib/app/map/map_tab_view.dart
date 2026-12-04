@@ -1,111 +1,133 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
-import '../../design/components/status_chip.dart';
-import '../../design/tokens/colors.dart';
-import '../../design/tokens/spacing.dart';
-import '../../design/tokens/status.dart';
-import '../../design/tokens/typography.dart';
-import '../widgets/round_icon_button.dart';
+import '../../design/design.dart';
+import 'hatch_tile.dart';
 
-/// Map tab: full-bleed map with a globe toggle, legend and banners on top. No logic.
-class MapTabView extends StatefulWidget {
+/// Map tab view (T-023, SPEC §7). No logic: the caller wires every callback.
+/// - Top left: glass legend (status colour + map pattern + word).
+/// - Right column, 16 dp from the edge, 12 dp gaps: search, map choice, locate, zoom capsule.
+/// - Banners: left of the column, on the same bottom line.
+/// - The column bottom sits 16 dp above a clear 24 dp strip for the map attribution, which sits
+///   directly above the bottom pill (the shell draws the pill).
+class MapTabView extends StatelessWidget {
   const MapTabView({
     super.key,
     required this.mapSlot,
     required this.globe,
-    required this.onToggleGlobe,
+    required this.onMapChoice,
+    this.onSearch,
+    this.onZoomIn,
+    this.onZoomOut,
     this.error,
     this.note,
     this.banner,
-    this.onSearch,
   });
 
   final Widget mapSlot;
-  final ValueListenable<bool> globe;
-  final VoidCallback onToggleGlobe;
-  final ValueListenable<String?>? error;
-  final ValueListenable<String?>? note;
 
-  /// Bottom slot for the back-up banner (T-021).
-  final Widget? banner;
+  /// True while the globe shows. Sets the map choice label.
+  final ValueListenable<bool> globe;
+
+  /// Map choice button. Until T-024 (map style sheet) it switches flat map / globe.
+  final VoidCallback onMapChoice;
 
   /// Opens country search. Null: no search button.
   final VoidCallback? onSearch;
 
-  @override
-  State<MapTabView> createState() => _MapTabViewState();
-}
+  /// Zoom capsule. Null: that half shows disabled.
+  final VoidCallback? onZoomIn, onZoomOut;
 
-class _MapTabViewState extends State<MapTabView> {
-  bool _legendOpen = true;
+  final ValueListenable<String?>? error;
+  final ValueListenable<String?>? note;
+
+  /// Back-up banner slot (T-021).
+  final Widget? banner;
+
+  /// Attribution strip above the pill: kept clear for the map logo and credits.
+  static const attributionStrip = Gap.x6;
+
+  /// Distance from the screen bottom to the bottom of the buttons and banners.
+  static double controlsBottom(BuildContext context) =>
+      MediaQuery.paddingOf(context).bottom + Gap.x4 + BottomPill.heightOf(context) + attributionStrip + Gap.x4;
 
   @override
   Widget build(BuildContext context) {
-    final pad = Space.screenPadding(MediaQuery.sizeOf(context).width);
+    final pad = MediaQuery.paddingOf(context);
+    final banners = [
+      if (error != null) _MessageBanner(error!),
+      if (note != null) _MessageBanner(note!),
+      ?banner,
+    ];
     return Stack(
       fit: StackFit.expand,
       children: [
-        RepaintBoundary(child: widget.mapSlot),
-        SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.error != null) _BannerFor(widget.error!, error: true),
-              if (widget.note != null) _BannerFor(widget.note!),
-              Padding(
-                padding: EdgeInsets.fromLTRB(pad, Space.s8, pad, 0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Flexible(
-                      child: Align(
-                        alignment: Alignment.topLeft,
-                        child: _Legend(
-                          open: _legendOpen,
-                          onToggle: () => setState(() => _legendOpen = !_legendOpen),
+        RepaintBoundary(child: mapSlot),
+        // Hidden at once off the map tab (no Opacity above glass); the shell dim fades over it.
+        // maintainState keeps a closed banner closed.
+        Visibility(
+          visible: MapChrome.visibleOf(context),
+          maintainState: true,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              pad.left + Gap.edge,
+              pad.top + Gap.x2,
+              pad.right + Gap.edge,
+              controlsBottom(context),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const MapLegend(),
+                      const SizedBox(height: Gap.x3),
+                      // At 200% text the banners scroll inside the free height; they never cover the legend.
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.bottomLeft,
+                          child: banners.isEmpty
+                              ? null
+                              : SingleChildScrollView(
+                                  reverse: true,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: banners,
+                                  ),
+                                ),
                         ),
                       ),
-                    ),
-                    if (widget.onSearch != null) ...[
-                      const SizedBox(width: Space.s8),
-                      RoundIconButton(
-                        floating: true,
-                        icon: Icons.search_rounded,
-                        label: 'Search countries',
-                        onPressed: widget.onSearch,
-                      ),
                     ],
-                  ],
-                ),
-              ),
-              // Bottom area: globe button, then the banner. At a large text scale
-              // the banner shrinks and scrolls inside.
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(pad, 0, pad, Space.s16),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: ValueListenableBuilder<bool>(
-                    valueListenable: widget.globe,
-                    builder: (_, globe, _) => RoundIconButton(
-                      floating: true,
-                      icon: globe ? Icons.map_rounded : Icons.public_rounded,
-                      label: globe ? 'Show flat map' : 'Show globe',
-                      onPressed: widget.onToggleGlobe,
-                    ),
                   ),
                 ),
-              ),
-              if (widget.banner != null) Flexible(child: widget.banner!),
+                const SizedBox(width: Gap.x3),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (onSearch != null) ...[
+                      RoundMapButton(icon: Ph.magnifyingGlass, label: 'Search countries', onTap: onSearch),
+                      const SizedBox(height: Gap.x3),
+                    ],
+                    ValueListenableBuilder<bool>(
+                      valueListenable: globe,
+                      builder: (_, g, _) => RoundMapButton(
+                        icon: Ph.stack,
+                        label: g ? 'Map style, globe' : 'Map style, flat map',
+                        onTap: onMapChoice,
+                      ),
+                    ),
+                    const SizedBox(height: Gap.x3),
+                    // Disabled until a location ticket (developer answer Q1, T-023): no location package yet.
+                    const RoundMapButton(icon: Ph.crosshair, label: 'Locate, not available yet', onTap: null),
+                    const SizedBox(height: Gap.x3),
+                    ZoomCapsule(onIn: onZoomIn, onOut: onZoomOut),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
@@ -113,53 +135,54 @@ class _MapTabViewState extends State<MapTabView> {
   }
 }
 
-class _Legend extends StatelessWidget {
-  const _Legend({required this.open, required this.onToggle});
+/// Tells the map tab if its controls (legend, buttons, banners) show. Off the map tab only the
+/// dimmed map shows behind Stats and Settings, so its controls do not clutter or overlap them.
+class MapChrome extends InheritedWidget {
+  const MapChrome({super.key, required this.visible, required super.child});
+  final bool visible;
 
-  final bool open;
-  final VoidCallback onToggle;
+  /// True when no shell is above (tests, single screens).
+  static bool visibleOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MapChrome>()?.visible ?? true;
+
+  @override
+  bool updateShouldNotify(MapChrome old) => old.visible != visible;
+}
+
+/// Glass legend: one compact chip per status (pattern swatch + word). The map pattern is the
+/// second cue next to colour (SPEC §2); the swatch uses the high-zoom map tint.
+class MapLegend extends StatelessWidget {
+  const MapLegend({super.key});
+
+  static const _items = [(StatusKind.been, 'Been'), (StatusKind.lived, 'Lived'), (StatusKind.wishlist, 'Wishlist')];
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
-    final toggle = RoundIconButton(
-      icon: open ? Icons.expand_less_rounded : Icons.layers_outlined,
-      label: open ? 'Hide legend' : 'Show legend',
-      onPressed: onToggle,
-      floating: !open,
-    );
-    if (!open) return toggle;
+    final sw = IconSize.scaled(context, IconSize.sm);
     return Semantics(
       container: true,
-      label: 'Map legend',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.surface.withValues(alpha: .94),
-          borderRadius: BorderRadius.circular(Radii.lg),
-          border: Border.all(color: c.outline),
-        ),
+      label: 'Map legend: Been, solid blue. Lived, green with lines. Wishlist, orange with dots.',
+      excludeSemantics: true,
+      child: Glass(
+        radius: Corners.lg,
         child: Padding(
-          padding: const EdgeInsets.only(left: Space.s8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: Gap.x3, vertical: Gap.x2),
+          child: Wrap(
+            spacing: Gap.x3,
+            runSpacing: Gap.x1,
             children: [
-              const Flexible(
-                child: Wrap(
-                  spacing: Space.s4,
-                  runSpacing: Space.s4,
-                  children: [
-                    StatusChip(status: StatusKind.been, label: 'Been'),
-                    StatusChip(status: StatusKind.lived, label: 'Lived'),
-                    StatusChip(status: StatusKind.wishlist, label: 'Wishlist'),
-                  ],
+              for (final (k, word) in _items)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Gap.x1),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CustomPaint(size: Size.square(sw), painter: _Swatch(k)),
+                      const SizedBox(width: Gap.x2 - 2),
+                      Text(word, style: TextStyles.chip.copyWith(color: Palette.ink2)),
+                    ],
+                  ),
                 ),
-              ),
-              RoundIconButton(
-                icon: Icons.expand_less_rounded,
-                label: 'Hide legend',
-                onPressed: onToggle,
-              ),
             ],
           ),
         ),
@@ -168,85 +191,62 @@ class _Legend extends StatelessWidget {
   }
 }
 
-class _BannerFor extends StatefulWidget {
-  const _BannerFor(this.source, {this.error = false});
-
-  final ValueListenable<String?> source;
-  final bool error;
+class _Swatch extends CustomPainter {
+  const _Swatch(this.kind);
+  final StatusKind kind;
 
   @override
-  State<_BannerFor> createState() => _BannerForState();
+  void paint(Canvas canvas, Size size) {
+    final style = StatusStyle.of(kind);
+    final c = style.color0;
+    final r = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(Corners.xs / 2));
+    canvas.drawRRect(r, Paint()..color = c.withValues(alpha: MapFill.tintHigh(kind)));
+    canvas.save();
+    canvas.clipRRect(r);
+    final line = c.withValues(alpha: MapFill.pattern);
+    switch (style.pattern) {
+      case StatusPattern.hatch:
+        paintHatch(canvas, size, line, stroke: size.width / 12, gap: size.width / 3);
+      case StatusPattern.dots:
+        paintDots(canvas, size, line, radius: size.width * 0.12);
+      case StatusPattern.solid || StatusPattern.none:
+        break;
+    }
+    canvas.restore();
+    canvas.drawRRect(
+      r.deflate(Line.hairline / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = Line.hairline
+        ..color = c,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Swatch old) => old.kind != kind;
 }
 
-class _BannerForState extends State<_BannerFor> {
+/// Error or note from the map session as a [GlassBanner]. Close hides this message until it changes.
+class _MessageBanner extends StatefulWidget {
+  const _MessageBanner(this.source);
+  final ValueListenable<String?> source;
+
+  @override
+  State<_MessageBanner> createState() => _MessageBannerState();
+}
+
+class _MessageBannerState extends State<_MessageBanner> {
   String? _dismissed;
 
   @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<String?>(
-      valueListenable: widget.source,
-      builder: (_, msg, _) {
-        if (msg == null || msg == _dismissed) return const SizedBox.shrink();
-        final c = AppColors.of(context);
-        final tone = widget.error ? c.error : c.outlineStrong;
-        return Semantics(
-          liveRegion: true,
-          container: true,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxHeight: Space.minTapTarget + 2,
-            ),
-            child: Container(
-              padding: const EdgeInsets.only(left: Space.s12),
-              decoration: BoxDecoration(
-                color: Color.alphaBlend(tone.withValues(alpha: .12), c.surface),
-                border: Border(bottom: BorderSide(color: tone, width: 2)),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    widget.error
-                        ? Icons.error_outline_rounded
-                        : Icons.info_outline_rounded,
-                    size: Space.chipIconSize,
-                    color: widget.error ? c.error : c.textMuted,
-                  ),
-                  const SizedBox(width: Space.s8),
-                  Expanded(
-                    child: Text(
-                      msg,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppType.label.copyWith(color: c.text),
-                    ),
-                  ),
-                  Tooltip(
-                    message: 'Close message',
-                    excludeFromSemantics: true,
-                    child: Semantics(
-                      button: true,
-                      label: 'Close message',
-                      excludeSemantics: true,
-                      onTap: () => setState(() => _dismissed = msg),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() => _dismissed = msg),
-                        child: const SizedBox.square(
-                          dimension: Space.minTapTarget,
-                          child: Icon(
-                            Icons.close_rounded,
-                            size: Space.iconSize,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
+    valueListenable: widget.source,
+    builder: (_, msg, _) => msg == null || msg == _dismissed
+        ? const SizedBox.shrink()
+        // Top gap only when shown: a hidden banner takes no space (and no map drags).
+        : Padding(
+            padding: const EdgeInsets.only(top: Gap.x2),
+            child: GlassBanner(title: msg, closeLabel: 'Close message', onClose: () => setState(() => _dismissed = msg)),
           ),
-        );
-      },
-    );
-  }
+  );
 }

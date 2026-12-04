@@ -58,7 +58,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 ## Design system
 - NEW (D20, approved 2026-12-03): dark liquid glass, Outfit, Phosphor Light, concentric radii. Spec `wayfinder/glass-redesign/SPEC.md`; summary in PLAN_OVERVIEW §8 "Visual design". Built in T-022; the T-002 notes below are replaced by it.
 - Code (T-022): tokens `lib/design/tokens/glass_tokens.dart`; glass `lib/design/glass/glass.dart` + `shaders/glass.frag` (null program = frosted fallback). Old token files are a dark-only compatibility layer until T-023/T-025.
-- Glass rules: never put Opacity, ImageFiltered or an overscroll stretch above a Glass (offscreen layer = black backdrop). No per-item RepaintBoundary behind Glass. App scroll: overscroll off, clamping.
+- Glass rules: never put Opacity, ImageFiltered or an overscroll stretch above a Glass (offscreen layer = black backdrop). No per-item RepaintBoundary behind Glass. App scroll: overscroll off, clamping. During a route transition, shader glass draws the frosted body (T-023). The shell Scaffold has `resizeToAvoidBottomInset: false` so the map never resizes with the keyboard.
 - Light theme, ThemeSwitch, ShatterTransition, Inter, debug screens and route3d removed (tag `pre-glass-theme-removal`; route3d `legLine` fix: restore from the tag in M5).
 
 ## Conventions
@@ -88,10 +88,11 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-020 | M1 search, stats, settings (country logging part b) | DONE | ceo | 2026-12-03. 341 tests. Search, stats tab, settings tab, credits, delete all. 3 fix loops (screenshots, old timing tests got a warm-up). Shots: `.shots/t20_*.png` (`flutter test test/app/t020_shots_test.dart --dart-define=SHOTS=true`).
 - T-021 | M1 quick pick, share image, back-up banner (part c) | DONE | ceo | 2026-12-03. 379 tests. Quick pick, share image (share_plus 13.3.1), back-up banner. AppScope moved above the Navigator.
 - T-022 | M1 glass design system foundation | DONE 2026-12-03 | - | ui, high. Tag `pre-glass-theme-removal` keeps the removed code.
-- T-023 | M1 map screen and navigation (glass pill, map buttons, fills by zoom) | BACKLOG | - | ui, high. Next.
+- T-023 | M1 map screen and navigation (glass pill, map buttons, fills by zoom) | DONE 2026-12-04 | - | ui, high. 3 fix loops. Live map files now in `lib/app/map/`.
 - T-024 | M1 green map (Moss, RICH pmtiles, map choice sheet) | BACKLOG | - | ui, tdd. After T-023; parallel with T-025.
 - T-025 | M1 screens restyle (sheet, search, stats, settings, quick pick, banner, dialogs) | BACKLOG | - | ui. After T-023; parallel with T-024.
 - T-026 | M1 share card in glass style | BACKLOG | - | ui. After T-025.
+- T-027 | M1 status filters (legend chips on map; share map filter, default Been + Lived) | BACKLOG | - | ui, tdd. Developer request 2026-12-04. After T-023.
 - T-011 | M1 sign-in and offline sync | BACKLOG | - | tdd, high. After T-022 and T-025 (glass style).
 - T-012 | M1 private photos | BACKLOG | - | ui, tdd
 - T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd
@@ -123,6 +124,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - Free tier limits may break sync or storage. See D8.
 
 ## Deferred Recommendations
+- T-023 (2026-12-04, developer): Locate button ships disabled. Later ticket: `geolocator`, coarse permission, one fix, no dot, never stored or logged.
 - T-020 (POST_MVP): ThemeSwitch shows "Sys..." at 200% text. Wrap the label or show icons only at a large text scale.
 - T-005 (for M5 real flights): fix `legLine` in `lib/m0/route3d/route_data.dart` (about lines 209-213): a flight leg with 3 or more points crossing 180 gets a 360-degree jump at segment joins; carry the last unwrapped longitude forward (about 5 lines + 1 test). Minor: the "Terrain tiles are slow" note shows during replay B while terrain is visible; the theme test (`route3d_page_test.dart` line 263) tests a copy of the demo-screen code; hike line can hide behind the summit at pitch 60/75; the map renders at idle (battery cost unmeasured).
 - T-004 Part A (decide at Part B check-in): auto-fill `legacy_ids` in fetch_adm2.mjs (about 40 lines + 1 test). Minor: stream size cap in common.mjs, fetchDate in BRN sites asset, missing BRN_vor sha, doubled .gitignore block, add "simplified" to MYS credit, test JS fnv1a equals Dart areaId, S24+ load time.
@@ -130,6 +132,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - T-002: align helper text, error text and text buttons flush left (now 16 dp indent). Spinner faint in light mode. No tests for focus ring, hover, reduce-motion, fullWidth button.
 
 ## Changelog (latest 10 only)
+- 2026-12-04: T-023 DONE (glass pill shell, map buttons, fills by zoom, small-country dots, white borders, globe TLHC_VD). Locate disabled by developer choice. T-027 status filters added. Small fixes deferred to T-025.
 - 2026-12-03: T-022 DONE (glass tokens, shader, 15 components; light theme and Inter removed). Open: dialog button order (Cancel first vs Delete first).
 - 2026-12-03: T-021 DONE. Glass redesign map DONE (D20): Outfit, own glass shader, bottom pill, green Moss map, status fills by zoom. Tickets T-022..T-026 before T-014. Checkpoint tag `checkpoint-t021-done`.
 - 2026-12-03: Small task: country search ignores Latin accents (`fold()` in `lib/app/search/country_search.dart`; "Cote" finds "Côte d'Ivoire"). 1 new test.

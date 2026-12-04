@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'status.dart' show StatusKind;
+
 /// Dark liquid-glass tokens (D20). `wayfinder/glass-redesign/SPEC.md` explains each value.
 abstract final class Palette {
   // Backgrounds (dark only).
@@ -71,6 +73,60 @@ abstract final class Line {
   static const border = 0.8; // country borders on the map
   static const route = 2.0; // white route line (solid = travelled, dashed = planned)
   static const focus = 2.0;
+}
+
+/// Status fills on the map by zoom (T-023). The same numbers on MapLibre (flat) and Mapbox (globe).
+/// World zoom is about 0-2: a country like Luxembourg is 1-3 px, so a pattern cannot show there.
+/// Below [zSolid] every status is a strong solid tint (small countries still read as marked).
+/// From [zSolid] to [zSolid] + 1 the tint fades to its high-zoom value and the pattern fades in
+/// over 0.5 zoom. At [zLarge] the pattern switches to the large tile.
+abstract final class MapFill {
+  static const zSolid = 3.0;
+  static const zLarge = 5.0;
+  static const patternFade = 0.5; // pattern opacity goes 0 -> [pattern] over this zoom range
+
+  /// Tint opacity at zoom <= [zSolid]. Same for all statuses: at world zoom the colour carries it.
+  static const tintLow = 0.85;
+
+  /// Tint opacity at zoom >= [zSolid] + 1. Been has no pattern, so its tint stays stronger.
+  static const tintHighBeen = 0.55, tintHighPattern = 0.30;
+  static double tintHigh(StatusKind k) => k == StatusKind.been ? tintHighBeen : tintHighPattern;
+
+  /// Opacity of the pattern layer (lines and dots are drawn at full status colour in the tile).
+  static const pattern = 0.9;
+
+  /// Pattern tile sizes in dp. Build the image at dp x device pixel ratio and register it with that ratio.
+  /// Small = finer pattern for mid zoom; large = open pattern when a country fills the screen.
+  static const tileSmall = 16, tileLarge = 24;
+
+  /// Country borders: thin solid white (SPEC §4 Line.border).
+  static const borderColor = Color(0xFFFFFFFF);
+  static const borderWidth = Line.border;
+  static const borderOpacity = 0.6;
+
+  /// Status dot for small marked countries (T-023 fix loop 2). A shape under [dotMinPx] does not read.
+  /// Point: label point from `country_centers.v1.json` (inside the main land). Circle layer above borders.
+  /// Width in degrees: w = sqrt(A / cos(labelLat)), A = shoelace area (lon x lat deg²) of the largest polygon.
+  static const dotRadius = 4.0, dotStroke = 1.5, dotOpacity = 1.0;
+  static const dotStrokeColor = Palette.bg; // dark ring: reads over white borders and any basemap
+  static const dotMinPx = 12.0;
+
+  /// Size classes by [readableZoom]: zr > dotClassBreaks[i] gives class i (0 medium, 1 small, 2 tiny).
+  /// The dot is at [dotOpacity] up to dotFadeEnd[i] - [dotFade] and 0 at dotFadeEnd[i] (zoom stops).
+  static const dotClassBreaks = [1.5, 3.0, 4.5], dotFadeEnd = [3.0, 4.5, 6.0];
+  static const dotFade = 1.0;
+
+  /// Zoom where a country [widthDeg] wide (512 px world tile) reaches [dotMinPx].
+  static double readableZoom(double widthDeg) => math.log(dotMinPx * 360 / (512 * widthDeg)) / math.ln2;
+
+  /// Size class 0..2, or null when the country needs no dot.
+  static int? dotClass(double widthDeg) {
+    final zr = readableZoom(widthDeg);
+    for (var i = dotClassBreaks.length - 1; i >= 0; i--) {
+      if (zr > dotClassBreaks[i]) return i;
+    }
+    return null;
+  }
 }
 
 /// Durations and curves (SPEC §8, D-006). Every duration goes through [Motion.of].

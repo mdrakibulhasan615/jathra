@@ -6,7 +6,7 @@ import 'package:summit_tracker/app/map/country_sheet_rules.dart';
 import 'package:summit_tracker/app/map/map_tab_view.dart';
 import 'package:summit_tracker/app/shell.dart';
 import 'package:summit_tracker/data/place_status.dart';
-import 'package:summit_tracker/design/theme.dart';
+import 'package:summit_tracker/design/design.dart';
 
 import 'helpers.dart' show loadAppFont;
 
@@ -77,7 +77,24 @@ void main() {
     await t.tap(find.text('Map'));
     await t.pumpAndSettle();
     expect(find.text('count 1'), findsOneWidget);
-    expect(find.byType(IndexedStack), findsOneWidget);
+    expect(find.byType(IndexedStack, skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('shell: keyboard inset does not resize the map (T-023)', (t) async {
+    small(t);
+    await t.pumpWidget(
+      app(
+        const Shell(
+          mapTab: SizedBox.expand(key: Key('map')),
+          statsTab: SizedBox(),
+          settingsTab: SizedBox(),
+        ),
+      ),
+    );
+    final before = t.getSize(find.byKey(const Key('map')));
+    t.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await t.pump();
+    expect(t.getSize(find.byKey(const Key('map'))), before);
   });
 
   testWidgets('shell: no overflow at 200% text', (t) async {
@@ -107,7 +124,7 @@ void main() {
           body: MapTabView(
             mapSlot: const SizedBox.expand(key: Key('map')),
             globe: globe,
-            onToggleGlobe: () => toggled++,
+            onMapChoice: () => toggled++,
             error: err,
             note: note,
             banner: const Text('backup'),
@@ -115,24 +132,20 @@ void main() {
         ),
       ),
     );
-    expect(find.bySemanticsLabel('Show globe'), findsOneWidget);
-    await t.tap(find.bySemanticsLabel('Show globe'));
+    expect(find.bySemanticsLabel('Map style, flat map'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Map style, flat map'));
     expect(toggled, 1);
     globe.value = true;
     await t.pump();
-    expect(find.bySemanticsLabel('Show flat map'), findsOneWidget);
+    expect(find.bySemanticsLabel('Map style, globe'), findsOneWidget);
     for (final l in ['Been', 'Lived', 'Wishlist']) {
       expect(find.text(l), findsOneWidget);
     }
     expect(find.text('backup'), findsOneWidget);
     expect(find.text('Map failed to load'), findsOneWidget);
-    await t.tap(find.byIcon(Icons.close_rounded));
+    await t.tap(find.bySemanticsLabel('Close message'));
     await t.pump();
     expect(find.text('Map failed to load'), findsNothing);
-    await t.tap(find.byIcon(Icons.expand_less_rounded));
-    await t.pump();
-    expect(find.text('Wishlist'), findsNothing);
-    expect(find.byIcon(Icons.layers_outlined), findsOneWidget);
   });
 
   testWidgets('map tab: 200% text, no overflow', (t) async {
@@ -143,7 +156,7 @@ void main() {
           body: MapTabView(
             mapSlot: const SizedBox.expand(),
             globe: ValueNotifier(false),
-            onToggleGlobe: () {},
+            onMapChoice: () {},
             error: ValueNotifier<String?>(
               'A long error message that must stay on one line',
             ),

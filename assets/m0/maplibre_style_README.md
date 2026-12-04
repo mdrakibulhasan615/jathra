@@ -6,9 +6,9 @@ Colours are hex values from `lib/design/tokens/colors.dart`. No new colours.
 |---|---|---|---|---|
 | water (background) | #D5DAE1 | outline | #0E1116 | background |
 | land (fill) | #FFFFFF | surface | #2A313B | outline |
-| borders (line) | #6B7280 at 0.5 opacity | outlineStrong | #8A93A3 at 0.5 opacity | outlineStrong |
+| borders (line) | #6B7280 at 0.5 opacity | outlineStrong | #FFFFFF 0.8 dp at 0.6 opacity (T-023, MapFill) | MapFill.border* |
 
-Status fill sits on top at 0.6 opacity in dark and 0.8 in light (`mapLibreOpacity` in `lib/m0/country_layer.dart`). Status colours from `status.dart` stay readable on both land colours.
+Status fill sits below the borders. T-023: its opacity follows the zoom (`tintOpacityByZoom` in `lib/app/map/country_layer.dart`, MapFill tokens). Status colours from `status.dart` stay readable on both land colours.
 
 Source `land` holds `"data": "REPLACE_BY_CODE"`. The Builder must replace it with the Natural Earth GeoJSON before the style loads. Land and borders use this one source.
 The Builder must declare the two JSON files in `pubspec.yaml`.

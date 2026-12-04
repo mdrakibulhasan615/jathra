@@ -28,7 +28,7 @@ function fail(msg) {
   process.exit(1);
 }
 
-// Same rule as iso3Of in lib/m0/country_layer.dart.
+// Same rule as iso3Of in lib/app/map/country_layer.dart.
 function iso3Of(p) {
   for (const k of ['ISO_A3', 'ADM0_A3']) {
     const v = p[k];

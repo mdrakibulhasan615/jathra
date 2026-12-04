@@ -152,7 +152,7 @@ Widget quickPick({
 Widget mapWithBanner(VoidCallback onNotNow) => MapTabView(
   mapSlot: const ColoredBox(color: Color(0xFFB8C4D0)),
   globe: ValueNotifier(false),
-  onToggleGlobe: () {},
+  onMapChoice: () {},
   onSearch: () {},
   banner: BackupBanner(entries: 10, onNotNow: onNotNow),
 );

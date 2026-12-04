@@ -24,6 +24,13 @@ Restyle every other screen to the glass system (SPEC.md, D-006). No new features
 - Quick pick, back-up banner, credits sheet, all dialogs and snack messages.
 - Update the shot tests (`.shots/t25_*.png`) and replace the old T-020/T-021 shots that show the light style.
 - Does not touch the map files of T-024 (runs in parallel).
+- Deferred from T-023 (2026-12-04):
+  - Each small-country dot fades at its own `readableZoom(w)`, not the fixed class end (`MapFill.dotFadeEnd`, `dotOpacityExpression`), so Monaco/Vatican/San Marino keep a dot to about z9.
+  - A tap target on the small-country dot (globe tap on the dot opens nothing today).
+  - MapLibre flat map attribution (none shown today).
+  - Hatch: small bright joins at tile edges.
+  - Stats text readability over map labels.
+  - Restyle BackupBanner (still old padding and look).
 
 ## Acceptance criteria
 - [ ] Every screen uses the glass components and Outfit; no old light-style widgets remain.

@@ -14,7 +14,7 @@ import 'package:summit_tracker/app/settings/settings_service.dart';
 import 'package:summit_tracker/app/settings/settings_tab.dart';
 import 'package:summit_tracker/app/stats/stats_tab.dart';
 import 'package:summit_tracker/data/data.dart';
-import 'package:summit_tracker/m0/area_credit.dart';
+import 'package:summit_tracker/app/map/area_credit.dart';
 
 import '../data/data_helpers.dart';
 import 'fakes.dart';
