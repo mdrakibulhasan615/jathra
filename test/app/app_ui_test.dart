@@ -9,16 +9,7 @@ import 'package:summit_tracker/app/shell.dart';
 import 'package:summit_tracker/data/place_status.dart';
 import 'package:summit_tracker/design/design.dart';
 
-import 'helpers.dart' show loadAppFont;
-
-Widget app(Widget home, {double scale = 1}) => MaterialApp(
-  theme: buildTheme(),
-  builder: (c, w) => MediaQuery(
-    data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
-    child: w!,
-  ),
-  home: home,
-);
+import 'helpers.dart' show app, loadAppFont;
 
 void small(WidgetTester t) {
   t.view.physicalSize = const Size(360, 640);

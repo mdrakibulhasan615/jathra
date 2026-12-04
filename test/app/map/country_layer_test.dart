@@ -47,8 +47,6 @@ void main() {
     final raw = File(countries50mAsset).readAsStringSync();
     final before = (jsonDecode(raw)['features'] as List).length;
     final prepared = prepareCountries(raw);
-    // ignore: avoid_print
-    print('prepared 50m size: ${prepared.length} bytes (raw ${raw.length})');
     final out = jsonDecode(prepared) as Map<String, Object?>;
     final codes = [
       for (final f in out['features'] as List) f['properties']['iso3'] as String,
