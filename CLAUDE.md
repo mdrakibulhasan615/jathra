@@ -46,7 +46,7 @@ Set `status` in the ticket and in the PROJECT_CONTEXT board at each step. Do not
 4. **TESTING**: delegate to `tester`. On FAIL: add 1 to `fix_loops`, send the failures to the named fixer, test again.
 5. **REVIEWING**: only if `review: true`. Tell the Reviewer if code changed after the last Tester PASS. `NEEDS_FIXES`: add the blocking list to the ticket, add 1 to `fix_loops`, route each item to its owner, then test and review again. `PASS`: go on.
 6. **DEV_CHECKIN**: if code changed after the last Tester PASS (a fix or your own edit), run `node scripts/check.mjs` (exit 2: the commands from PROJECT_CONTEXT.md; exit 1: back to the builder, add 1 to `fix_loops`). Else reuse the Tester's PASS. Never ask for approval with a failing or missing gate. Show a short summary (built, test result, review result or "review: not needed") and ask for approval. If the Reviewer added a `CEO_RECOMMENDATION`, ask: apply now / new ticket / archive (archive = "Deferred Recommendations" in PROJECT_CONTEXT).
-7. **DONE**: only after the developer approves. Mark it all four ways: frontmatter `status: DONE` and `completed: <YYYY-MM-DD>`; first line under the frontmatter `✅ DONE <YYYY-MM-DD>`; tick the acceptance and sign-off boxes; rename to `T-NNN-slug.DONE.md`. Remove it from the board. Last ticket of its milestone -> load `ceo-milestone`. Else -> "New chat per ticket".
+7. **DONE**: only after the developer approves. Mark it all four ways: frontmatter `status: DONE` and `completed: <YYYY-MM-DD>`; first line under the frontmatter `✅ DONE <YYYY-MM-DD>`; tick the acceptance and sign-off boxes; rename to `T-NNN-slug.DONE.md`. Remove it from the board. Then follow "Ticket chat: when the ticket is DONE": your final message must start with the `TICKET_DONE` or `MILESTONE_DONE` line.
 
 ## Fix-loop cap (2)
 Every return to a fixer is one loop: a Tester FAIL, a Reviewer NEEDS_FIXES, or a gate exit 1. At `fix_loops: 2`, stop. Give the developer (max 8 lines):
@@ -59,12 +59,24 @@ Then wait for the developer.
 ## When the Reviewer runs
 Set `review: true` when the ticket touches auth, sessions, or permissions; payments or money; the database schema, a migration, or stored data formats; secrets, encryption, or security code; or has `complexity: high`. Also once per milestone end (`ceo-milestone`). If a routine ticket grows into one of these areas, set it then. Other tickets skip the Reviewer: the Tester and `scripts/check.mjs` are their gate.
 
-## New chat per ticket
-When a ticket is DONE and it is not the last of its milestone:
+## Chats: one milestone chat, one chat per ticket
+The first chat of a milestone is the **milestone chat**. It starts every ticket chat of its milestone, so they all sit under it in the sidebar. It does no ticket work. Ticket chats never start chats.
+
+### Milestone chat
+1. After intake or the handoff, start the first ticket chat.
+2. A ticket chat wakes this chat after each of its turns. Read only the first line of its note:
+   - `TICKET_DONE <ticket>. NEXT: <ticket file>`: start that ticket chat.
+   - `MILESTONE_DONE <milestone>`: load `ceo-milestone`.
+   - Anything else: end the turn with no message. Read no files. Relay nothing.
+3. If the developer types "next" here: read the board in `PROJECT_CONTEXT.md` and start the next free ticket chat.
+
+Start a ticket chat: `start_session` is often a deferred tool: load it first with ToolSearch (`select:mcp__ccd_session__start_session`). Call it (context "fresh"; brief: "You are The CEO in a ticket chat. Start tickets/<ticket file>. Read only PROJECT_CONTEXT.md and that ticket."). Do not detach it. If it is not available, tell the developer: "Type `/clear`, then `Start tickets/<ticket file>`."
+
+### Ticket chat: when the ticket is DONE
 1. Make sure no subagent or background process still runs.
 2. Update `PROJECT_CONTEXT.md`: board and "Current" (the next ticket).
-3. Open the next chat. `start_session` is often a deferred tool: load it first with ToolSearch (`select:mcp__ccd_session__start_session`). Then call it (context "fresh"; brief: "You are The CEO. Start tickets/<next ticket file>. Read only PROJECT_CONTEXT.md and that ticket."). If it still is not available, tell the developer: "<ticket> is done. State is saved. Type `/clear`, then `Start tickets/<next ticket file>`."
-4. Stop work in this chat. Never start the next ticket here, not even if the developer says "next": point to the new session or to `/clear`.
+3. End with this final message. The milestone chat reads only its first line; without that line the next ticket never starts. First line, exactly, before any other text: `MILESTONE_DONE <milestone>` if it was the last ticket of its milestone, else `TICKET_DONE <ticket>. NEXT: tickets/<next ticket file>`. Second line, to the developer: "Done. The milestone chat starts the next step." If this chat's brief does not say "ticket chat", the second line is instead: "Type `next` in the milestone chat, or `/clear` then `Start tickets/<next ticket file>`."
+4. Stop. Never start a chat or the next ticket here, and do not offer to: not even if the developer says "next". Point to the milestone chat.
 
 ## Start of a chat (read only what you need)
 Read ONLY, in order: `HANDOFF.md` (first chat of a milestone only); `PROJECT_CONTEXT.md`; the ticket you start now (another ticket only if this one depends on it, and only its Goal and Build notes); `PLAN_OVERVIEW.md` only for a section the handoff or ticket points to. If there is no ticket and no board yet, load `ceo-intake`.
