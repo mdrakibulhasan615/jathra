@@ -3,9 +3,8 @@
 <!-- Full spec: PLAN_OVERVIEW.md (IDs: GEO, CITY, MTN, PHO, SOC, TRIP, TL, ENT, SAFE, NFR). -->
 
 ## Current
-- Milestone: M1 (MVP = M0 + M1). M0 done (gate not met, accepted D18). Glass redesign done.
-- Ticket: tickets/T-014-m1-beta-apk-release.DONE.md (DONE)
-- Next: M1 close-out after T-014
+- Milestone: M1 (MVP) DONE 2026-12-05. No open tickets.
+- Next: developer gate (MVP rule): change MVP, or start POST_MVP (M2 Mountains, needs ceo-intake). Beta external steps ES11, ES12 first. See HANDOFF.md.
 
 ## Goal
 Android app "Jathra" (id `com.jathra.app`; Dart package `summit_tracker`): colour a world map, log countries/mountains, photos, trips, friends. Free; Premium later.
@@ -76,7 +75,10 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 ## Milestone log
 - M0 | 2026-12-01 | stack proven; GO WITH CONDITIONS (D18).
 - Glass redesign | 2026-12-04 | T-022..T-030 done.
+- M1 MVP | 2026-12-05 | guest logging, email+Google sign-in, offline sync, private photos, export, account delete, release APK (debug key until ES11). Milestone review PASS.
 
 ## Deferred Recommendations
 - Full list: docs/context-archive-2026-12-04.md ("Deferred Recommendations"). Open for MVP: Locate button (geolocator, coarse, no storage).
+- M1 review: AndroidManifest `android:allowBackup="false"` (or dataExtractionRules excluding drift DB + Supabase session prefs). 1 line + device check; Reviewer area (sessions). Do before sharing the APK widely.
+- T-014: globe ~10-20 MB PSS creep per visit; release APK photo add timing.
 - T-013: export profiles row + entitlements plan when signed in (once profiles are written).

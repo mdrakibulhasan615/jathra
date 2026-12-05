@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "android/app/build.gradle.kts": {
-    "mtime": 1796388452.6807835,
-    "seen": 1796391346.3661008,
-    "ast_hash": "25300d4e6137669c70bbcd19088f6af0",
+    "mtime": 1796440199.0144296,
+    "seen": 1796440345.0651,
+    "ast_hash": "4af99ad56488bf6bff22f6ea43bda3ae",
     "semantic_hash": ""
   },
   "android/build.gradle.kts": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "PROJECT_CONTEXT.md": {
-    "mtime": 1796439253.0159626,
-    "seen": 1796439265.221699,
-    "ast_hash": "87a5650e43e4aadbda2030349d5f3310",
+    "mtime": 1796440313.0778055,
+    "seen": 1796440345.094525,
+    "ast_hash": "ac0e4e8a8cc31457a1dda6094ab13538",
     "semantic_hash": ""
   },
   "README.md": {
@@ -315,12 +315,6 @@
     "mtime": 1795957653.7044811,
     "seen": 1795957663.4279933,
     "ast_hash": "2058a1d8f5c6a14f28cb9a7ed313a67d",
-    "semantic_hash": ""
-  },
-  "tickets/T-014-m1-beta-apk-release.md": {
-    "mtime": 1795931800.9609182,
-    "seen": 1795957663.428003,
-    "ast_hash": "0be3b8e6f2183f69a17aff621399dd69",
     "semantic_hash": ""
   },
   "tickets/T-015-theme-switch-glass-shatter.DONE.md": {
@@ -864,15 +858,15 @@
     "semantic_hash": ""
   },
   "lib/app/map/map_session.dart": {
-    "mtime": 1796368466.4629805,
-    "seen": 1796371031.0985746,
-    "ast_hash": "0c6f1fb78ce5b7476d2bf0dc1ada8dd2",
+    "mtime": 1796439480.608674,
+    "seen": 1796440345.0683658,
+    "ast_hash": "37439fc586aa15631702b16bbaf2110f",
     "semantic_hash": ""
   },
   "lib/app/map/map_tab.dart": {
-    "mtime": 1796435550.4553041,
-    "seen": 1796438431.43521,
-    "ast_hash": "ed41bd1287e4f028c0a73ca574d849ca",
+    "mtime": 1796439485.0690224,
+    "seen": 1796440345.0684745,
+    "ast_hash": "aa256ecb3f3889c3f10ba6a51eb2e6a9",
     "semantic_hash": ""
   },
   "lib/app/map/map_tab_view.dart": {
@@ -906,9 +900,9 @@
     "semantic_hash": ""
   },
   "test/app/map_logic_test.dart": {
-    "mtime": 1796369536.327547,
-    "seen": 1796371031.098715,
-    "ast_hash": "d1165df53f79ed6e2b633a9da1cf8273",
+    "mtime": 1796439502.2083435,
+    "seen": 1796440345.0820887,
+    "ast_hash": "46be59414e4bc64a63964de368dfc0c3",
     "semantic_hash": ""
   },
   ".claude/skills/screenshot-to-code/SKILL.md": {
@@ -1512,9 +1506,9 @@
     "semantic_hash": ""
   },
   "test/app/t024_logic_test.dart": {
-    "mtime": 1796359318.3785295,
-    "seen": 1796371031.0987282,
-    "ast_hash": "5b8469c902a8a06dce36da111372c88e",
+    "mtime": 1796439502.2093298,
+    "seen": 1796440345.083876,
+    "ast_hash": "adef9ef1fbb3d4a0d39bc8e3974c84b8",
     "semantic_hash": ""
   },
   "test/app/t024_map_tab_test.dart": {
@@ -1566,9 +1560,9 @@
     "semantic_hash": ""
   },
   "test/app/t027_session_test.dart": {
-    "mtime": 1796368878.1477678,
-    "seen": 1796371031.0987396,
-    "ast_hash": "adab43b9c465da9dccb0124eb6c7731d",
+    "mtime": 1796439606.046949,
+    "seen": 1796440345.0847692,
+    "ast_hash": "6816294ca252060a0862ab947df90edf",
     "semantic_hash": ""
   },
   "test/app/t027_shots_test.dart": {
@@ -2019,6 +2013,30 @@
     "mtime": 1796439249.2877035,
     "seen": 1796439265.2241893,
     "ast_hash": "d0cd5e401ea3741b911e790ccfc96ba5",
+    "semantic_hash": ""
+  },
+  "docs/beta/INSTALL.md": {
+    "mtime": 1796440103.0950232,
+    "seen": 1796440345.094981,
+    "ast_hash": "d0d9f39dfdb2489614cca733f59a7b71",
+    "semantic_hash": ""
+  },
+  "docs/legal/PRIVACY.md": {
+    "mtime": 1796440177.3406649,
+    "seen": 1796440345.0951052,
+    "ast_hash": "6dcab97dc0cfaa3ba77f6c3c2c48a294",
+    "semantic_hash": ""
+  },
+  "docs/legal/TERMS.md": {
+    "mtime": 1796439540.4788814,
+    "seen": 1796440345.0951076,
+    "ast_hash": "1ab03711ea200aaf4153a3fe8e3ac914",
+    "semantic_hash": ""
+  },
+  "tickets/T-014-m1-beta-apk-release.DONE.md": {
+    "mtime": 1796440308.1011112,
+    "seen": 1796440345.0972614,
+    "ast_hash": "f89f6ea09a4843e7a6f1cd39b5800d14",
     "semantic_hash": ""
   },
   "supabase/tests/package-lock.json": {
