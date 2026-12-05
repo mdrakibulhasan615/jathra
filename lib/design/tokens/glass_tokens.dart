@@ -69,6 +69,11 @@ double concentricRadius(double outer, double padding, {double own = Corners.sm})
   return outer / 2;
 }
 
+/// Drop shadows. Only on opaque content inside glass (photo cards), never on the glass itself.
+abstract final class Shadows {
+  static const card = [BoxShadow(color: Color(0x73000000), blurRadius: 24, offset: Offset(0, 12))];
+}
+
 /// Line widths (dp).
 abstract final class Line {
   static const hairline = 1.0; // rims, dividers
@@ -126,6 +131,11 @@ abstract final class Motion {
   static const entrance = Duration(milliseconds: 280);
   static const stagger = Duration(milliseconds: 80);
   static const entranceCurve = Curves.easeOutBack;
+
+  // Photo fan (T-031): card glides to centre, fast start, long soft settle.
+  static const fan = Duration(milliseconds: 700);
+  static const fanCurve = Cubic(0.22, 1, 0.36, 1);
+  static const fanJiggle = Cubic(0.22, 1.5, 0.36, 1); // same feel, ~4% overshoot then settle (deck expand/collapse)
 
   /// Reduce motion turns every duration to 0.
   static Duration of(BuildContext context, Duration d) =>

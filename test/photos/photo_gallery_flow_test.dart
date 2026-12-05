@@ -1,4 +1,7 @@
 // T-012 gallery flows with a fake store: guest, limit message, broken thumb delete, Cancel-first dialog.
+// T-031 fan deck: tap expands, tap outside collapses, side tap / swipe brings a card to centre.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/design/design.dart';
@@ -12,6 +15,8 @@ Future<void> pumpGallery(WidgetTester t, {PhotoStore? store, PhotoAdder? onAdd})
     theme: buildTheme(),
     home: Scaffold(
       body: SingleChildScrollView(
+        // Top room stands in for the notes box the expanded deck rises over.
+        padding: const EdgeInsets.only(top: 280),
         child: PhotoGallery(placeId: 'place:MYS', store: store, onAdd: onAdd ?? (_) async => false),
       ),
     ),
@@ -23,6 +28,13 @@ Future<void> pumpGallery(WidgetTester t, {PhotoStore? store, PhotoAdder? onAdd})
 FakePhotoStore brokenStore() {
   final s = FakePhotoStore()..photos.add(FakePhotoStore.make('a'));
   s.broken.add(s.photos.first.thumbPath);
+  return s;
+}
+
+/// Store with photos a, b, c; no thumb URLs (no network in tests).
+FakePhotoStore threeStore() {
+  final s = FakePhotoStore()..photos.addAll([for (final id in ['a', 'b', 'c']) FakePhotoStore.make(id)]);
+  s.broken.addAll([for (final p in s.photos) p.thumbPath]);
   return s;
 }
 
@@ -106,5 +118,39 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('photo-a')), findsOneWidget);
     expect(find.text('Delete failed. Try again.'), findsOneWidget);
+  });
+
+  testWidgets('deck: tap a photo lifts the cards out of the box, tap outside drops them back', (t) async {
+    await pumpGallery(t, store: threeStore());
+    final a = find.byKey(const Key('photo-a'));
+    final down = t.getTopLeft(a).dy;
+    await t.tap(a);
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(a).dy, lessThan(down - 20), reason: 'deck rises');
+    expect(find.byType(CompositedTransformFollower), findsOneWidget, reason: 'cards float in the overlay');
+    final boxBottom = t.getBottomLeft(find.byType(PhotoGallery)).dy;
+    for (final id in ['a', 'b']) {
+      final k = find.byKey(Key('photo-$id'));
+      expect(math.max(t.getBottomLeft(k).dy, t.getBottomRight(k).dy), lessThan(boxBottom), reason: 'card $id fully out of the pocket');
+    }
+    expect(find.text('Photo'), findsNothing, reason: 'collapsed tap does not open the viewer');
+    await t.tapAt(const Offset(4, 596)); // not a photo: the transparent barrier
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(a).dy, moreOrLessEquals(down, epsilon: 0.5));
+    expect(find.byType(CompositedTransformFollower), findsNothing, reason: 'cards back in the box');
+  });
+
+  testWidgets('expanded: tap side card brings it to centre, swipe moves on', (t) async {
+    await pumpGallery(t, store: threeStore());
+    await t.tap(find.byKey(const Key('photo-a')));
+    await t.pumpAndSettle();
+    final mid = t.getSize(find.byType(PhotoGallery)).width / 2;
+    expect(t.getCenter(find.byKey(const Key('photo-b'))).dx, greaterThan(mid + 20));
+    await t.tap(find.byKey(const Key('photo-b')));
+    await t.pumpAndSettle();
+    expect(t.getCenter(find.byKey(const Key('photo-b'))).dx, moreOrLessEquals(mid, epsilon: 1));
+    await t.fling(find.byKey(const Key('photo-b')), const Offset(-200, 0), 800);
+    await t.pumpAndSettle();
+    expect(t.getCenter(find.byKey(const Key('photo-c'))).dx, moreOrLessEquals(mid, epsilon: 1));
   });
 }

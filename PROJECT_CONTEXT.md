@@ -3,7 +3,7 @@
 <!-- Full spec: PLAN_OVERVIEW.md (IDs: GEO, CITY, MTN, PHO, SOC, TRIP, TL, ENT, SAFE, NFR). -->
 
 ## Current
-- Milestone: M1 (MVP) DONE 2026-12-05. No open tickets.
+- Milestone: M1 (MVP) DONE 2026-12-05. T-031 photo fan carousel DONE (beta polish). No open tickets.
 - Next: developer gate (MVP rule): change MVP, or start POST_MVP (M2 Mountains, needs ceo-intake). Beta external steps ES11, ES12 first. See HANDOFF.md.
 
 ## Goal
@@ -58,7 +58,7 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 
 ## Ticket Board (open only)
 <!-- T-NNN | title | STATUS | owner-agent | note -->
-- (none open; M1 close-out next)
+- (none open)
 
 ## External steps (developer does)
 - ES1-ES9 done (device, Mapbox, Supabase, Google OAuth, 4 migrations pushed).
