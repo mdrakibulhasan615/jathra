@@ -13,6 +13,8 @@ dependencies:
   flutter:
     sdk: flutter
   google_sign_in: ^7.2.0
+  image: ^4.13.1
+  image_picker: ^1.2.4
   mapbox_maps_flutter: ^3.36.0
   maplibre: ^0.4.0
   material_ui: ^1.1.0

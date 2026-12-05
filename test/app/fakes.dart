@@ -1,11 +1,13 @@
 // Shared test fakes: a map probe and a places repository.
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/data/data.dart';
 import 'package:summit_tracker/app/map/map_probe.dart';
 import 'package:summit_tracker/app/map/status_colors.dart';
+import 'package:summit_tracker/photos/photo_store.dart';
 
 class FakeProbe extends MapProbe {
   final taps = StreamController<String>.broadcast();
@@ -70,4 +72,59 @@ class FakeRepo implements PlacesRepository {
 
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+/// In-memory PhotoStore (T-012). Records calls; [failAdd]/[failDelete] make the next calls throw.
+class FakePhotoStore implements PhotoStore {
+  FakePhotoStore({this.limit = const PhotoLimits(total: 20, perPlace: 5, maxBytes: 409600)});
+  PhotoLimits limit;
+  final photos = <Photo>[];
+  final calls = <String>[];
+  Object? failAdd, failDelete;
+
+  /// Thumb paths with no signed URL (broken tile).
+  final broken = <String>{};
+
+  static Photo make(String id, {String placeId = 'place:MYS'}) => Photo(
+    id: id,
+    placeId: placeId,
+    path: 'u/$id.jpg',
+    thumbPath: 'u/${id}_t.jpg',
+    bytes: 1000,
+    width: 10,
+    height: 10,
+    createdAt: DateTime(2026),
+  );
+
+  @override
+  Future<PhotoLimits> limits() async {
+    calls.add('limits');
+    return limit;
+  }
+
+  @override
+  Future<List<Photo>> list(String placeId) async {
+    calls.add('list $placeId');
+    return [for (final p in photos) if (p.placeId == placeId) p];
+  }
+
+  @override
+  Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height}) async {
+    calls.add('add $placeId ${full.length} ${thumb.length} ${width}x$height');
+    if (failAdd != null) throw failAdd!;
+    final p = make('p${photos.length + 1}', placeId: placeId);
+    photos.add(p);
+    return p;
+  }
+
+  @override
+  Future<void> delete(Photo photo) async {
+    calls.add('delete ${photo.id}');
+    if (failDelete != null) throw failDelete!;
+    photos.removeWhere((p) => p.id == photo.id);
+  }
+
+  @override
+  Future<Map<String, String>> signedUrls(List<String> paths, {Duration expiresIn = const Duration(hours: 1)}) async =>
+      {for (final p in paths) if (!broken.contains(p)) p: 'https://test.invalid/$p'};
 }

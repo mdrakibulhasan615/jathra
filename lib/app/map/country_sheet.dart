@@ -25,6 +25,7 @@ Future<void> showCountrySheet(
   required VoidCallback onClear,
   required DetailsCallback onDetails,
   VoidCallback? onMapTap,
+  Widget? photos,
 }) => showGlassSheet<void>(
   context,
   title: name,
@@ -41,6 +42,7 @@ Future<void> showCountrySheet(
     onStatus: onStatus,
     onClear: onClear,
     onDetails: onDetails,
+    photos: photos,
   ),
 );
 
@@ -57,6 +59,7 @@ class CountrySheetView extends StatefulWidget {
     required this.onStatus,
     required this.onClear,
     required this.onDetails,
+    this.photos,
   });
 
   final String iso3;
@@ -68,6 +71,9 @@ class CountrySheetView extends StatefulWidget {
   final void Function(PlaceStatus) onStatus;
   final VoidCallback onClear;
   final DetailsCallback onDetails;
+
+  /// Optional photos section under the notes (PhotoGallery, T-012).
+  final Widget? photos;
 
   @override
   State<CountrySheetView> createState() => _CountrySheetViewState();
@@ -165,6 +171,7 @@ class _CountrySheetViewState extends State<CountrySheetView> {
           _visitsRow(context),
           const SizedBox(height: Gap.x5),
           _notesField(),
+          if (widget.photos case final p?) ...[const SizedBox(height: Gap.x6), p],
         ],
       ),
     );

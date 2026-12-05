@@ -11,7 +11,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeDb, migrationFiles, U, insertPlace, visibleRows } from './_harness.mjs';
 
-const TABLES = ['blocks', 'entitlements', 'friendships', 'place_statuses', 'plan_limits', 'profiles'];
+const TABLES = ['blocks', 'entitlements', 'friendships', 'photos', 'place_statuses', 'plan_limits', 'profiles']; // photos: T-012
 let db;
 before(async () => { db = await makeDb(); });
 
@@ -20,6 +20,7 @@ test('migration files exist (M1 core, access, plans)', () => {
   assert.ok(names.some((n) => n.endsWith('_m1_core.sql')), names.join(','));
   assert.ok(names.some((n) => n.endsWith('_m1_access.sql')), names.join(','));
   assert.ok(names.some((n) => n.endsWith('_m1_plans.sql')), names.join(','));
+  assert.ok(names.some((n) => n.endsWith('_m1_photos.sql')), names.join(',')); // T-012
 });
 
 test('all M1 tables exist in public', async () => {

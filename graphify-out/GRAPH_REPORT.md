@@ -1,17 +1,17 @@
 # Graph Report - Been  (2026-12-05)
 
 ## Corpus Check
-- 308 files · ~182,712 words
+- 318 files · ~190,869 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: .xml 7, .ttf 5, (none) 3)
 
 ## Summary
-- 3491 nodes · 4877 edges · 210 communities (176 shown, 34 thin omitted)
+- 3679 nodes · 5150 edges · 213 communities (181 shown, 32 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 20 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bd4755cc`
+- Built from commit: `ba1637bf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,7 +35,7 @@
 - T-001 toolchain-setup
 - T-006 m0-timeline-parsers
 - app_button.dart
-- VoidCallback?
+- ../design/design.dart
 - gen_brn_voronoi.dart
 - template.sh
 - T-007 m0-report-go-no-go
@@ -44,7 +44,7 @@
 - app_db.dart
 - t020_logic_test.dart
 - package:summit_tracker/design/design.dart
-- T-012 m1-private-photos
+- photo_gallery.dart
 - T-013 m1-export-and-delete
 - T-014 m1-beta-apk-release
 - T-000 <title>
@@ -73,7 +73,7 @@
 - clip.dart
 - country_layer.dart
 - T-008 m1-database-and-access-rules
-- String
+- photo_store.dart
 - tests/package.json
 - supabase_backend.dart
 - natural_edges_test.dart
@@ -93,7 +93,7 @@
 - geo_assets_test.dart
 - polygon_math.dart
 - static const
-- glass_toggle.dart
+- t023_shots_test.dart
 - geo_types.dart
 - tables.dart
 - map_session.dart
@@ -101,7 +101,7 @@
 - T-010 m1-country-logging
 - Map: <effort title>
 - helpers.dart
-- MapProbe
+- map_probe.dart
 - @visibleForTesting
 - account_views.dart
 - area_view_controller.dart
@@ -109,11 +109,11 @@
 - DECISION_TEMPLATE.md
 - sync_fakes.dart
 - t023_views_test.dart
-- helpers.dart
-- legacy_report.mjs
+- photo_codec_test.dart
+- supabase_photo_store.dart
 - sync_controller.dart
 - T-018 m1-legacy-area-ids
-- package:material_ui/material_ui.dart
+- photo_codec.dart
 - clip_adm2.mjs
 - T-005 m0-3d-route
 - legacy_report.test.mjs
@@ -146,7 +146,7 @@
 - tokens/glass_tokens.dart
 - settings_service.dart
 - country_sheet_rules.dart
-- dart:typed_data
+- package:flutter_test/flutter_test.dart
 - quick_pick_page.dart
 - T-020 m1-search-stats-settings
 - shell.dart
@@ -159,7 +159,7 @@
 - press.dart
 - country_edit.dart
 - PROJECT_CONTEXT
-- t027_shots_test.dart
+- photo_adder_test.dart
 - remote_store.dart
 - t022_glass_bench_main.dart
 - D-004 Dark liquid-glass design system (spec)
@@ -181,9 +181,9 @@
 - T-030 m1-sheet-drag
 - trip_marker.dart
 - dart:convert
-- t028_shots_test.dart
+- t024_map_tab_test.dart
 - _Inflated
-- T
+- photo_gallery_flow_test.dart
 - _GlassFilter
 - _RenderGlass
 - grilling-round1.md
@@ -193,23 +193,26 @@
 - area_layer.dart
 - area_codec.dart
 - T-011 m1-sign-in-and-sync
-- Widget?
+- ios_parser.dart
+- T-012 m1-private-photos
 - Map
 - Nightly cleanup 2026-12-04
-- no_privileged_key.test.mjs
+- package:flutter/foundation.dart
 - CEO intake (Phase 0)
 - ceo-milestone/SKILL.md
 - HANDOFF.md
-- AreaViewController
+- press.dart
+- PlaceStatus
+- legacy_ids_test.dart
+- PlacesRepository
 - dart:async
-- geo_fixtures.dart
+- package:summit_tracker/geo/geo.dart
 - package:drift/native.dart
 - green_tiles.dart
-- t026_share_card_test.dart
+- t027_shots_test.dart
 - country_search_page.dart
 - data_helpers.dart
-- country_centers.dart
-- design/design.dart
+- return
 - Green map tiles (T-024)
 - green/SOURCES.md
 - pan_measure.sh
@@ -219,41 +222,41 @@
 2. `T-010 m1-country-logging` - 21 edges
 3. `T-005 m0-3d-route` - 19 edges
 4. `T-009 m1-local-db-and-guest-mode` - 17 edges
-5. `PROJECT_CONTEXT` - 16 edges
-6. `main()` - 16 edges
-7. `die()` - 16 edges
+5. `main()` - 16 edges
+6. `die()` - 16 edges
+7. `PROJECT_CONTEXT` - 16 edges
 8. `PLAN.md: Travel & Summit Tracker (working title)` - 16 edges
-9. `PROJECT_CONTEXT` - 15 edges
-10. `ringArea()` - 15 edges
+9. `dependencies` - 15 edges
+10. `PROJECT_CONTEXT` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Fix round 2 (Builder, checked by the CEO, 2026-11-30)` --references--> `previousFor()`  [INFERRED]
-  tickets/T-018-m1-legacy-area-ids.DONE.md → tool/geo/legacy_report.mjs
 - `Build notes (Builder)` --references--> `ringArea()`  [INFERRED]
   tickets/T-023-m1-map-screen-navigation.DONE.md → tool/geo/common.mjs
-- `Review verdict (Reviewer)` --references--> `previousFor()`  [INFERRED]
+- `Fix round 2 (Builder, checked by the CEO, 2026-11-30)` --references--> `previousFor()`  [INFERRED]
   tickets/T-018-m1-legacy-area-ids.DONE.md → tool/geo/legacy_report.mjs
 - `Plan (CEO, 2026-11-30; planner skipped: goal is clear; no phone needed)` --references--> `matchAreas()`  [INFERRED]
   tickets/T-018-m1-legacy-area-ids.DONE.md → tool/geo/legacy_ids.mjs
 - `Fix round (Builder, checked by the CEO, 2026-11-30)` --references--> `buildLegacy()`  [INFERRED]
   tickets/T-018-m1-legacy-area-ids.DONE.md → tool/geo/legacy_report.mjs
+- `Test report (Tester, 2026-11-30, no phone)` --references--> `recordSource()`  [INFERRED]
+  tickets/T-018-m1-legacy-area-ids.DONE.md → tool/geo/common.mjs
 
 ## Import Cycles
 - None detected.
 
-## Communities (210 total, 34 thin omitted)
+## Communities (213 total, 32 thin omitted)
 
 ### Community 0 - "T-025 m1-screens-restyle"
 Cohesion: 0.14
 Nodes (13): Acceptance criteria, Build notes (Builder), Design (Designer), Developer sign-off, Goal, Phase 1 build (Designer, 2026-12-04), Phase 2 build (Builder opus, 2026-12-04), Plan (Planner) (+5 more)
 
 ### Community 1 - "_harness.mjs"
-Cohesion: 0.14
-Nodes (23): as(), asCommit(), here, insertPlace(), isDenied(), makeDb(), migrationFiles(), migrationsDir (+15 more)
+Cohesion: 0.12
+Nodes (24): as(), asCommit(), here, insertPlace(), isDenied(), makeDb(), migrationFiles(), migrationsDir (+16 more)
 
 ### Community 2 - "timeline_importer.dart"
-Cohesion: 0.13
-Nodes (9): AndroidTimelineParser, parse, IosTimelineParser, parse, TimelineParser, bytes, _import, importTimelineFile (+1 more)
+Cohesion: 0.20
+Nodes (4): bytes, _import, importTimelineFile, json
 
 ### Community 3 - "round_map_button.dart"
 Cohesion: 0.22
@@ -265,7 +268,7 @@ Nodes (13): code, invalidJson, MalformedTimelineFile, message, TimelineImportExc
 
 ### Community 5 - "pubspec.yaml"
 Cohesion: 0.05
-Nodes (36): dependencies, crypto, drift, drift_flutter, flutter, google_sign_in, mapbox_maps_flutter, maplibre (+28 more)
+Nodes (38): dependencies, crypto, drift, drift_flutter, flutter, google_sign_in, image, image_picker (+30 more)
 
 ### Community 6 - "PLAN.md: Travel & Summit Tracker (working title)"
 Cohesion: 0.09
@@ -273,11 +276,11 @@ Nodes (22): 0. How to use this file, 10. Data, 11. Privacy, safety and release r
 
 ### Community 7 - "glass_sheet.dart"
 Cohesion: 0.03
-Nodes (51): _at, band, bandLimit, barrierColor, barrierDismissible, barrierLabel, build, builder (+43 more)
+Nodes (52): _at, band, bandLimit, barrierColor, barrierDismissible, barrierLabel, build, builder (+44 more)
 
 ### Community 8 - "models.dart"
-Cohesion: 0.09
-Nodes (20): UtcMsConverter, activities, Activity, end, endLat, endLng, lat, lng (+12 more)
+Cohesion: 0.10
+Nodes (19): activities, Activity, end, endLat, endLng, lat, lng, parse (+11 more)
 
 ### Community 9 - "glass_entrance.dart"
 Cohesion: 0.15
@@ -319,9 +322,9 @@ Nodes (10): Acceptance criteria, Build notes (Builder), Design (Designer), Devel
 Cohesion: 0.18
 Nodes (10): AppButton, AppButtonVariant, autofocus, build, fullWidth, icon, label, loading (+2 more)
 
-### Community 20 - "VoidCallback?"
-Cohesion: 0.29
-Nodes (3): BootstrapErrorView, build, onRetry
+### Community 20 - "../design/design.dart"
+Cohesion: 0.14
+Nodes (8): BackupBanner, build, entries, onBackUp, onNotNow, BootstrapErrorView, build, onRetry
 
 ### Community 21 - "gen_brn_voronoi.dart"
 Cohesion: 0.04
@@ -340,24 +343,24 @@ Cohesion: 0.15
 Nodes (12): Acceptance criteria, Build notes (Builder), Build notes (Builder, 2026-12-01), Design (Designer), Developer sign-off, Goal, Plan (CEO), Review verdict (Reviewer) (+4 more)
 
 ### Community 25 - "t022_shots_test.dart"
-Cohesion: 0.08
-Nodes (22): StatusSwatch, WorldPainter, DashedRing, _FrostPainter, _FakeMap, _FakeMap, _FakeGreenMap, _FakeMap (+14 more)
+Cohesion: 0.15
+Nodes (12): b, _controls, _key, main, paint, pumpAndSettle, pumpWidget, runAsync (+4 more)
 
 ### Community 26 - "app_db.dart"
 Cohesion: 0.05
 Nodes (58): _, actualTableName, _alias, aliasedName, allSchemaEntities, allTables, areaId, _areaIdMeta (+50 more)
 
 ### Community 27 - "t020_logic_test.dart"
-Cohesion: 0.06
-Nodes (29): main, main, main, _marks, call, calls, db, fails (+21 more)
+Cohesion: 0.07
+Nodes (26): MapTabView, main, main, main, deleteAll, main, _names, text (+18 more)
 
 ### Community 28 - "package:summit_tracker/design/design.dart"
-Cohesion: 0.06
-Nodes (26): NumeralBlock, main, main, _settings, _signIn, b, _key, main (+18 more)
+Cohesion: 0.05
+Nodes (33): NumeralBlock, main, _settings, _signIn, b, _key, main, paint (+25 more)
 
-### Community 29 - "T-012 m1-private-photos"
-Cohesion: 0.20
-Nodes (9): Acceptance criteria, Build notes (Builder), Design (Designer), Developer sign-off, Goal, Plan (Planner), Review verdict (Reviewer), T-012 m1-private-photos (+1 more)
+### Community 29 - "photo_gallery.dart"
+Cohesion: 0.05
+Nodes (38): _add, autofocus, big, build, busy, color, confirmPhotoDelete, createState (+30 more)
 
 ### Community 30 - "T-013 m1-export-and-delete"
 Cohesion: 0.20
@@ -373,7 +376,7 @@ Nodes (9): Acceptance criteria, Build notes (Builder), Design (Designer), Develo
 
 ### Community 33 - "country_sheet.dart"
 Cohesion: 0.07
-Nodes (25): build, CountrySheetView, _CountrySheetViewState, createState, DetailsCallback, dispose, icon, iso3 (+17 more)
+Nodes (26): build, CountrySheetView, _CountrySheetViewState, createState, DetailsCallback, dispose, icon, iso3 (+18 more)
 
 ### Community 34 - "UI craft"
 Cohesion: 0.25
@@ -384,20 +387,20 @@ Cohesion: 0.10
 Nodes (19): best, cases, _country, decodeAreas, dx, _edgeDist, _eps, files (+11 more)
 
 ### Community 36 - "main.dart"
-Cohesion: 0.06
-Nodes (17): _boot, build, createState, dispose, _fontLicences, _greenPath, home, initState (+9 more)
+Cohesion: 0.05
+Nodes (25): AppScope, of, services, updateShouldNotify, AppServices, MapSession, MapChrome, GlassAppear (+17 more)
 
 ### Community 37 - "glass_banner.dart"
-Cohesion: 0.09
-Nodes (14): action, build, closeLabel, footer, GlassBanner, onClose, actions, body (+6 more)
+Cohesion: 0.12
+Nodes (11): action, build, closeLabel, footer, GlassBanner, onClose, actions, body (+3 more)
 
 ### Community 38 - "glass_tokens.dart"
 Cohesion: 0.02
 Nodes (122): airplaneTilt, arrowLeft, arrowsClockwise, arrowUpRight, base, been, bg, bgRaised (+114 more)
 
 ### Community 39 - "common.mjs"
-Cohesion: 0.24
-Nodes (18): loadLand(), ASSETS, die(), download(), HOSTS, parseJson(), RAW, recordSource() (+10 more)
+Cohesion: 0.21
+Nodes (20): Review verdict (Reviewer), areaId(), ASSETS, die(), download(), fnv1a(), HOSTS, parseJson() (+12 more)
 
 ### Community 40 - "format_detector.dart"
 Cohesion: 0.40
@@ -416,12 +419,12 @@ Cohesion: 0.08
 Nodes (18): build, _cache, centers, child, dotMaxSide, _Key, paint, _Panel (+10 more)
 
 ### Community 46 - "fakes.dart"
-Cohesion: 0.08
-Nodes (22): build, calls, clear, dispose, disposed, err, error, failWith (+14 more)
+Cohesion: 0.06
+Nodes (32): add, broken, build, calls, clear, delete, dispose, disposed (+24 more)
 
 ### Community 52 - "list_row.dart"
-Cohesion: 0.20
-Nodes (9): build, icon, iconColor, ListRow, onTap, semantics, subtitle, title (+1 more)
+Cohesion: 0.11
+Nodes (15): AppScaffold, background, backLabel, body, build, title, build, icon (+7 more)
 
 ### Community 60 - "natural_edges.dart"
 Cohesion: 0.06
@@ -455,16 +458,16 @@ Nodes (41): addPatternImages, been, c, _clampGeometry, _clampRing, _codeFilter, 
 Cohesion: 0.20
 Nodes (9): Acceptance criteria, Build notes (Builder), Design (Designer), Developer sign-off, Goal, Plan (Planner), Review verdict (Reviewer), T-008 m1-database-and-access-rules (+1 more)
 
-### Community 68 - "String"
-Cohesion: 0.25
-Nodes (5): build, caption, style, tail, String
+### Community 68 - "photo_store.dart"
+Cohesion: 0.09
+Nodes (22): add, caption, createdAt, delete, height, kind, limit, limits (+14 more)
 
 ### Community 69 - "tests/package.json"
 Cohesion: 0.25
 Nodes (8): @electric-sql/pglite, devDependencies, @electric-sql/pglite@^0.3.0, name, private, scripts, test, type
 
 ### Community 70 - "supabase_backend.dart"
-Cohesion: 0.06
+Cohesion: 0.07
 Nodes (25): _auth, bindUser, _bound, _client, _cols, currentUserId, email, _google (+17 more)
 
 ### Community 71 - "natural_edges_test.dart"
@@ -480,7 +483,7 @@ Cohesion: 0.17
 Nodes (11): Acceptance criteria, Build notes (Builder), Choice (CEO, from developer's Mapbox Account usage page, 2026-11-29; screenshot from the developer, not a link), Design (Designer, wrote UI code), Design fixes (Designer, after test round 2), Developer sign-off, Goal, Plan (Planner) (+3 more)
 
 ### Community 75 - "voronoi.dart"
-Cohesion: 0.18
+Cohesion: 0.12
 Nodes (10): Ring, box, out, pad, seen, uniq, voronoiAreas, voronoiAreasIn (+2 more)
 
 ### Community 76 - "schema_v1.dart"
@@ -492,12 +495,12 @@ Cohesion: 0.11
 Nodes (17): Acceptance criteria, Build notes (Builder), Build notes (Builder, 2026-12-01), Design (Designer), Developer sign-off, Failing tests (Tester, tests first, 2026-12-01), Fix round 2 (Builder, checked by the CEO, 2026-12-01), Fix round (Builder, checked by the CEO, 2026-12-01) (+9 more)
 
 ### Community 80 - "t021_logic_test.dart"
-Cohesion: 0.10
-Nodes (18): ShareCard, ShareView, main, _tinyShapes, waitFor, watchStatuses, _card, _cardText (+10 more)
+Cohesion: 0.07
+Nodes (26): ShareCard, ShareView, main, _shots, main, _tinyShapes, waitFor, watchStatuses (+18 more)
 
 ### Community 81 - "map_tab.dart"
-Cohesion: 0.07
-Nodes (23): _account, _backupEntries, _backupSeq, build, _checkBackup, _chooseMap, createState, didChangeDependencies (+15 more)
+Cohesion: 0.06
+Nodes (25): _account, _backupEntries, _backupSeq, build, _checkBackup, _chooseMap, createState, didChangeDependencies (+17 more)
 
 ### Community 82 - "Wayfinder"
 Cohesion: 0.15
@@ -512,20 +515,20 @@ Cohesion: 0.04
 Nodes (47): alwaysNeedsCompositing, appear, attach, backdropKey, bend, blur, build, by (+39 more)
 
 ### Community 85 - "geo_assets_test.dart"
-Cohesion: 0.10
-Nodes (16): _asset, best, _distance, j, main, _neCountry, ring, _sources (+8 more)
+Cohesion: 0.22
+Nodes (8): _asset, best, _distance, j, main, _neCountry, ring, _sources
 
 ### Community 86 - "polygon_math.dart"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (6): inside, pointInPolygon, pointInRing, polygonArea, ringSignedArea, s
 
 ### Community 87 - "static const"
 Cohesion: 0.25
 Nodes (3): databaseForVersion, GeneratedHelper, versions
 
-### Community 88 - "glass_toggle.dart"
-Cohesion: 0.29
-Nodes (5): build, GlassToggle, label, onChanged, value
+### Community 88 - "t023_shots_test.dart"
+Cohesion: 0.09
+Nodes (20): StatusSwatch, WorldPainter, DashedRing, _FrostPainter, _FakeMap, b, _FakeMap, _key (+12 more)
 
 ### Community 89 - "geo_types.dart"
 Cohesion: 0.29
@@ -537,7 +540,7 @@ Nodes (23): areaId, continent, countryId, countsByDefault, createdAt, deletedAt,
 
 ### Community 91 - "map_session.dart"
 Cohesion: 0.07
-Nodes (23): active, _attach, dispose, _disposed, _error, flat, focus, _forwardError (+15 more)
+Nodes (24): active, _attach, dispose, _disposed, _error, flat, focus, _forwardError (+16 more)
 
 ### Community 92 - "gen_timeline_fixture.dart"
 Cohesion: 0.29
@@ -555,9 +558,9 @@ Nodes (6): Decisions so far, Destination, Map: <effort title>, Not yet specified
 Cohesion: 0.07
 Nodes (25): app, closeDb, done, expectLater, expectTargets, fakeSearch, h, host (+17 more)
 
-### Community 96 - "MapProbe"
-Cohesion: 0.50
-Nodes (4): MapProbe, MapboxProbe, MapLibreProbe, FakeProbe
+### Community 96 - "map_probe.dart"
+Cohesion: 0.13
+Nodes (12): build, dispose, error, focus, MapProbe, onCountryTap, setProjection, setStatuses (+4 more)
 
 ### Community 97 - "@visibleForTesting"
 Cohesion: 0.40
@@ -565,11 +568,11 @@ Nodes (4): mapboxTintOpacity, setMapError, glassPaintedRect, glassRouteMoving
 
 ### Community 98 - "account_views.dart"
 Cohesion: 0.07
-Nodes (30): askOwnerMismatch, AuthErrorText, build, busy, changes, confirmSignOut, createState, didUpdateWidget (+22 more)
+Nodes (28): askOwnerMismatch, AuthErrorText, build, busy, changes, confirmSignOut, createState, didUpdateWidget (+20 more)
 
 ### Community 99 - "area_view_controller.dart"
-Cohesion: 0.09
-Nodes (17): approximate, AreaLoadStats, AreaTap, count, loadStats, name, onAreaTap, setAreaStatus (+9 more)
+Cohesion: 0.13
+Nodes (11): approximate, AreaLoadStats, AreaTap, AreaViewController, count, loadStats, name, onAreaTap (+3 more)
 
 ### Community 100 - "hatch_tile.dart"
 Cohesion: 0.12
@@ -580,60 +583,60 @@ Cohesion: 0.06
 Nodes (30): _changes, _Clock, currentUserId, db, failAfterNextWrite, meta, now, offline (+22 more)
 
 ### Community 103 - "t023_views_test.dart"
-Cohesion: 0.12
-Nodes (8): main, _app, _dim, main, _phone, _shell, _tab, main
+Cohesion: 0.14
+Nodes (7): main, _app, _dim, main, _phone, _shell, _tab
 
-### Community 104 - "helpers.dart"
-Cohesion: 0.09
-Nodes (16): MapTabView, deleteAll, main, _names, text, watchStats, main, _shots (+8 more)
+### Community 104 - "photo_codec_test.dart"
+Cohesion: 0.11
+Nodes (18): body, exifApp1, fromList, gradient, i, im, j, jpegWithExif (+10 more)
 
-### Community 105 - "legacy_report.mjs"
-Cohesion: 0.26
-Nodes (11): entry, { legacy_ids, report }, name, srcFile, loadPrevious(), prefixOf(), previousAssetAreas(), previousFor() (+3 more)
+### Community 105 - "supabase_photo_store.dart"
+Cohesion: 0.11
+Nodes (13): add, _bucket, _client, _cols, delete, _jpeg, limits, list (+5 more)
 
 ### Community 106 - "sync_controller.dart"
 Cohesion: 0.07
 Nodes (24): _again, auth, didChangeAppLifecycleState, dispose, email, _fails, _kick, _loop (+16 more)
 
 ### Community 107 - "T-018 m1-legacy-area-ids"
-Cohesion: 0.13
-Nodes (20): Acceptance criteria, Build notes (Builder), Build notes (Builder, 2026-11-30), Design (Designer), Developer sign-off, Failing tests (Tester, tests first, 2026-11-30), Fix round 2 (Builder, checked by the CEO, 2026-11-30), Fix round (Builder, checked by the CEO, 2026-11-30) (+12 more)
-
-### Community 108 - "package:material_ui/material_ui.dart"
 Cohesion: 0.10
-Nodes (14): AppScope, of, services, updateShouldNotify, MapChrome, GlassAppear, main, wrap (+6 more)
+Nodes (31): Acceptance criteria, Build notes (Builder), Build notes (Builder, 2026-11-30), Design (Designer), Developer sign-off, Failing tests (Tester, tests first, 2026-11-30), Fix round 2 (Builder, checked by the CEO, 2026-11-30), Fix round (Builder, checked by the CEO, 2026-11-30) (+23 more)
+
+### Community 108 - "photo_codec.dart"
+Cohesion: 0.11
+Nodes (12): baked, decoded, _fit, full, _fullEdge, fullJpg, height, long (+4 more)
 
 ### Community 109 - "clip_adm2.mjs"
-Cohesion: 0.16
-Nodes (26): Review verdict (Reviewer), assetRe, bboxOf(), clipAndFill(), close(), hits(), iso, key() (+18 more)
+Cohesion: 0.13
+Nodes (27): assetRe, bboxOf(), clipAndFill(), close(), hits(), iso, key(), loadDistricts() (+19 more)
 
 ### Community 110 - "T-005 m0-3d-route"
 Cohesion: 0.10
 Nodes (19): Acceptance criteria, Build notes (Builder), Build notes (Builder, 2026-11-30), Build notes round 2 (Builder, after device FAIL, 2026-11-30), Design (Designer), Design (Designer, wrote UI code, 2026-11-30), Design fix (Designer, 2026-11-30): async routes list, Design fix round 4 (Designer, 2026-12-01) (+11 more)
 
 ### Community 111 - "legacy_report.test.mjs"
-Cohesion: 0.09
-Nodes (10): svg, [svgPath, prefix, ...sizes], steps, [platform, out = '.shots', name = 'screen'], PY, [url, out = '.shots', name = 'page'], area(), repoSrc (+2 more)
+Cohesion: 0.07
+Nodes (13): svg, [svgPath, prefix, ...sizes], steps, [platform, out = '.shots', name = 'screen'], PY, [url, out = '.shots', name = 'page'], root, SKIP (+5 more)
 
 ### Community 112 - "MAP.md"
 Cohesion: 0.08
 Nodes (18): Answer, Question, Answer, Question, Answer, Question, Answer, Question (+10 more)
 
 ### Community 113 - "geo/package.json"
-Cohesion: 0.21
-Nodes (9): polygon-clipping, bbox(), overlapPairs(), polyArea(), description, devDependencies, polygon-clipping@^0.15.7, name (+1 more)
+Cohesion: 0.33
+Nodes (6): polygon-clipping, description, devDependencies, polygon-clipping@^0.15.7, name, private
 
 ### Community 114 - "settings_tab.dart"
 Cohesion: 0.09
 Nodes (16): build, _bulkAdd, _bulkOpen, createState, _view, _deleteAll, _deleting, didChangeDependencies (+8 more)
 
 ### Community 115 - "sync_service_test.dart"
-Cohesion: 0.10
-Nodes (17): AreaFormatException, AuthFailure, SessionChanged, SyncOffline, OwnerMismatch, bindUser, bound, main (+9 more)
+Cohesion: 0.11
+Nodes (15): SessionChanged, OwnerMismatch, main, bindUser, bound, main, uA, uB (+7 more)
 
 ### Community 116 - "sign_in_flow.dart"
-Cohesion: 0.10
-Nodes (14): SignInAction, afterSignIn, authErrorText, build, _busy, confirmAndSignOut, controller, createState (+6 more)
+Cohesion: 0.11
+Nodes (13): SignInAction, afterSignIn, authErrorText, build, _busy, confirmAndSignOut, controller, createState (+5 more)
 
 ### Community 117 - "quick_pick_screen.dart"
 Cohesion: 0.09
@@ -648,12 +651,12 @@ Cohesion: 0.11
 Nodes (18): clear, clearArea, deleteAll, dirtyAreaMarks, dirtyRows, exportJson, list, markSynced (+10 more)
 
 ### Community 120 - "guest_test.dart"
-Cohesion: 0.09
-Nodes (16): DriftPlacesRepository, GuestService, main, _SlowRepo, db, fill, guest, main (+8 more)
+Cohesion: 0.12
+Nodes (13): AppDb, DriftPlacesRepository, GuestService, _SlowRepo, db, fill, guest, main (+5 more)
 
 ### Community 121 - "guest.dart"
-Cohesion: 0.15
-Nodes (8): CountriesRef, load, _db, dismissBackupPrompt, _get, guestId, _set, shouldPromptBackup
+Cohesion: 0.20
+Nodes (6): _db, dismissBackupPrompt, _get, guestId, _set, shouldPromptBackup
 
 ### Community 122 - "Table"
 Cohesion: 0.24
@@ -664,8 +667,8 @@ Cohesion: 0.29
 Nodes (8): AreaMark, AreaMarksCompanion, CountriesCompanion, Country, MetaCompanion, MetaEntry, Place, PlacesCompanion
 
 ### Community 124 - "dart:async"
-Cohesion: 0.10
-Nodes (16): authErrorFromCode, AuthErrorKind, AuthService, currentUserId, kind, mapAuthError, onAuthChange, signInEmail (+8 more)
+Cohesion: 0.13
+Nodes (13): authErrorFromCode, AuthErrorKind, AuthService, currentUserId, kind, mapAuthError, onAuthChange, signInEmail (+5 more)
 
 ### Community 125 - "t021_main_wiring_test.dart"
 Cohesion: 0.13
@@ -684,12 +687,12 @@ Cohesion: 0.10
 Nodes (15): build, createState, didChangeDependencies, dispose, _error, _onError, _share, _shareOpen (+7 more)
 
 ### Community 129 - "t025_shots_test.dart"
-Cohesion: 0.09
-Nodes (18): build, createState, main, n, small, b, _key, main (+10 more)
+Cohesion: 0.07
+Nodes (22): build, createState, main, n, small, drag, main, pump (+14 more)
 
 ### Community 130 - "t011_wiring_test.dart"
-Cohesion: 0.10
-Nodes (18): RemoteStore, UserBound, SupabaseRemoteStore, c, close, db, _email, fail (+10 more)
+Cohesion: 0.11
+Nodes (16): _Auth, c, close, db, _email, fail, main, open (+8 more)
 
 ### Community 131 - "map_tab_view.dart"
 Cohesion: 0.07
@@ -700,44 +703,44 @@ Cohesion: 0.17
 Nodes (11): _accents, CountryHit, fold, hits, lower, out, _plain, q (+3 more)
 
 ### Community 133 - "stats_tab_view.dart"
-Cohesion: 0.11
-Nodes (17): build, continents, countries, error, _Figure, i, includeTerritories, index (+9 more)
+Cohesion: 0.08
+Nodes (22): build, continents, countries, error, _Figure, i, includeTerritories, index (+14 more)
 
 ### Community 134 - "pill_chip.dart"
 Cohesion: 0.20
 Nodes (9): build, compact, count, icon, iconColor, label, onTap, PillChip (+1 more)
 
 ### Community 135 - "State"
-Cohesion: 0.18
-Nodes (14): SignInHost, _SignInHostState, _MessageBanner, _MessageBannerState, BottomPill, _BottomPillState, GlassEntrance, _GlassEntranceState (+6 more)
+Cohesion: 0.13
+Nodes (20): SignInView, _SignInViewState, SignInHost, _SignInHostState, _MessageBanner, _MessageBannerState, BottomPill, _BottomPillState (+12 more)
 
 ### Community 136 - "bootstrap.dart"
-Cohesion: 0.11
-Nodes (14): account, AppServices, auth, bootstrap, centers, centersAsset, client, countriesAsset (+6 more)
+Cohesion: 0.10
+Nodes (14): account, auth, bootstrap, centers, centersAsset, client, countriesAsset, countryNames (+6 more)
 
 ### Community 137 - "sync_service.dart"
 Cohesion: 0.10
 Nodes (19): _apply, _checkSession, _claim, clearLocal, cursorKey, _db, _get, hasUnsynced (+11 more)
 
 ### Community 138 - "tokens/glass_tokens.dart"
-Cohesion: 0.29
-Nodes (4): build, offlineLabel, online, StatusDot
+Cohesion: 0.17
+Nodes (8): build, offlineLabel, online, StatusDot, base, buildTheme, copyWith, textTheme
 
 ### Community 139 - "settings_service.dart"
-Cohesion: 0.13
-Nodes (10): async, _db, _get, _set, setIncludeTerritories, setMapLook, setQuickPickDone, SettingsService (+2 more)
+Cohesion: 0.17
+Nodes (9): async, _db, _get, _set, setIncludeTerritories, setMapLook, setQuickPickDone, SettingsService (+1 more)
 
 ### Community 140 - "country_sheet_rules.dart"
 Cohesion: 0.20
 Nodes (9): bad, max, maxNotes, maxVisits, minYear, notesCounterAt, t, y (+1 more)
 
-### Community 141 - "dart:typed_data"
-Cohesion: 0.12
-Nodes (11): fromList, parseWorldShapes, _ring, root, WorldShapes, _asset, main, _style (+3 more)
+### Community 141 - "package:flutter_test/flutter_test.dart"
+Cohesion: 0.10
+Nodes (9): main, _asset, main, _style, main, verifier, _check, main (+1 more)
 
 ### Community 142 - "quick_pick_page.dart"
-Cohesion: 0.09
-Nodes (19): build, busy, existing, _LockedRow, onDone, onSkip, onTap, onToggle (+11 more)
+Cohesion: 0.11
+Nodes (17): build, busy, existing, _LockedRow, onDone, onSkip, onTap, onToggle (+9 more)
 
 ### Community 143 - "T-020 m1-search-stats-settings"
 Cohesion: 0.20
@@ -756,16 +759,16 @@ Cohesion: 0.08
 Nodes (22): boundary, build, _busy, captureCard, _centers, createState, didChangeDependencies, _error (+14 more)
 
 ### Community 147 - "settings_tab_view.dart"
-Cohesion: 0.09
-Nodes (21): SyncStatus, _account, accountEmail, build, confirmDeleteAll, deleting, false, includeTerritories (+13 more)
+Cohesion: 0.08
+Nodes (23): SyncStatus, _account, accountEmail, build, confirmDeleteAll, deleting, false, includeTerritories (+15 more)
 
 ### Community 149 - "bottom_pill.dart"
 Cohesion: 0.14
 Nodes (12): build, createState, defaultTabs, didUpdateWidget, dispose, height, heightOf, index (+4 more)
 
 ### Community 150 - "t022_shots_test.dart"
-Cohesion: 0.10
-Nodes (9): gallery, main, wrap, _controls, fadeAbove, main, openDialog, transformAbove (+1 more)
+Cohesion: 0.07
+Nodes (18): main, main, wrap, gallery, main, wrap, bases, contrastRatio (+10 more)
 
 ### Community 151 - "geo_parse.dart"
 Cohesion: 0.12
@@ -776,23 +779,23 @@ Cohesion: 0.13
 Nodes (13): autofocus, build, child, createState, _down, label, onTap, Press (+5 more)
 
 ### Community 153 - "country_edit.dart"
-Cohesion: 0.11
-Nodes (15): clear, CountryEdit, details, iso3, _notes, _queue, _repo, _run (+7 more)
+Cohesion: 0.13
+Nodes (11): clear, CountryEdit, details, iso3, _notes, _queue, _repo, _run (+3 more)
 
 ### Community 154 - "PROJECT_CONTEXT"
 Cohesion: 0.12
 Nodes (16): Changelog (latest 10 only), Conventions, Decisions (settled in grilling), Deferred Recommendations, Design references, Design system, External steps (developer does), Goal (+8 more)
 
-### Community 155 - "t027_shots_test.dart"
-Cohesion: 0.12
-Nodes (16): _all, b, _box, _key, main, _map, _marks, paint (+8 more)
+### Community 155 - "photo_adder_test.dart"
+Cohesion: 0.14
+Nodes (11): PhotoStore, SupabasePhotoStore, FakePhotoStore, main, mustNotPrepare, okPrepare, pickNone, pickOne (+3 more)
 
 ### Community 156 - "remote_store.dart"
-Cohesion: 0.12
-Nodes (14): bindUser, countryId, createdAt, deletedAt, id, notes, pullSince, RemotePlace (+6 more)
+Cohesion: 0.11
+Nodes (18): bindUser, countryId, createdAt, deletedAt, id, notes, pullSince, RemotePlace (+10 more)
 
 ### Community 157 - "t022_glass_bench_main.dart"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (12): _Bench, _BenchState, build, createState, dispose, loadGlass, main, _map (+4 more)
 
 ### Community 158 - "D-004 Dark liquid-glass design system (spec)"
@@ -800,11 +803,11 @@ Cohesion: 0.14
 Nodes (13): 10. Fallback, 11. Measured (S24+, profile, 5 s map pan per view, ms), 12. Open for the build, 1. Palette, 2. Status (never colour alone), 3. Type (Outfit, OFL, static 200/300/400/500, ~191 KB), 4. Spacing, radius, lines, 5. Icons (+5 more)
 
 ### Community 159 - "share_page.dart"
-Cohesion: 0.12
-Nodes (11): build, busy, captureKey, card, defaultShown, error, _noToggle, onShare (+3 more)
+Cohesion: 0.08
+Nodes (16): build, busy, captureKey, card, defaultShown, error, _noToggle, onShare (+8 more)
 
 ### Community 160 - "list_row.dart"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (7): all, color0, icon, of, pattern, StatusPattern, StatusStyle
 
 ### Community 161 - "T-024 m1-green-map"
@@ -845,7 +848,7 @@ Nodes (9): Acceptance criteria, Build notes (Builder), Design (Designer), Develo
 
 ### Community 170 - "StatelessWidget"
 Cohesion: 0.06
-Nodes (32): _Or, _StepButton, MapLook, build, failedText, GreenPrep, icon, live (+24 more)
+Nodes (36): _Or, _StepButton, build, failedText, GreenPrep, icon, live, look (+28 more)
 
 ### Community 171 - "quick_pick_logic.dart"
 Cohesion: 0.22
@@ -856,8 +859,8 @@ Cohesion: 0.20
 Nodes (9): Acceptance criteria, Build notes (Builder), Design (Designer), Developer sign-off, Goal, Plan (Planner), Review verdict (Reviewer), T-029 m1-lived-as-been-no-dots (+1 more)
 
 ### Community 173 - "t024_shots_test.dart"
-Cohesion: 0.07
-Nodes (27): _globe, _green, main, pumpSheet, _simple, b, _key, main (+19 more)
+Cohesion: 0.11
+Nodes (16): _globe, _green, main, pumpSheet, _simple, b, _home, _key (+8 more)
 
 ### Community 174 - "T-030 m1-sheet-drag"
 Cohesion: 0.20
@@ -868,16 +871,20 @@ Cohesion: 0.22
 Nodes (7): build, disc, heading, label, paint, shouldRepaint, TripMarker
 
 ### Community 176 - "dart:convert"
-Cohesion: 0.10
-Nodes (14): features, main, prepared, raw, rings, _features, json, main (+6 more)
-
-### Community 177 - "t028_shots_test.dart"
 Cohesion: 0.15
-Nodes (12): b, home, _key, main, pumpAndSettle, pumpWidget, _repeatView, runAsync (+4 more)
+Nodes (9): features, main, prepared, raw, rings, _features, json, main (+1 more)
+
+### Community 177 - "t024_map_tab_test.dart"
+Cohesion: 0.15
+Nodes (12): call, calls, db, fails, main, openSheet, pick, _Prep (+4 more)
+
+### Community 179 - "photo_gallery_flow_test.dart"
+Cohesion: 0.20
+Nodes (6): brokenStore, main, pumpAndSettle, pumpGallery, pumpWidget, s
 
 ### Community 185 - "package:flutter/services.dart"
-Cohesion: 0.17
-Nodes (7): areaCredit, areaCreditFrom, areaCreditText, base, buildTheme, copyWith, textTheme
+Cohesion: 0.33
+Nodes (3): areaCredit, areaCreditFrom, areaCreditText
 
 ### Community 186 - "area_layer.dart"
 Cohesion: 0.17
@@ -891,81 +898,97 @@ Nodes (11): _area, areaFormatVersion, decodeAreas, encodeAreas, extra, fromList,
 Cohesion: 0.20
 Nodes (9): Acceptance criteria, Build notes (Builder), Design (Designer), Developer sign-off, Goal, Plan (Planner), Review verdict (Reviewer), T-011 m1-sign-in-and-sync (+1 more)
 
-### Community 189 - "Widget?"
-Cohesion: 0.25
-Nodes (6): AppScaffold, background, backLabel, body, build, title
+### Community 189 - "ios_parser.dart"
+Cohesion: 0.27
+Nodes (5): AndroidTimelineParser, parse, IosTimelineParser, parse, TimelineParser
+
+### Community 190 - "T-012 m1-private-photos"
+Cohesion: 0.20
+Nodes (9): Acceptance criteria, Build notes (Builder), Design (Designer), Developer sign-off, Goal, Plan (Planner), Review verdict (Reviewer), T-012 m1-private-photos (+1 more)
 
 ### Community 191 - "Map"
-Cohesion: 0.29
-Nodes (5): edit, main, scenarios, status, uid
+Cohesion: 0.15
+Nodes (9): byId, count, main, rows, edit, main, scenarios, status (+1 more)
 
 ### Community 192 - "Nightly cleanup 2026-12-04"
 Cohesion: 0.29
 Nodes (6): Checked, no slop found, Counts, Fixes applied, How to take the fixes, Needs the developer, Nightly cleanup 2026-12-04
 
-### Community 193 - "no_privileged_key.test.mjs"
-Cohesion: 0.33
-Nodes (3): root, SKIP, walk()
+### Community 193 - "package:flutter/foundation.dart"
+Cohesion: 0.22
+Nodes (4): makePhotoAdder, PhotoPrepare, _prep, prepare
 
 ### Community 194 - "CEO intake (Phase 0)"
 Cohesion: 0.40
 Nodes (4): CEO intake (Phase 0), External steps (stop list), Phase 0: Intake and grilling, When to use wayfinder
 
-### Community 218 - "dart:async"
+### Community 197 - "press.dart"
 Cohesion: 0.29
+Nodes (3): build, onOut, ZoomCapsule
+
+### Community 198 - "PlaceStatus"
+Cohesion: 0.33
+Nodes (3): PlaceStatusConverter, UtcMsConverter, PlaceStatus
+
+### Community 199 - "legacy_ids_test.dart"
+Cohesion: 0.33
+Nodes (4): files, main, newest, withLegacy
+
+### Community 201 - "PlacesRepository"
+Cohesion: 0.50
+Nodes (4): PlacesRepository, FakeRepo, _FailRepo, _FailRepo
+
+### Community 218 - "dart:async"
+Cohesion: 0.33
 Nodes (3): main, pct, raster
 
-### Community 219 - "geo_fixtures.dart"
-Cohesion: 0.29
-Nodes (6): grid, lShape, lSites, rect, square, totalArea
+### Community 219 - "package:summit_tracker/geo/geo.dart"
+Cohesion: 0.11
+Nodes (14): AreaFormatException, gz, main, sample, grid, lShape, lSites, rect (+6 more)
 
 ### Community 221 - "green_tiles.dart"
 Cohesion: 0.11
 Nodes (17): base, _copy, ensureGreenTiles, f, greenStyle, greenTilesAsset, greenTilesBytes, greenTilesFile (+9 more)
 
-### Community 222 - "t026_share_card_test.dart"
-Cohesion: 0.08
-Nodes (19): _box, go, handCard, handShapes, handStatuses, main, pump, pumpWidget (+11 more)
+### Community 222 - "t027_shots_test.dart"
+Cohesion: 0.05
+Nodes (40): fromList, parseWorldShapes, _ring, root, WorldShapes, _box, go, handCard (+32 more)
 
 ### Community 243 - "country_search_page.dart"
 Cohesion: 0.22
 Nodes (8): build, CountrySearchPage, _CountrySearchPageState, createState, _pick, _picked, pushCountrySearch, _query
 
 ### Community 245 - "data_helpers.dart"
-Cohesion: 0.20
-Nodes (9): continents, db, fullFixture, jsonEncode, memDb, row, rows, smallFixture (+1 more)
+Cohesion: 0.11
+Nodes (14): CountriesRef, load, CountryCenter, parseCountryCenters, root, continents, db, fullFixture (+6 more)
 
-### Community 246 - "country_centers.dart"
-Cohesion: 0.50
-Nodes (3): CountryCenter, parseCountryCenters, root
-
-### Community 247 - "design/design.dart"
-Cohesion: 0.14
-Nodes (10): BackupBanner, build, entries, onBackUp, onNotNow, build, creditBody, CreditsSheetView (+2 more)
+### Community 247 - "return"
+Cohesion: 0.25
+Nodes (5): build, creditBody, CreditsSheetView, showCreditsSheet, t
 
 ### Community 251 - "Green map tiles (T-024)"
 Cohesion: 0.33
 Nodes (5): Device check, Green map tiles (T-024), Inputs, Steps, Tool versions
 
 ## Knowledge Gaps
-- **1827 isolated node(s):** `AuthErrorText`, `wrongCredentials`, `emailInUse`, `weakPassword`, `offline` (+1822 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2661 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1952 isolated node(s):** `countriesAsset`, `centersAsset`, `db`, `repo`, `guest` (+1947 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2808 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `String` connect `String` to `stats_tab.dart`, `map_tab_view.dart`, `stats_tab_view.dart`, `pill_chip.dart`, `glass_sheet.dart`, `app_text_field.dart`, `share_flow.dart`, `settings_tab_view.dart`, `gen_brn_voronoi.dart`, `press.dart`, `country_edit.dart`, `app_db.dart`, `remote_store.dart`, `share_page.dart`, `country_sheet.dart`, `main.dart`, `list_row.dart`, `Widget?`, `maplibre_probe.dart`, `supabase_backend.dart`, `schema_v1.dart`, `glass_card.dart`, `account_views.dart`, `sync_fakes.dart`, `sign_in_flow.dart`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **What connects `AuthErrorText`, `wrongCredentials`, `emailInUse` to the rest of the system?**
-  _1827 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `String` connect `stats_tab_view.dart` to `stats_tab.dart`, `map_tab_view.dart`, `pill_chip.dart`, `glass_sheet.dart`, `app_text_field.dart`, `share_flow.dart`, `settings_tab_view.dart`, `gen_brn_voronoi.dart`, `press.dart`, `country_edit.dart`, `app_db.dart`, `remote_store.dart`, `photo_gallery.dart`, `share_page.dart`, `country_sheet.dart`, `main.dart`, `list_row.dart`, `maplibre_probe.dart`, `photo_store.dart`, `supabase_backend.dart`, `schema_v1.dart`, `glass_card.dart`, `account_views.dart`, `sync_fakes.dart`, `sign_in_flow.dart`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **What connects `countriesAsset`, `centersAsset`, `db` to the rest of the system?**
+  _1952 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `T-025 m1-screens-restyle` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
-- **Why does `AppDb` connect `settings_service.dart` to `t011_wiring_test.dart`, `sync_fakes.dart`, `bootstrap.dart`, `sync_service.dart`, `drift_places_repository.dart`, `guest_test.dart`, `guest.dart`, `app_db.dart`, `t020_logic_test.dart`?**
+- **Why does `AppDb` connect `guest_test.dart` to `t011_wiring_test.dart`, `sync_fakes.dart`, `bootstrap.dart`, `sync_service.dart`, `settings_service.dart`, `t024_map_tab_test.dart`, `drift_places_repository.dart`, `guest.dart`, `app_db.dart`?**
   _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Should `_harness.mjs` be split into smaller, more focused modules?**
-  _Cohesion score 0.13513513513513514 - nodes in this community are weakly interconnected._
-- **Why does `PlaceStatus` connect `quick_pick_page.dart` to `country_sheet.dart`, `share_card.dart`, `country_edit.dart`, `app_db.dart`, `remote_store.dart`?**
+  _Cohesion score 0.11627906976744186 - nodes in this community are weakly interconnected._
+- **Why does `PlacesRepository` connect `PlacesRepository` to `bootstrap.dart`, `sync_service.dart`, `sync_controller.dart`, `places_repository.dart`, `guest_test.dart`, `country_edit.dart`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
-- **Should `timeline_importer.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.12987012987012986 - nodes in this community are weakly interconnected._
+- **Should `timeline_test.dart` be split into smaller, more focused modules?**
+  _Cohesion score 0.14705882352941177 - nodes in this community are weakly interconnected._

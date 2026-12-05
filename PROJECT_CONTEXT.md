@@ -4,8 +4,8 @@
 
 ## Current
 - Milestone: M1 (MVP = M0 + M1). M0 done (gate not met, accepted D18). Glass redesign done.
-- Ticket: tickets/T-012-m1-private-photos.md
-- Next: T-013 (export + account deletion), T-014 (beta APK, last)
+- Ticket: tickets/T-013-m1-export-and-delete.md
+- Next: T-014 (beta APK, last)
 
 ## Goal
 Android app "Jathra" (id `com.jathra.app`; Dart package `summit_tracker`): colour a world map, log countries/mountains, photos, trips, friends. Free; Premium later.
@@ -20,13 +20,14 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 
 ## Commands
 - Test: `flutter test` | DB tests: `npm --prefix supabase/tests test` (PGlite)
-- Lint: `flutter analyze` | Build: `flutter build apk --debug` (~4 min first)
+- Lint: `flutter analyze` | Build: `flutter build apk --debug` (~4 min first; device: add `--dart-define-from-file=env.local.json`, else no Supabase/account)
 - Gate: `node scripts/check.mjs` exits 2 here: run the three above.
 - Screenshot: `node scripts/shot-device.mjs android .shots <name>` (540 px; `SHOT_FULL=1` for small text)
 - drift codegen: `dart run build_runner build --delete-conflicting-outputs` (commit `*.g.dart`, `drift_schemas/`). Countries: `node scripts/build_countries.mjs`. Geo: `node --test tool/geo/*.test.mjs`.
 
 ## Contracts (active)
-- Supabase: 3 migrations live (T-008). Keys in env.local.json (git-ignored): SUPABASE_URL, SUPABASE_ANON_KEY (publishable only), GOOGLE_WEB_CLIENT_ID, Mapbox pk.
+- Supabase: 4 migrations live (T-008, T-012 photos). Push: `npx supabase db push --remote --yes` only after the developer says yes.
+- Photos (T-012): online-only, sign-in required, not in drift. Table public.photos (owner-only RLS, limit trigger P0001 photo_limit_total/photo_limit_place/photo_too_large). Private bucket 'photos' (path `<uid>/<id>.jpg`, `_t.jpg` thumb, 400 KB, jpeg). Signed URLs only. Row delete needs objects removed first. Keys in env.local.json (git-ignored): SUPABASE_URL, SUPABASE_ANON_KEY (publishable only), GOOGLE_WEB_CLIENT_ID, Mapbox pk.
 - Email sign-in: "Confirm email" OFF (beta only; real SMTP + domain before public release).
 - Local DB: `dirty` flag + soft delete for sync (T-011).
 - Country ids: 197 default (193 UN + VAT, PSE, TWN, KOS). CYN, SOL, IOA, ATC only with "include territories". Antarctica not counted. Ids never change.
@@ -51,18 +52,18 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 - Sheets: `showGlassSheet`; map sheets `passThroughTaps: true`. Dialogs: Cancel first (autofocus), then destructive.
 - Error logs via `safeError` only (no personal data). Never print env.local.json. Never commit `.shots/*.png` or env.local.json.
 - Memory ~900 MB after the globe: dispose-globe mitigation needed in T-014.
+- Photo add is slow in debug builds (pure-Dart codec); time it in the T-014 release APK. First add once showed an unlogged error.
 - Phone locked or no adb device: ask the developer; never unlock. TalkBack never tested (needs the developer).
 - Phone DB holds some of the developer's own marks.
 - route3d `legLine` fix: restore from tag `pre-glass-theme-removal` in M5.
 
 ## Ticket Board (open only)
 <!-- T-NNN | title | STATUS | owner-agent | note -->
-- T-012 | M1 private photos | BACKLOG | - | ui, tdd
 - T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd
 - T-014 | M1 beta APK release | BACKLOG | - | After T-026 (glass redesign) and T-011-T-013.
 
 ## External steps (developer does)
-- ES1-ES8 done (device, Mapbox, Supabase, Google OAuth, migrations pushed). None open.
+- ES1-ES9 done (device, Mapbox, Supabase, Google OAuth, all 4 migrations pushed). None open.
 
 ## Design references
 - AllTrails, Strava, Google Earth, Apple HIG; glass refs in wayfinder/glass-redesign/.

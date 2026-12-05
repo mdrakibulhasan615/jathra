@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../photos/photo_adder.dart';
+import '../../photos/photo_gallery.dart';
 import '../account/sign_in_flow.dart';
 import '../account/sync_controller.dart';
 import '../app_scope.dart';
+import '../bootstrap.dart';
 import '../backup/backup_banner.dart';
 import '../safe_error.dart';
 import '../search/country_search.dart';
@@ -105,6 +110,7 @@ class _MapTabState extends State<MapTab> {
         // shortcut: drops the first map tap within 800 ms even if the closing tap hit the ocean
         // (no event); pass the tap point through the probes if that ever bites.
         onMapTap: _quietMapTap,
+        photos: _photos(s, iso3),
       );
       open = false;
     } catch (e) {
@@ -112,6 +118,23 @@ class _MapTabState extends State<MapTab> {
     } finally {
       _sheetOpen = false;
     }
+  }
+
+  /// Photos section; store null while signed out (guest line). Null: guest-only build, no section.
+  Widget? _photos(AppServices s, String iso3) {
+    final store = s.photos;
+    if (store == null) return null;
+    final signedIn = s.account?.userId != null;
+    return PhotoGallery(
+      placeId: 'place:$iso3',
+      store: signedIn ? store : null,
+      onAdd: makePhotoAdder(store: store, pick: _pickPhoto),
+    );
+  }
+
+  static Future<Uint8List?> _pickPhoto() async {
+    final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 2048, maxHeight: 2048, imageQuality: 90);
+    return f?.readAsBytes();
   }
 
   void _quietMapTap() => _quietUntil = DateTime.now().add(const Duration(milliseconds: 800));

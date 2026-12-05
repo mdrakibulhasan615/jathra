@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import '../data/data.dart';
+import '../photos/photo_store.dart';
+import '../photos/supabase_photo_store.dart';
 import '../sync/supabase_backend.dart';
 import '../sync/sync.dart';
 import 'account/sync_controller.dart';
@@ -21,6 +24,7 @@ class AppServices {
     required this.countryNames,
     this.centers = const {},
     this.account,
+    this.photos,
   });
 
   final AppDb db;
@@ -36,6 +40,9 @@ class AppServices {
 
   /// Sign-in and sync (T-011). Null: no Supabase config, the app is guest-only.
   final SyncController? account;
+
+  /// Private photos (T-012). Null with [account] (no Supabase config). Use only while signed in.
+  final PhotoStore? photos;
 }
 
 /// Starts Supabase from the build config. Null when the config is missing (guest-only).
@@ -78,6 +85,7 @@ Future<AppServices> bootstrap({
       debugPrint('Country centers not loaded: ${safeError(e)}');
     }
     final repo = DriftPlacesRepository(db);
+    final acct = await account(db, repo);
     return AppServices(
       db: db,
       repo: repo,
@@ -85,7 +93,8 @@ Future<AppServices> bootstrap({
       settings: SettingsService(db),
       countryNames: names,
       centers: centers,
-      account: await account(db, repo),
+      account: acct,
+      photos: acct == null ? null : SupabasePhotoStore(Supabase.instance.client),
     );
   } catch (_) {
     await db.close().catchError((Object _) {});
