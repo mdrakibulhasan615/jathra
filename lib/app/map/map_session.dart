@@ -12,7 +12,8 @@ enum MapLook { flat, globe, green }
 /// Owns the map probes of the Map tab. The marks are one shared state (D17):
 /// every probe gets the same stored map, so a provider switch loses nothing.
 class MapSession extends ChangeNotifier {
-  /// [globeFactory] runs only on the first switch to the globe: it starts the Mapbox SDK (D17).
+  /// [globeFactory] runs on each switch to the globe: it starts the Mapbox SDK (D17). Leaving the
+  /// globe disposes its probe, so the native map memory is freed (T-014).
   /// [greenFactory] runs on the first switch to green; the caller copies the tiles before it.
   MapSession({
     required MapProbe Function() flatFactory,
@@ -32,7 +33,7 @@ class MapSession extends ChangeNotifier {
   final MapProbe Function()? _greenFactory;
   final Set<String> _known;
   final _taps = StreamController<String>.broadcast();
-  final _subs = <StreamSubscription<String>>[];
+  final _subs = <MapProbe, StreamSubscription<String>>{};
   final _look = ValueNotifier<MapLook>(MapLook.flat);
   final _error = ValueNotifier<String?>(null);
   final _shown = ValueNotifier<Set<Status>>(const {Status.been, Status.lived, Status.wishlist});
@@ -63,13 +64,11 @@ class MapSession extends ChangeNotifier {
 
   MapProbe _attach(MapProbe p) {
     p.error.addListener(_forwardError);
-    _subs.add(
-      p.onCountryTap.listen((iso3) {
-        if (identical(p, active) && _known.contains(iso3) && !_taps.isClosed) {
-          _taps.add(iso3);
-        }
-      }),
-    );
+    _subs[p] = p.onCountryTap.listen((iso3) {
+      if (identical(p, active) && _known.contains(iso3) && !_taps.isClosed) {
+        _taps.add(iso3);
+      }
+    });
     p.setStatuses(_marks);
     return p;
   }
@@ -92,8 +91,19 @@ class MapSession extends ChangeNotifier {
         greenProbe ??= _attach(f()..setProjection(false));
     }
     _look.value = l;
+    if (l != MapLook.globe) _dropGlobe();
     _forwardError();
     notifyListeners();
+  }
+
+  /// Frees the globe: the map tab then removes its MapWidget, which destroys the native map.
+  void _dropGlobe() {
+    final g = globeProbe;
+    if (g == null) return;
+    globeProbe = null;
+    g.error.removeListener(_forwardError);
+    unawaited(_subs.remove(g)?.cancel());
+    g.dispose();
   }
 
   /// Stores the marks and pushes the shown ones to every probe. Unmarked = absent.
@@ -140,7 +150,7 @@ class MapSession extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    for (final s in _subs) {
+    for (final s in _subs.values) {
       s.cancel();
     }
     for (final p in [flat, ?globeProbe, ?greenProbe]) {

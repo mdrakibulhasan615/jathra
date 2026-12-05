@@ -44,18 +44,21 @@ void main() {
       if (!disposed) s.dispose();
     });
 
-    test('globe factory is not called before the first globe switch', () {
+    test('globe factory is not called before the first globe switch; leaving frees the globe', () {
       expect(flat.globe, isFalse);
       s.setMarks({'MYS': PlaceStatus.been});
       expect(globes, isEmpty);
       s.setLook(MapLook.globe);
       s.setLook(MapLook.flat);
+      expect(globes.single.disposed, isTrue, reason: 'T-014: native globe memory freed on leave');
+      expect(s.globeProbe, isNull);
       s.setLook(MapLook.globe);
-      expect(globes, hasLength(1));
-      expect(globes.single.globe, isTrue);
+      expect(globes, hasLength(2));
+      expect(globes.last.globe, isTrue);
+      expect(globes.last.marks, {'MYS': Status.been}, reason: 'a new globe gets the stored marks');
       s.dispose();
       disposed = true;
-      expect([flat.disposed, globes.single.disposed], [true, true]);
+      expect([flat.disposed, globes.last.disposed], [true, true]);
     });
 
     test('marks go to the flat probe; a new probe gets the stored map', () {

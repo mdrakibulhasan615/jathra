@@ -229,7 +229,7 @@ class _MapTabState extends State<MapTab> {
   Widget build(BuildContext context) {
     final session = widget.session;
     return MapTabView(
-      // IndexedStack in MapLook order keeps every built map alive under the shown one. The globe and
+      // IndexedStack in MapLook order keeps flat and green alive under the shown one; the globe is freed on leave (T-014). The globe and
       // the green map are built only after their first open. probe.build() returns the same widget each time.
       mapSlot: ListenableBuilder(
         listenable: session,

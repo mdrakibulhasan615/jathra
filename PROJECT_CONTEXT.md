@@ -4,7 +4,7 @@
 
 ## Current
 - Milestone: M1 (MVP = M0 + M1). M0 done (gate not met, accepted D18). Glass redesign done.
-- Ticket: tickets/T-014-m1-beta-apk-release.md
+- Ticket: tickets/T-014-m1-beta-apk-release.DONE.md (DONE)
 - Next: M1 close-out after T-014
 
 ## Goal
@@ -26,7 +26,7 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 - drift codegen: `dart run build_runner build --delete-conflicting-outputs` (commit `*.g.dart`, `drift_schemas/`). Countries: `node scripts/build_countries.mjs`. Geo: `node --test tool/geo/*.test.mjs`.
 
 ## Contracts (active)
-- Supabase: 4 migrations live (T-008, T-012 photos); 5th `20261206000100_m1_delete_account.sql` (T-013, rpc delete_account) NOT pushed (ES10). Push: `npx supabase db push --remote --yes` only after the developer says yes.
+- Supabase: 5 migrations live (T-008, T-012 photos, T-013 rpc delete_account). Push new ones: `npx supabase db push --remote --yes` only after the developer says yes.
 - Photos (T-012): online-only, sign-in required, not in drift. Table public.photos (owner-only RLS, limit trigger P0001 photo_limit_total/photo_limit_place/photo_too_large). Private bucket 'photos' (path `<uid>/<id>.jpg`, `_t.jpg` thumb, 400 KB, jpeg). Signed URLs only. Row delete needs objects removed first. Keys in env.local.json (git-ignored): SUPABASE_URL, SUPABASE_ANON_KEY (publishable only), GOOGLE_WEB_CLIENT_ID, Mapbox pk.
 - Email sign-in: "Confirm email" OFF (beta only; real SMTP + domain before public release).
 - Local DB: `dirty` flag + soft delete for sync (T-011).
@@ -51,19 +51,21 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 - Shell Scaffold `resizeToAvoidBottomInset: false` (map never resizes with keyboard).
 - Sheets: `showGlassSheet`; map sheets `passThroughTaps: true`. Dialogs: Cancel first (autofocus), then destructive.
 - Error logs via `safeError` only (no personal data). Never print env.local.json. Never commit `.shots/*.png` or env.local.json.
-- Memory ~900 MB after the globe: dispose-globe mitigation needed in T-014.
-- Photo add is slow in debug builds (pure-Dart codec); time it in the T-014 release APK. First add once showed an unlogged error.
+- Globe is disposed on leave (T-014; frees ~220 MB PSS) and reloads on each visit. ~10-20 MB PSS creep per globe cycle: POST_MVP follow-up.
+- Photo add timing in release APK not measured yet (needs developer gallery). First add once showed an unlogged error.
 - Phone locked or no adb device: ask the developer; never unlock. TalkBack never tested (needs the developer).
 - Phone DB holds some of the developer's own marks.
 - route3d `legLine` fix: restore from tag `pre-glass-theme-removal` in M5.
 
 ## Ticket Board (open only)
 <!-- T-NNN | title | STATUS | owner-agent | note -->
-- T-014 | M1 beta APK release | BACKLOG | - | After T-026 (glass redesign) and T-011-T-013.
+- (none open; M1 close-out next)
 
 ## External steps (developer does)
 - ES1-ES9 done (device, Mapbox, Supabase, Google OAuth, 4 migrations pushed).
-- ES10 todo: push T-013 migration (`npx supabase db push --remote --yes`); then test delete on a throwaway account. Blocks account deletion in T-014 APK.
+- ES10 done (5 migrations live, checked 2026-12-05). Still todo: test delete on a throwaway account.
+- ES11 todo: create release keystore (keytool) + android/key.properties (storeFile, storePassword, keyAlias, keyPassword; storeFile path relative to android/); until then release APK uses debug key. Tester APK: `flutter build apk --release --split-per-abi --dart-define-from-file=env.local.json`, share arm64 file as `jathra-beta.apk`.
+- ES12 todo: publish privacy policy + terms (docs/legal/) after legal check; share APK link with 12+ testers (D6).
 
 ## Design references
 - AllTrails, Strava, Google Earth, Apple HIG; glass refs in wayfinder/glass-redesign/.

@@ -74,13 +74,14 @@ void main() {
       expect(s.look.value, MapLook.green);
     });
 
-    test('each factory runs once over many switches', () {
+    test('green factory runs once; globe is made per visit and freed on leave (T-014)', () {
       for (final l in [MapLook.green, MapLook.globe, MapLook.flat, MapLook.green, MapLook.globe]) {
         s.setLook(l);
         expect(s.look.value, l);
       }
-      expect([globes.length, greens.length], [1, 1]);
-      expect(s.active, same(globes.single));
+      expect([globes.length, greens.length], [2, 1]);
+      expect([globes.first.disposed, globes.last.disposed, greens.single.disposed], [true, false, false]);
+      expect(s.active, same(globes.last));
     });
 
     test('marks go to the new probe and to every probe after', () {

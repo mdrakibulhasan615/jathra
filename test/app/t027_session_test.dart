@@ -50,8 +50,8 @@ void main() {
     });
 
     test('toggle pushes the filtered marks to flat, globe and green', () {
-      s.setLook(MapLook.globe);
       s.setLook(MapLook.green);
+      s.setLook(MapLook.globe); // last: leaving the globe disposes it (T-014)
       s.setMarks(_marks);
       expect(flat.marks, _all);
       s.toggleStatus(Status.been);
