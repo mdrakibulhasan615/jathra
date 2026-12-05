@@ -62,6 +62,9 @@ abstract interface class PhotoStore {
   /// Photos of one place, oldest first.
   Future<List<Photo>> list(String placeId);
 
+  /// All own photos, oldest first (data export).
+  Future<List<Photo>> listAll();
+
   /// Inserts the row, then uploads thumb + full. Throws the errors above.
   Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height});
 

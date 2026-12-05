@@ -210,3 +210,24 @@ class SupabaseAuthService implements AuthService {
     }
   }
 }
+
+class SupabaseAccountRemote implements AccountRemote {
+  SupabaseAccountRemote(this._client);
+  final SupabaseClient _client;
+
+  StorageFileApi get _bucket => _client.storage.from('photos');
+
+  @override
+  Future<List<String>> listPhotoObjects(String uid, {required int offset, required int limit}) async {
+    final files = await _bucket
+        .list(path: uid, searchOptions: SearchOptions(limit: limit, offset: offset))
+        .timeout(_timeout);
+    return [for (final f in files) if (f.id != null) '$uid/${f.name}']; // id null = folder placeholder
+  }
+
+  @override
+  Future<void> removePhotoObjects(List<String> names) => _bucket.remove(names).timeout(_timeout);
+
+  @override
+  Future<void> deleteAccount() async => await _client.rpc<void>('delete_account').timeout(_timeout);
+}

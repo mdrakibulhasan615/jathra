@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../account/account_views.dart' show SyncStatus;
+import '../account/export.dart';
 import '../account/sign_in_flow.dart';
 import '../account/sync_controller.dart';
 import '../app_scope.dart';
@@ -23,6 +26,8 @@ class _SettingsTabState extends State<SettingsTab> {
   StreamSubscription<bool>? _sub;
   bool? _territories; // null until the first value: the switch stays off
   bool _deleting = false;
+  bool _exporting = false;
+  bool _deletingAccount = false;
   bool _bulkOpen = false;
 
   @override
@@ -86,6 +91,60 @@ class _SettingsTabState extends State<SettingsTab> {
     if (!await confirmAndSignOut(context, c) && mounted) _snack('Not signed out. Try again.');
   }
 
+  /// SAFE-03: all marks, settings and (signed in) email + photo metadata as one JSON file in the share sheet.
+  Future<void> _export() async {
+    if (_exporting) return;
+    final s = AppScope.of(context);
+    final signedIn = s.account?.userId != null;
+    setState(() => _exporting = true);
+    try {
+      final now = DateTime.now();
+      final json = buildExport(
+        exportedAt: now,
+        places: await s.repo.list(),
+        areaMarks: await s.db.select(s.db.areaMarks).get(),
+        settings: {
+          'include_territories': await s.settings.includeTerritories,
+          'map_look': (await s.settings.mapLook).name,
+        },
+        email: signedIn ? s.account!.email : null,
+        photos: signedIn ? await s.photos?.listAll() : null,
+      );
+      final day = now.toIso8601String().substring(0, 10);
+      await SharePlus.instance.share(ShareParams(files: [
+        XFile.fromData(
+          utf8.encode(const JsonEncoder.withIndent('  ').convert(json)),
+          mimeType: 'application/json',
+          name: 'jathra-export-$day.json',
+        ),
+      ], fileNameOverrides: ['jathra-export-$day.json'])); // share_plus ignores XFile.fromData name
+    } catch (e) {
+      debugPrint('Export failed: ${safeError(e)}');
+      if (mounted) _snack('Not exported. Try again.');
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  /// SAFE-04: photos, server account, local data, then sign-out (SyncController.deleteAccount).
+  Future<void> _deleteAccount() async {
+    if (_deletingAccount) return;
+    final c = AppScope.of(context).account;
+    if (c == null) return;
+    if (!await confirmDeleteAccount(context) || !mounted) return;
+    setState(() => _deletingAccount = true);
+    try {
+      await c.deleteAccount();
+      if (mounted) _snack('Account deleted.');
+    } catch (e) {
+      // Fixed text only: an error message can hold the user's data.
+      debugPrint('Delete account failed: ${safeError(e)}');
+      if (mounted) _snack('Not deleted. Try again.');
+    } finally {
+      if (mounted) setState(() => _deletingAccount = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final account = AppScope.of(context).account;
@@ -98,6 +157,10 @@ class _SettingsTabState extends State<SettingsTab> {
     syncStatus: account?.status ?? SyncStatus.synced,
     onSignIn: account == null || account.userId != null ? null : () => unawaited(openSignIn(context, account)),
     onSignOut: account?.userId == null ? null : () => unawaited(_signOut()),
+    onDeleteAccount: account?.userId == null ? null : () => unawaited(_deleteAccount()),
+    deletingAccount: _deletingAccount,
+    onExport: () => unawaited(_export()),
+    exporting: _exporting,
     includeTerritories: _territories ?? false,
     onIncludeTerritories: _territories == null ? null : _setTerritories,
     onBulkAdd: () => unawaited(_bulkAdd()),

@@ -4,8 +4,8 @@
 
 ## Current
 - Milestone: M1 (MVP = M0 + M1). M0 done (gate not met, accepted D18). Glass redesign done.
-- Ticket: tickets/T-013-m1-export-and-delete.md
-- Next: T-014 (beta APK, last)
+- Ticket: tickets/T-014-m1-beta-apk-release.md
+- Next: M1 close-out after T-014
 
 ## Goal
 Android app "Jathra" (id `com.jathra.app`; Dart package `summit_tracker`): colour a world map, log countries/mountains, photos, trips, friends. Free; Premium later.
@@ -26,7 +26,7 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 - drift codegen: `dart run build_runner build --delete-conflicting-outputs` (commit `*.g.dart`, `drift_schemas/`). Countries: `node scripts/build_countries.mjs`. Geo: `node --test tool/geo/*.test.mjs`.
 
 ## Contracts (active)
-- Supabase: 4 migrations live (T-008, T-012 photos). Push: `npx supabase db push --remote --yes` only after the developer says yes.
+- Supabase: 4 migrations live (T-008, T-012 photos); 5th `20261206000100_m1_delete_account.sql` (T-013, rpc delete_account) NOT pushed (ES10). Push: `npx supabase db push --remote --yes` only after the developer says yes.
 - Photos (T-012): online-only, sign-in required, not in drift. Table public.photos (owner-only RLS, limit trigger P0001 photo_limit_total/photo_limit_place/photo_too_large). Private bucket 'photos' (path `<uid>/<id>.jpg`, `_t.jpg` thumb, 400 KB, jpeg). Signed URLs only. Row delete needs objects removed first. Keys in env.local.json (git-ignored): SUPABASE_URL, SUPABASE_ANON_KEY (publishable only), GOOGLE_WEB_CLIENT_ID, Mapbox pk.
 - Email sign-in: "Confirm email" OFF (beta only; real SMTP + domain before public release).
 - Local DB: `dirty` flag + soft delete for sync (T-011).
@@ -59,11 +59,11 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 
 ## Ticket Board (open only)
 <!-- T-NNN | title | STATUS | owner-agent | note -->
-- T-013 | M1 export and account deletion | BACKLOG | - | ui, tdd
 - T-014 | M1 beta APK release | BACKLOG | - | After T-026 (glass redesign) and T-011-T-013.
 
 ## External steps (developer does)
-- ES1-ES9 done (device, Mapbox, Supabase, Google OAuth, all 4 migrations pushed). None open.
+- ES1-ES9 done (device, Mapbox, Supabase, Google OAuth, 4 migrations pushed).
+- ES10 todo: push T-013 migration (`npx supabase db push --remote --yes`); then test delete on a throwaway account. Blocks account deletion in T-014 APK.
 
 ## Design references
 - AllTrails, Strava, Google Earth, Apple HIG; glass refs in wayfinder/glass-redesign/.
@@ -77,3 +77,4 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 
 ## Deferred Recommendations
 - Full list: docs/context-archive-2026-12-04.md ("Deferred Recommendations"). Open for MVP: Locate button (geolocator, coarse, no storage).
+- T-013: export profiles row + entitlements plan when signed in (once profiles are written).

@@ -87,6 +87,13 @@ class SupabasePhotoStore implements PhotoStore {
       });
 
   @override
+  Future<List<Photo>> listAll() => _call(() async {
+        // RLS: own rows only.
+        final rows = await _client.from('photos').select(_cols).order('created_at').order('id');
+        return [for (final r in rows) _row(r)];
+      });
+
+  @override
   Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height}) async {
     final uid = _uid;
     final id = const Uuid().v4();

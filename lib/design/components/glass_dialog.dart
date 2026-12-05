@@ -7,8 +7,11 @@ import '../tokens/glass_tokens.dart';
 /// [actions] are stacked full width in the given order (SPEC §6: Cancel first, then the destructive action).
 /// Give the Cancel button `autofocus: true` so the safe action has the first focus.
 class GlassDialog extends StatelessWidget {
-  const GlassDialog({super.key, required this.title, required this.body, required this.actions});
+  const GlassDialog({super.key, required this.title, required this.body, required this.actions, this.bodyKey});
   final String title, body;
+
+  /// Test hook for the body text.
+  final Key? bodyKey;
   final List<Widget> actions;
 
   @override
@@ -31,7 +34,7 @@ class GlassDialog extends StatelessWidget {
               children: [
                 Semantics(header: true, child: Text(title, style: TextStyles.title)),
                 const SizedBox(height: Gap.x2),
-                Text(body, style: TextStyles.body.copyWith(color: Palette.ink2)),
+                Text(body, key: bodyKey, style: TextStyles.body.copyWith(color: Palette.ink2)),
                 const SizedBox(height: Gap.x4),
                 for (final a in actions) Padding(padding: const EdgeInsets.only(top: Gap.x2), child: a),
               ],

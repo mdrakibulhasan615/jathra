@@ -41,3 +41,13 @@ AuthErrorKind mapAuthError(Object e) => switch (e) {
       SocketException() || TimeoutException() => AuthErrorKind.network,
       _ => AuthErrorKind.unknown,
     };
+
+/// Server steps of account deletion (T-013). Real implementation: `SupabaseAccountRemote` (supabase_backend.dart).
+abstract interface class AccountRemote {
+  /// Full object names (`<uid>/<file>`) in bucket 'photos' under `<uid>/`, sorted by name, one page.
+  Future<List<String>> listPhotoObjects(String uid, {required int offset, required int limit});
+  Future<void> removePhotoObjects(List<String> names);
+
+  /// rpc delete_account: deletes the auth user (rows cascade). Fails while photo objects remain.
+  Future<void> deleteAccount();
+}

@@ -16,6 +16,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     required this.sync,
     required this.repo,
     String? Function()? email,
+    this.accountRemote,
     this.debounce = const Duration(seconds: 5),
     this.maxBackoff = const Duration(minutes: 5),
   }) : _email = email ?? (() => null);
@@ -23,6 +24,9 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   final AuthService auth;
   final SyncService sync;
   final PlacesRepository repo;
+
+  /// Server steps of account deletion. Null: [deleteAccount] throws.
+  final AccountRemote? accountRemote;
   final String? Function() _email;
   final Duration debounce, maxBackoff;
 
@@ -131,6 +135,35 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       await _running?.catchError((Object _) {});
       await auth.signOut();
       if (clear && uid != null && await sync.owner() == uid) await sync.clearLocal();
+    } finally {
+      _signingOut = false;
+      _fails = 0;
+      _status = SyncStatus.synced;
+      _notify();
+    }
+  }
+
+  /// Deletes the account: own photo objects, then the server account (rpc), then local rows, then sign-out.
+  /// Any failure reaches the caller and no later step runs (before the rpc, the account stays as it was).
+  Future<void> deleteAccount() async {
+    final uid = userId, remote = accountRemote;
+    if (uid == null || remote == null) throw StateError('not signed in');
+    _signingOut = true; // no new sync runs from here
+    _timer?.cancel();
+    try {
+      await _running?.catchError((Object _) {});
+      // Re-list from offset 0 after each remove: removed objects shift later pages.
+      final removed = <String>{};
+      while (true) {
+        final page = await remote.listPhotoObjects(uid, offset: 0, limit: 100);
+        if (page.isEmpty) break;
+        if (page.any(removed.contains)) throw StateError('photo objects not removed'); // no endless loop
+        await remote.removePhotoObjects(page);
+        removed.addAll(page);
+      }
+      await remote.deleteAccount();
+      if (await sync.owner() == uid) await sync.clearLocal();
+      await auth.signOut();
     } finally {
       _signingOut = false;
       _fails = 0;

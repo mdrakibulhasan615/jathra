@@ -109,6 +109,12 @@ class FakePhotoStore implements PhotoStore {
   }
 
   @override
+  Future<List<Photo>> listAll() async {
+    calls.add('listAll');
+    return [...photos];
+  }
+
+  @override
   Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height}) async {
     calls.add('add $placeId ${full.length} ${thumb.length} ${width}x$height');
     if (failAdd != null) throw failAdd!;

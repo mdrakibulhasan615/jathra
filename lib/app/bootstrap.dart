@@ -55,6 +55,7 @@ Future<SyncController?> startAccount(AppDb db, PlacesRepository repo) async {
     sync: SyncService(repo, SupabaseRemoteStore(client), db, sessionUid: () => auth.currentUserId),
     repo: repo,
     email: () => auth.email,
+    accountRemote: SupabaseAccountRemote(client),
   )..start();
 }
 

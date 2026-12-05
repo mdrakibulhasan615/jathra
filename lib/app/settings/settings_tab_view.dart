@@ -18,7 +18,23 @@ class SettingsTabView extends StatelessWidget {
     this.syncStatus = SyncStatus.synced,
     this.onSignIn,
     this.onSignOut,
+    this.onExport,
+    this.exporting = false,
+    this.onDeleteAccount,
+    this.deletingAccount = false,
   });
+
+  /// Shares the export file (T-013). Null hides the row.
+  final VoidCallback? onExport;
+
+  /// True while the export runs: spinner, taps ignored.
+  final bool exporting;
+
+  /// Signed in only. The caller asks [confirmDeleteAccount] first, then deletes.
+  final VoidCallback? onDeleteAccount;
+
+  /// True while the account delete runs: spinner, taps ignored.
+  final bool deletingAccount;
 
   /// Null: signed out (the row "Sign in / Create account"). Else the signed-in email.
   final String? accountEmail;
@@ -101,6 +117,18 @@ class SettingsTabView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (onExport != null) ...[
+                  ListRow(
+                    key: const Key('settings-export'),
+                    icon: Ph.shareNetwork,
+                    title: 'Export my data',
+                    subtitle: 'A JSON file with your marks and settings. Photo files are not included.',
+                    trailing: exporting ? const _Busy() : null,
+                    onTap: exporting ? null : onExport,
+                  ),
+                  const Divider(height: Line.hairline, thickness: Line.hairline, color: Palette.rim),
+                  const SizedBox(height: Gap.x4),
+                ],
                 const Text('Delete all marks on this phone. This cannot be undone.', style: TextStyles.bodySm),
                 const SizedBox(height: Gap.x4),
                 AppButton(
@@ -146,6 +174,18 @@ class SettingsTabView extends StatelessWidget {
         ),
         const Divider(height: Line.hairline, thickness: Line.hairline, color: Palette.rim),
         ListRow(key: const Key('account-sign-out'), icon: Ph.signOut, title: 'Sign out', onTap: onSignOut),
+        if (onDeleteAccount != null) ...[
+          const Divider(height: Line.hairline, thickness: Line.hairline, color: Palette.rim),
+          ListRow(
+            key: const Key('account-delete'),
+            icon: Ph.trash,
+            iconColor: Palette.danger,
+            title: 'Delete account',
+            subtitle: 'Removes your account, marks and photos.',
+            trailing: deletingAccount ? const _Busy() : null,
+            onTap: deletingAccount ? null : onDeleteAccount,
+          ),
+        ],
       ],
     );
   }
@@ -179,6 +219,50 @@ Future<bool> confirmDeleteAll(BuildContext context) async {
     ),
   );
   return ok ?? false;
+}
+
+/// Asks before account delete. True only on the "Delete account" button. Same order as [confirmDeleteAll].
+Future<bool> confirmDeleteAccount(BuildContext context) async {
+  final ok = await showGlassDialog<bool>(
+    context,
+    builder: (ctx) => GlassDialog(
+      title: 'Delete your account?',
+      // The subscription sentence is required store text (SAFE-04): keep it word for word.
+      body: 'Your account, marks, years, visits, notes and photos are removed from this phone and from the server. '
+          'This cannot be undone.\n\n'
+          'Deleting your account does not cancel a store subscription. Cancel it in Google Play.',
+      bodyKey: const Key('delete-account-subscription-note'),
+      actions: [
+        AppButton(
+          label: 'Cancel',
+          variant: AppButtonVariant.secondary,
+          fullWidth: true,
+          autofocus: true,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          key: const Key('delete-account-confirm'),
+          label: 'Delete account',
+          icon: Ph.trash,
+          variant: AppButtonVariant.destructive,
+          fullWidth: true,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
+/// Row trailing spinner while a long task runs.
+class _Busy extends StatelessWidget {
+  const _Busy();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: IconSize.md,
+    child: CircularProgressIndicator(strokeWidth: Line.icon, color: Palette.ink2, semanticsLabel: 'Working'),
+  );
 }
 
 class _Header extends StatelessWidget {
