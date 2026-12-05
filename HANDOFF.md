@@ -4,7 +4,7 @@
 - Works: guest country logging, email + Google sign-in, offline-first sync, private photos (metadata strip, limits), free JSON export, in-app account deletion (server rpc live, ES10 done), glass UI.
 - T-014: release signing from android/key.properties (debug key fallback), globe disposed on leave (~220 MB freed), docs/beta/INSTALL.md, docs/legal/PRIVACY.md + TERMS.md drafts.
 - Tester APK: `flutter build apk --release --split-per-abi --dart-define-from-file=env.local.json`; share arm64 file renamed `jathra-beta.apk` (~78 MB).
-- Milestone review PASS. Deferred: allowBackup off, globe memory creep, photo add timing, Locate button.
+- Milestone review PASS. Android backup + device transfer off (data_extraction_rules.xml). Deferred: globe memory creep, photo add timing, Locate button.
 
 ## Next
 - Developer gate (MVP rule): change the MVP, or start POST_MVP. CEO pick: run the beta first (ES11, ES12), collect tester feedback, then M2.

@@ -79,6 +79,5 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 
 ## Deferred Recommendations
 - Full list: docs/context-archive-2026-12-04.md ("Deferred Recommendations"). Open for MVP: Locate button (geolocator, coarse, no storage).
-- M1 review: AndroidManifest `android:allowBackup="false"` (or dataExtractionRules excluding drift DB + Supabase session prefs). 1 line + device check; Reviewer area (sessions). Do before sharing the APK widely.
 - T-014: globe ~10-20 MB PSS creep per visit; release APK photo add timing.
 - T-013: export profiles row + entitlements plan when signed in (once profiles are written).
