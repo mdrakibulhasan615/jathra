@@ -23,6 +23,10 @@ class AppTextField extends StatelessWidget {
     this.minLines,
     this.maxLines = 1,
     this.inputFormatters,
+    this.obscureText = false,
+    this.autofillHints,
+    this.suffix,
+    this.onSubmitted,
   });
 
   final String label;
@@ -47,6 +51,14 @@ class AppTextField extends StatelessWidget {
   final int? maxLines;
   final List<TextInputFormatter>? inputFormatters;
 
+  /// Password fields. Paste and password managers stay on (WCAG 2.2 accessible authentication).
+  final bool obscureText;
+  final Iterable<String>? autofillHints;
+
+  /// Trailing control inside the field, for example a 48 dp show-password button.
+  final Widget? suffix;
+  final ValueChanged<String>? onSubmitted;
+
   @override
   Widget build(BuildContext context) {
     OutlineInputBorder b(Color color, double w) => OutlineInputBorder(
@@ -69,6 +81,9 @@ class AppTextField extends StatelessWidget {
         minLines: minLines,
         maxLines: maxLines,
         inputFormatters: inputFormatters,
+        obscureText: obscureText,
+        autofillHints: autofillHints,
+        onSubmitted: onSubmitted,
         style: TextStyles.body,
         cursorColor: Palette.ink,
         decoration: InputDecoration(
@@ -79,6 +94,7 @@ class AppTextField extends StatelessWidget {
           contentPadding: const EdgeInsets.all(Gap.x4),
           constraints: const BoxConstraints(minHeight: Gap.x14),
           counterText: '',
+          suffixIcon: suffix,
           enabledBorder: readOnly ? none : b(Palette.rimStrong, Line.hairline),
           disabledBorder: b(Palette.rim, Line.hairline),
           focusedBorder: readOnly ? none : b(Palette.focus, Line.focus),

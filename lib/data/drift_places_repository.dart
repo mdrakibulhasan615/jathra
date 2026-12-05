@@ -26,14 +26,15 @@ class DriftPlacesRepository implements PlacesRepository {
   @override
   Future<void> setStatus(String countryId, PlaceStatus s, {int? year, int? visits, String? notes}) async {
     if (s == PlaceStatus.unmarked) return clear(countryId);
-    final t = _now();
-    if (year != null && (year < 1900 || year > t.toUtc().year + 1)) throw ArgumentError('year is out of range');
+    final now = _now();
+    if (year != null && (year < 1900 || year > now.toUtc().year + 1)) throw ArgumentError('year is out of range');
     if (visits != null && (visits < 0 || visits > 100000)) throw ArgumentError('visits is out of range');
     if (notes != null && notes.length > 20000) throw ArgumentError('notes is too long');
     await _checkCountry(countryId);
     final id = 'place:$countryId';
     await _db.transaction(() async {
       final old = await (_db.select(_db.places)..where((p) => p.id.equals(id))).getSingleOrNull();
+      final t = _after(now, old);
       if (old != null && old.deletedAt == null) {
         // Live row: write only what the caller passes. Year, notes and visits stay.
         await (_db.update(_db.places)..where((p) => p.id.equals(id))).write(PlacesCompanion(
@@ -65,12 +66,22 @@ class DriftPlacesRepository implements PlacesRepository {
     });
   }
 
-  @override
-  Future<void> clear(String countryId) {
-    final t = _now();
-    return (_db.update(_db.places)..where((p) => p.id.equals('place:$countryId') & p.deletedAt.isNull()))
-        .write(PlacesCompanion(deletedAt: Value(t), updatedAt: Value(t), dirty: const Value(true)));
+  /// A local write must be newer than the row it changes, also when a pull brought a future time
+  /// from another phone's clock: else the server drops the edit (sync rule: newer updated_at wins).
+  static DateTime _after(DateTime now, Place? old) {
+    final next = old?.updatedAt.add(const Duration(milliseconds: 1));
+    return next != null && next.isAfter(now) ? next : now;
   }
+
+  @override
+  Future<void> clear(String countryId) => _db.transaction(() async {
+        final id = 'place:$countryId';
+        final old = await (_db.select(_db.places)..where((p) => p.id.equals(id) & p.deletedAt.isNull())).getSingleOrNull();
+        if (old == null) return;
+        final t = _after(_now(), old);
+        await (_db.update(_db.places)..where((p) => p.id.equals(id)))
+            .write(PlacesCompanion(deletedAt: Value(t), updatedAt: Value(t), dirty: const Value(true)));
+      });
 
   @override
   Future<Place?> get(String countryId) =>
@@ -225,8 +236,25 @@ class DriftPlacesRepository implements PlacesRepository {
 
   @override
   Future<void> deleteAll() => _db.transaction(() async {
-        await _db.delete(_db.places).go();
-        await _db.delete(_db.areaMarks).go();
+        // Signed in (T-011): dirty tombstones, so the delete reaches the server. Guest: remove the rows.
+        // Key text = SyncService.ownerKey (lib/data does not import lib/sync).
+        final owned = await (_db.select(_db.meta)..where((m) => m.key.equals('owner_user_id'))).getSingleOrNull();
+        if (owned != null) {
+          final t = _now();
+          final ms = t.toUtc().millisecondsSinceEpoch;
+          // Per row: updated_at = max(now, old + 1 ms), as in _after.
+          await _db.customUpdate(
+            'UPDATE places SET deleted_at = ?1, updated_at = MAX(?1, updated_at + 1), dirty = 1 WHERE deleted_at IS NULL',
+            variables: [Variable.withInt(ms)],
+            updates: {_db.places},
+            updateKind: UpdateKind.update,
+          );
+          await (_db.update(_db.areaMarks)..where((m) => m.deletedAt.isNull()))
+              .write(AreaMarksCompanion(deletedAt: Value(t), updatedAt: Value(t), dirty: const Value(true)));
+        } else {
+          await _db.delete(_db.places).go();
+          await _db.delete(_db.areaMarks).go();
+        }
         // Reset the back-up prompt. guest_id and schema_version stay.
         await (_db.delete(_db.meta)..where((m) => m.key.isIn(['entries_at_dismiss', 'backup_prompt_dismissed_at']))).go();
       });

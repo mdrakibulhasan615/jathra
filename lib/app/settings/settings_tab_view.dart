@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
+import '../account/account_views.dart';
 
-/// Settings tab, view only. Three glass cards: Countries (territory toggle, bulk add), About (credits, licences),
+/// Settings tab, view only. Account card (T-011, only when [onSignIn] or [accountEmail] is set), then three glass cards: Countries (territory toggle, bulk add), About (credits, licences),
 /// Data (delete all). Licences open from here directly.
 class SettingsTabView extends StatelessWidget {
   const SettingsTabView({
@@ -13,7 +14,23 @@ class SettingsTabView extends StatelessWidget {
     required this.onCredits,
     required this.onDeleteAll,
     this.deleting = false,
+    this.accountEmail,
+    this.syncStatus = SyncStatus.synced,
+    this.onSignIn,
+    this.onSignOut,
   });
+
+  /// Null: signed out (the row "Sign in / Create account"). Else the signed-in email.
+  final String? accountEmail;
+
+  /// Shown under the email when signed in.
+  final SyncStatus syncStatus;
+
+  /// Opens the sign-in sheet ([showSignInSheet]).
+  final VoidCallback? onSignIn;
+
+  /// The caller asks [confirmSignOut] first, then signs out.
+  final VoidCallback? onSignOut;
 
   final bool includeTerritories;
 
@@ -40,6 +57,11 @@ class SettingsTabView extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (accountEmail != null || onSignIn != null) ...[
+            const _Header('Account'),
+            GlassCard(child: _account()),
+            const SizedBox(height: Gap.x6),
+          ],
           const _Header('Countries'),
           GlassCard(
             child: Column(
@@ -95,6 +117,36 @@ class SettingsTabView extends StatelessWidget {
           const SizedBox(height: Gap.x6),
         ],
       ),
+    );
+  }
+
+  Widget _account() {
+    final email = accountEmail;
+    if (email == null) {
+      return ListRow(
+        key: const Key('account-sign-in'),
+        icon: Ph.userCircle,
+        title: 'Sign in / Create account',
+        subtitle: 'Back up your marks and sync them.',
+        onTap: onSignIn,
+      );
+    }
+    return Column(
+      children: [
+        // Live region: TalkBack reads a sync change without a focus move.
+        Semantics(
+          liveRegion: true,
+          child: ListRow(
+            key: const Key('account-email'),
+            icon: syncStatus.icon,
+            iconColor: syncStatus == SyncStatus.error ? Palette.danger : null,
+            title: email,
+            subtitle: syncStatus.text,
+          ),
+        ),
+        const Divider(height: Line.hairline, thickness: Line.hairline, color: Palette.rim),
+        ListRow(key: const Key('account-sign-out'), icon: Ph.signOut, title: 'Sign out', onTap: onSignOut),
+      ],
     );
   }
 }

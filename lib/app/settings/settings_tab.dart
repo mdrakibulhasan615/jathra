@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../account/account_views.dart' show SyncStatus;
+import '../account/sign_in_flow.dart';
+import '../account/sync_controller.dart';
 import '../app_scope.dart';
 import '../quick_pick/quick_pick_screen.dart';
 import '../safe_error.dart';
@@ -77,8 +80,24 @@ class _SettingsTabState extends State<SettingsTab> {
     }
   }
 
+  Future<void> _signOut() async {
+    final c = AppScope.of(context).account;
+    if (c == null) return;
+    if (!await confirmAndSignOut(context, c) && mounted) _snack('Not signed out. Try again.');
+  }
+
   @override
-  Widget build(BuildContext context) => SettingsTabView(
+  Widget build(BuildContext context) {
+    final account = AppScope.of(context).account;
+    if (account == null) return _view(null); // no config: guest-only, no Account card
+    return ListenableBuilder(listenable: account, builder: (context, _) => _view(account));
+  }
+
+  Widget _view(SyncController? account) => SettingsTabView(
+    accountEmail: account?.userId == null ? null : (account!.email ?? 'Signed in'),
+    syncStatus: account?.status ?? SyncStatus.synced,
+    onSignIn: account == null || account.userId != null ? null : () => unawaited(openSignIn(context, account)),
+    onSignOut: account?.userId == null ? null : () => unawaited(_signOut()),
     includeTerritories: _territories ?? false,
     onIncludeTerritories: _territories == null ? null : _setTerritories,
     onBulkAdd: () => unawaited(_bulkAdd()),

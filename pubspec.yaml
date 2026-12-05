@@ -7,15 +7,18 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  crypto: ^3.0.8
   drift: ^2.35.4
   drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
+  google_sign_in: ^7.2.0
   mapbox_maps_flutter: ^3.36.0
   maplibre: ^0.4.0
   material_ui: ^1.1.0
   path_provider: ^2.1.6
   share_plus: ^13.3.1
+  supabase_flutter: ^2.18.3
   uuid: ^4.6.0
 
 dev_dependencies:

@@ -92,6 +92,7 @@ class _MainAppState extends State<MainApp> {
   @override
   void dispose() {
     _session?.dispose();
+    _services?.account?.dispose();
     unawaited(_services?.db.close());
     super.dispose();
   }

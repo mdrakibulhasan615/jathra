@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../data/data.dart';
+import '../sync/supabase_backend.dart';
+import '../sync/sync.dart';
+import 'account/sync_controller.dart';
 import 'safe_error.dart';
 import 'settings/settings_service.dart';
 
@@ -17,6 +20,7 @@ class AppServices {
     required this.settings,
     required this.countryNames,
     this.centers = const {},
+    this.account,
   });
 
   final AppDb db;
@@ -29,6 +33,22 @@ class AppServices {
 
   /// iso3 -> camera target for search. Empty if the asset did not load (search still opens the sheet).
   final Map<String, CountryCenter> centers;
+
+  /// Sign-in and sync (T-011). Null: no Supabase config, the app is guest-only.
+  final SyncController? account;
+}
+
+/// Starts Supabase from the build config. Null when the config is missing (guest-only).
+Future<SyncController?> startAccount(AppDb db, PlacesRepository repo) async {
+  final client = await startSupabase();
+  if (client == null) return null;
+  final auth = SupabaseAuthService(client);
+  return SyncController(
+    auth: auth,
+    sync: SyncService(repo, SupabaseRemoteStore(client), db, sessionUid: () => auth.currentUserId),
+    repo: repo,
+    email: () => auth.email,
+  )..start();
 }
 
 /// Opens the DB and fills the countries table (upsert: safe on each start).
@@ -37,6 +57,7 @@ Future<AppServices> bootstrap({
   AppDb Function() openDb = AppDb.device,
   Future<String> Function()? loadCountriesJson,
   Future<String> Function()? loadCentersJson,
+  Future<SyncController?> Function(AppDb db, PlacesRepository repo) account = startAccount,
 }) async {
   final db = openDb();
   try {
@@ -56,13 +77,15 @@ Future<AppServices> bootstrap({
     } catch (e) {
       debugPrint('Country centers not loaded: ${safeError(e)}');
     }
+    final repo = DriftPlacesRepository(db);
     return AppServices(
       db: db,
-      repo: DriftPlacesRepository(db),
+      repo: repo,
       guest: GuestService(db),
       settings: SettingsService(db),
       countryNames: names,
       centers: centers,
+      account: await account(db, repo),
     );
   } catch (_) {
     await db.close().catchError((Object _) {});

@@ -1,0 +1,118 @@
+{
+  "_doc": "T-011. Shared by test/sync/*_test.dart (FakeRemote) and supabase/tests/sync_scenarios.test.mjs (real trigger). Made-up data. 'server': upserts in order, then the server row per country. 'two_device': offline edits on device a and b (last edit per country is the local row), then sync in both orders; expect = the final state on both devices and the server. No equal times in two_device (a tie depends on order).",
+  "server": [
+    {
+      "name": "newer write wins",
+      "writes": [
+        {"country": "MYS", "status": "been", "updated_at": "2026-01-01T00:00:00Z"},
+        {"country": "MYS", "status": "lived", "updated_at": "2026-01-02T00:00:00Z"}
+      ],
+      "expect": {"MYS": {"status": "lived", "updated_at": "2026-01-02T00:00:00Z", "deleted": false}}
+    },
+    {
+      "name": "older write is dropped",
+      "writes": [
+        {"country": "THA", "status": "lived", "updated_at": "2026-01-05T00:00:00Z"},
+        {"country": "THA", "status": "wishlist", "updated_at": "2026-01-04T00:00:00Z"}
+      ],
+      "expect": {"THA": {"status": "lived", "updated_at": "2026-01-05T00:00:00Z", "deleted": false}}
+    },
+    {
+      "name": "equal time: the server keeps the first write",
+      "writes": [
+        {"country": "JPN", "status": "been", "updated_at": "2026-01-01T00:00:00Z"},
+        {"country": "JPN", "status": "wishlist", "updated_at": "2026-01-01T00:00:00Z"}
+      ],
+      "expect": {"JPN": {"status": "been", "updated_at": "2026-01-01T00:00:00Z", "deleted": false}}
+    },
+    {
+      "name": "same write twice is one row",
+      "writes": [
+        {"country": "SGP", "status": "been", "updated_at": "2026-01-01T00:00:00Z"},
+        {"country": "SGP", "status": "been", "updated_at": "2026-01-01T00:00:00Z"}
+      ],
+      "expect": {"SGP": {"status": "been", "updated_at": "2026-01-01T00:00:00Z", "deleted": false}}
+    },
+    {
+      "name": "newer tombstone wins",
+      "writes": [
+        {"country": "IDN", "status": "been", "updated_at": "2026-01-01T00:00:00Z"},
+        {"country": "IDN", "status": "been", "updated_at": "2026-01-03T00:00:00Z", "deleted_at": "2026-01-03T00:00:00Z"}
+      ],
+      "expect": {"IDN": {"status": "been", "updated_at": "2026-01-03T00:00:00Z", "deleted": true}}
+    },
+    {
+      "name": "older edit after a tombstone is dropped",
+      "writes": [
+        {"country": "PHL", "status": "been", "updated_at": "2026-01-01T00:00:00Z"},
+        {"country": "PHL", "status": "been", "updated_at": "2026-01-03T00:00:00Z", "deleted_at": "2026-01-03T00:00:00Z"},
+        {"country": "PHL", "status": "lived", "updated_at": "2026-01-02T00:00:00Z"}
+      ],
+      "expect": {"PHL": {"status": "been", "updated_at": "2026-01-03T00:00:00Z", "deleted": true}}
+    },
+    {
+      "name": "newer edit brings back a tombstone",
+      "writes": [
+        {"country": "VNM", "status": "been", "updated_at": "2026-01-01T00:00:00Z"},
+        {"country": "VNM", "status": "been", "updated_at": "2026-01-02T00:00:00Z", "deleted_at": "2026-01-02T00:00:00Z"},
+        {"country": "VNM", "status": "wishlist", "updated_at": "2026-01-03T00:00:00Z"}
+      ],
+      "expect": {"VNM": {"status": "wishlist", "updated_at": "2026-01-03T00:00:00Z", "deleted": false}}
+    }
+  ],
+  "two_device": [
+    {
+      "name": "different countries merge",
+      "a": [{"country": "MYS", "status": "been", "at": "2026-01-01T00:00:00Z"}],
+      "b": [{"country": "THA", "status": "lived", "at": "2026-01-02T00:00:00Z"}],
+      "expect": {"MYS": {"status": "been", "deleted": false}, "THA": {"status": "lived", "deleted": false}}
+    },
+    {
+      "name": "same country: b is newer and wins",
+      "a": [{"country": "MYS", "status": "been", "at": "2026-01-01T00:00:00Z"}],
+      "b": [{"country": "MYS", "status": "wishlist", "at": "2026-01-02T00:00:00Z"}],
+      "expect": {"MYS": {"status": "wishlist", "deleted": false}}
+    },
+    {
+      "name": "same country: a is newer and wins",
+      "a": [{"country": "MYS", "status": "lived", "at": "2026-01-03T00:00:00Z"}],
+      "b": [{"country": "MYS", "status": "been", "at": "2026-01-02T00:00:00Z"}],
+      "expect": {"MYS": {"status": "lived", "deleted": false}}
+    },
+    {
+      "name": "a delete newer than the other edit wins",
+      "a": [
+        {"country": "MYS", "status": "been", "at": "2026-01-01T00:00:00Z"},
+        {"country": "MYS", "clear": true, "at": "2026-01-04T00:00:00Z"}
+      ],
+      "b": [{"country": "MYS", "status": "lived", "at": "2026-01-02T00:00:00Z"}],
+      "expect": {"MYS": {"deleted": true}}
+    },
+    {
+      "name": "an edit newer than the other delete wins",
+      "a": [
+        {"country": "MYS", "status": "been", "at": "2026-01-01T00:00:00Z"},
+        {"country": "MYS", "clear": true, "at": "2026-01-02T00:00:00Z"}
+      ],
+      "b": [{"country": "MYS", "status": "lived", "at": "2026-01-03T00:00:00Z"}],
+      "expect": {"MYS": {"status": "lived", "deleted": false}}
+    },
+    {
+      "name": "mixed: three countries, each side wins one",
+      "a": [
+        {"country": "MYS", "status": "been", "at": "2026-01-05T00:00:00Z"},
+        {"country": "THA", "status": "wishlist", "at": "2026-01-01T00:00:00Z"},
+        {"country": "JPN", "status": "lived", "at": "2026-01-02T00:00:00Z"}
+      ],
+      "b": [
+        {"country": "MYS", "status": "wishlist", "at": "2026-01-04T00:00:00Z"},
+        {"country": "THA", "status": "lived", "at": "2026-01-06T00:00:00Z"}
+      ],
+      "expect": {
+        "MYS": {"status": "been", "deleted": false},
+        "THA": {"status": "lived", "deleted": false},
+        "JPN": {"status": "lived", "deleted": false}
+      }
+    }
+  ]
+}

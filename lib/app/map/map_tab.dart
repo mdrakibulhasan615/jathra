@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../account/sign_in_flow.dart';
+import '../account/sync_controller.dart';
 import '../app_scope.dart';
 import '../backup/backup_banner.dart';
 import '../safe_error.dart';
@@ -39,6 +41,9 @@ class _MapTabState extends State<MapTab> {
   /// Drops stale prompt checks: only the newest marks event may set the banner.
   int _backupSeq = 0;
 
+  /// Sign-in state: a change hides or shows the back-up banner. Null: guest-only build.
+  SyncController? _account;
+
   /// Green tiles copy state for the map style sheet.
   final _prep = ValueNotifier(GreenPrep.idle);
 
@@ -46,6 +51,7 @@ class _MapTabState extends State<MapTab> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_marks != null) return;
+    _account = AppScope.of(context).account?..addListener(_onAccount);
     // The DB is the one shared state: each change repaints every probe (D17).
     _marks = AppScope.of(context).repo.watchStatuses().listen(
       (m) {
@@ -64,6 +70,7 @@ class _MapTabState extends State<MapTab> {
 
   @override
   void dispose() {
+    _account?.removeListener(_onAccount);
     _marks?.cancel();
     _taps?.cancel();
     _prep.dispose();
@@ -160,13 +167,14 @@ class _MapTabState extends State<MapTab> {
     return true;
   }
 
+  void _onAccount() => unawaited(_checkBackup());
+
   Future<void> _checkBackup() async {
     final seq = ++_backupSeq;
     final guest = AppScope.of(context).guest;
     int? entries;
     try {
-      // shortcut: signedIn is false until T-011 sign-in; pass the real state then.
-      if (await guest.shouldPromptBackup(signedIn: false)) entries = await guest.entryCount;
+      if (await guest.shouldPromptBackup(signedIn: _account?.userId != null)) entries = await guest.entryCount;
     } catch (e) {
       debugPrint('Back-up prompt check: ${safeError(e)}');
     }
@@ -221,7 +229,11 @@ class _MapTabState extends State<MapTab> {
       error: session.error,
       banner: _backupEntries == null
           ? null
-          : BackupBanner(entries: _backupEntries!, onNotNow: () => unawaited(_dismissBackup())),
+          : BackupBanner(
+              entries: _backupEntries!,
+              onNotNow: () => unawaited(_dismissBackup()),
+              onBackUp: _account == null ? null : () => unawaited(openSignIn(context, _account!)),
+            ),
     );
   }
 }

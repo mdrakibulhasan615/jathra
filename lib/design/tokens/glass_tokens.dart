@@ -191,4 +191,14 @@ abstract final class Ph {
   static const hourglass = IconData(0xe2b2, fontFamily: _f);
   static const info = IconData(0xe2ce, fontFamily: _f);
   static const listPlus = IconData(0xe2f8, fontFamily: _f);
+  // T-011 account and sync.
+  static const googleLogo = IconData(0xe292, fontFamily: _f);
+  static const signOut = IconData(0xe42a, fontFamily: _f);
+  static const userCircle = IconData(0xe4c4, fontFamily: _f);
+  static const cloudCheck = IconData(0xe1b0, fontFamily: _f);
+  static const cloudSlash = IconData(0xe1b6, fontFamily: _f);
+  static const cloudWarning = IconData(0xea98, fontFamily: _f);
+  static const arrowsClockwise = IconData(0xe094, fontFamily: _f);
+  static const eye = IconData(0xe220, fontFamily: _f);
+  static const eyeSlash = IconData(0xe224, fontFamily: _f);
 }

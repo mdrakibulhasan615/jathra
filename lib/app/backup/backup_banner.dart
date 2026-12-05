@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../design/design.dart';
 
 /// Guest back-up prompt (D4, D19) for the `MapTabView.banner` slot. View only.
-/// "Back up" stays off with "Coming soon" until sign-in (T-011).
+/// "Back up" opens the sign-in sheet ([onBackUp], T-011). Null: off with "Coming soon".
 class BackupBanner extends StatelessWidget {
-  const BackupBanner({super.key, required this.entries, required this.onNotNow});
+  const BackupBanner({super.key, required this.entries, required this.onNotNow, this.onBackUp});
+
+  /// Opens the same sign-in UI as Settings ([showSignInSheet]).
+  final VoidCallback? onBackUp;
 
   /// Live places + live area marks.
   final int entries;
@@ -22,7 +25,9 @@ class BackupBanner extends StatelessWidget {
         child: GlassBanner(
           key: const Key('backup-banner'),
           title: 'Back up your $marks',
-          body: 'They are only on this phone now. Sign-in comes soon.',
+          body: onBackUp == null
+              ? 'They are only on this phone now. Sign-in comes soon.'
+              : 'They are only on this phone now. Sign in to keep them safe.',
           footer: Padding(
             padding: const EdgeInsets.only(top: Gap.x2),
             child: Wrap(
@@ -35,7 +40,16 @@ class BackupBanner extends StatelessWidget {
                   variant: AppButtonVariant.secondary,
                   onPressed: onNotNow,
                 ),
-                // Off until T-011. The text says why, so the state is not shown by dimming alone.
+                if (onBackUp != null)
+                  AppButton(
+                    key: const Key('backup-back-up'),
+                    label: 'Back up',
+                    icon: Ph.cloudArrowUp,
+                    variant: AppButtonVariant.text,
+                    onPressed: onBackUp,
+                  )
+                else
+                // Off without sign-in. The text says why, so the state is not shown by dimming alone.
                 // Wrap, not Row: at large text "Coming soon" moves down and the label never breaks.
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
