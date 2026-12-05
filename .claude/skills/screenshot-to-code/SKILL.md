@@ -7,7 +7,7 @@ description: Turn a reference screenshot, mockup, or Figma export into a first-d
 
 The tool is a local web app (open source, MIT): `C:\Users\User\Desktop\Claude_Projects\claude-templates\tools\screenshot-to-code`. It sends a screenshot to an AI model and returns code. It costs API credits (the developer's key). It lives outside the project, so it never enters the product source.
 
-Reply in ASD-STE100.
+Reply to The CEO terse and structured.
 
 ## When to use it
 - A UI ticket has a reference screenshot or mockup (see "Design references" in `PROJECT_CONTEXT.md`) and the layout is complex enough that a draft saves time.

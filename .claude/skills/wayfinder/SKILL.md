@@ -1,16 +1,16 @@
 ---
 name: wayfinder
-description: Plan a big or foggy piece of work (more than one session can hold, or the way to the goal is not clear yet) as a map of decision tickets, then resolve them one at a time until the way is clear. The CEO decides when to use it (see "When to use" in CLAUDE.md). Planning only: it produces decisions, not code.
+description: Plan a big or foggy piece of work (more than one session can hold, or the way to the goal is not clear yet) as a map of decision tickets, then resolve them one at a time until the way is clear. The CEO decides when to use it (see "When to use wayfinder" in the ceo-intake skill). Planning only: it produces decisions, not code.
 ---
 
 # Wayfinder
 
 Use this skill when the way from the idea to the **destination** is not visible yet. Wayfinding finds the way. It does not build the destination. You chart a **map** of **decision tickets** on disk. You resolve them one at a time until no decision is left. Then the normal build pipeline starts.
 
-Reply in ASD-STE100 (see `.claude/rules/asd-ste100.md`).
+Messages to the developer: ASD-STE100 (see `.claude/rules/asd-ste100.md`). Map and decision tickets: terse and structured.
 
 ## Plan, do not do
-Each decision ticket resolves a question. The map is done when the way is clear and nothing is left to decide. The urge to start the work is the signal that you reached the edge of the map: hand off to the build tickets (Phase 0 in `CLAUDE.md`). Only the map's Notes may say otherwise.
+Each decision ticket resolves a question. The map is done when the way is clear and nothing is left to decide. The urge to start the work is the signal that you reached the edge of the map: hand off to the build tickets (Phase 0 in the `ceo-intake` skill). Only the map's Notes may say otherwise.
 
 ## Where things live
 - Map folder: `wayfinder/<effort-slug>/`. Copy `.claude/skills/wayfinder/MAP_TEMPLATE.md` to `MAP.md` there.
@@ -75,5 +75,5 @@ Use when a map exists (read `PROJECT_CONTEXT.md` "Wayfinder map", then `MAP.md`)
 The map is finished when the frontier is empty and "Not yet specified" is empty (or moved to Out of scope).
 1. Write the destination result (the spec) into `PLAN_OVERVIEW.md` (or the file the map's Destination names). Short and exact.
 2. Update `PROJECT_CONTEXT.md`: Goal, MVP, Stack, Decisions, External steps.
-3. Go to Phase 0 step 6 in `CLAUDE.md`: define the MVP and make the build tickets (T-NNN). Decisions are now fixed: build tickets do not re-open them.
+3. Go to Phase 0 step 6 in the `ceo-intake` skill: define the MVP and make the build tickets (T-NNN). Decisions are now fixed: build tickets do not re-open them.
 4. Mark the map `status: DONE` in its frontmatter.

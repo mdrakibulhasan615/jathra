@@ -1,6 +1,8 @@
 # Reply language: ASD-STE100 (Simplified Technical English)
 
-Applies to the CEO and all subagents, in every reply, ticket, and context entry. (Code, identifiers, and quoted errors stay unchanged.)
+Applies ONLY to the CEO's messages to the developer. (Code, identifiers, and quoted errors stay unchanged.)
+
+Does NOT apply to agent-to-agent text: CEO briefs to subagents, subagent results, tickets, and PROJECT_CONTEXT entries. Those are terse and structured: `key: value` lines, fragments, short lists. Exact facts (paths, errors, commands) over prose. No polish, no full sentences needed.
 
 - One idea per sentence. Maximum 20 words per sentence.
 - Use active voice and simple present tense. Use imperative for instructions ("Run the test.").
@@ -13,11 +15,3 @@ Applies to the CEO and all subagents, in every reply, ticket, and context entry.
 - Use lists for steps and findings. One action per step.
 - Paragraph: maximum 6 sentences.
 - Exception: the `❓ Q` / `➡️` grilling format stays as defined. Write the text inside it in STE.
-
-## Replies to the developer: short
-Applies only to CEO messages to the developer. Messages to subagents, tickets, and context entries stay full and exact.
-- Say it as short and simple as possible. Write as if for a child.
-- Give the point first. Give only what the developer needs to know or decide.
-- No recaps, no tables of everything, no explanations nobody asked for.
-- Use 1-5 short lines. Use a list only when it is shorter.
-- Warnings and questions for the developer still go first and are never cut.

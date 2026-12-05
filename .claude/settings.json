@@ -1,18 +1,30 @@
 {
   "model": "sonnet",
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  },
   "permissions": {
     "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./env.local.json)",
+      "Read(./**/*.local.*)",
+      "Read(./android/key.properties)",
+      "Read(./**/*.jks)",
+      "Read(./**/*.keystore)",
       "Read(./node_modules/**)",
-      "Read(./.next/**)",
-      "Read(./dist/**)",
       "Read(./build/**)",
+      "Read(./.dart_tool/**)",
       "Read(./coverage/**)",
       "Read(./test-results/**)",
-      "Read(./playwright-report/**)",
       "Read(./graphify-out/cache/**)",
-      "Read(./**/package-lock.json)",
-      "Read(./**/pnpm-lock.yaml)",
-      "Read(./**/yarn.lock)"
+      "Read(./wayfinder/glass-redesign/proto/**)",
+      "Read(./tool/geo/raw/**)",
+      "Read(./tool/geo/node_modules/**)",
+      "Read(./pubspec.lock)",
+      "Read(./**/package-lock.json)"
     ]
   }
 }
