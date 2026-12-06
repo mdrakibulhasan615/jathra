@@ -19,6 +19,12 @@
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/stats.png" width="240" alt="Stats: countries, share of the world, continents"> | <img src="docs/screenshots/mountains-peaks.png" width="240" alt="Ranked list of peaks"> | <img src="docs/screenshots/mountains-challenges.png" width="240" alt="Peak challenges such as the Seven Summits"> |
 
+| Photos | Photos, opened |
+|:---:|:---:|
+| <img src="docs/screenshots/photos-collapsed.png" width="240" alt="Country sheet with a stack of photos"> | <img src="docs/screenshots/photos-expanded.png" width="240" alt="Photo cards fanned out over the sheet"> |
+
+<sub>Photo screenshots use drawn sample images.</sub>
+
 ## Features
 
 **Map**
