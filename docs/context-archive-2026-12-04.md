@@ -112,7 +112,7 @@ MVP = M0 (prototype) + M1 (core). Android only.
 - Old next (done): T-021 (quick pick, share image with `share_plus`, back-up banner). T-008 is now free (ES4 done 2026-12-03). T-011 still needs ES5 (Google Cloud). Then T-012, T-013, T-014 (T-014 must depend on T-020: credits + `showLicensePage`).
 - Read first: this file, `LESSONS.md`, the T-020 ticket. T-010 ticket only if T-020 needs its notes (Plan has the shared T-010/T-020/T-021 design; `lib/app/` holds the shell, map tab, sheet, bootstrap).
 - Watch out: memory about 900 MB after the globe (dispose-globe mitigation for T-014); globe pole pale disc accepted (shortcut comment); no agent may run `dart format` on the project; `safeError` for every error log (no personal data in logs); TalkBack never tested (needs the developer); the phone DB holds test marks (some are the developer's own).
-- Git: latest tag `checkpoint-t010-done` (commit 722d377: M0 done, T-009, T-010, T-019, CLAUDE.md rules). Only this note edit comes after it. Never commit `.shots$1.png` or env.local.json.
+- Git: latest tag `checkpoint-t010-done` (commit 3eee6c2: M0 done, T-009, T-010, T-019, CLAUDE.md rules). Only this note edit comes after it. Never commit `.shots$1.png` or env.local.json.
 - Phone: if adb shows no device or the screen is locked, ask the developer; never try to unlock. Never print env.local.json (Mapbox pk. token). Tickets: edit only with the Edit tool.
 
 ## External steps (developer does)

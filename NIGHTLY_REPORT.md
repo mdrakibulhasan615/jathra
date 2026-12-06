@@ -1,6 +1,6 @@
 # Nightly cleanup 2026-12-04
 
-Base: master 6ae748d. Branch: `nightly/cleanup-2026-12-04`.
+Base: master c4c9a4c. Branch: `nightly/cleanup-2026-12-04`.
 
 ## Counts
 - Baseline: `flutter analyze` 0 issues. `flutter test` 473 passed, 43 skipped, 0 failed.
