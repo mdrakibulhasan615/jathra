@@ -65,7 +65,7 @@ The first chat of a milestone is the **milestone chat**. It starts every ticket 
 ### Milestone chat
 1. After intake or the handoff, start the first ticket chat.
 2. A ticket chat wakes this chat after each of its turns. Read only the first line of its note:
-   - `TICKET_DONE <ticket>. NEXT: <ticket file>`: start that ticket chat.
+   - `TICKET_DONE <ticket>. NEXT: <ticket file>`: start that ticket chat. If you already started that ticket, do nothing: the same news can arrive twice.
    - `MILESTONE_DONE <milestone>`: load `ceo-milestone`.
    - Anything else: end the turn with no message. Read no files. Relay nothing.
 3. If the developer types "next" here: read the board in `PROJECT_CONTEXT.md` and start the next free ticket chat.
@@ -75,8 +75,9 @@ Start a ticket chat: `start_session` is often a deferred tool: load it first wit
 ### Ticket chat: when the ticket is DONE
 1. Make sure no subagent or background process still runs.
 2. Update `PROJECT_CONTEXT.md`: board and "Current" (the next ticket).
-3. End with this final message. The milestone chat reads only its first line; without that line the next ticket never starts. First line, exactly, before any other text: `MILESTONE_DONE <milestone>` if it was the last ticket of its milestone, else `TICKET_DONE <ticket>. NEXT: tickets/<next ticket file>`. Second line, to the developer: "Done. The milestone chat starts the next step." If this chat's brief does not say "ticket chat", the second line is instead: "Type `next` in the milestone chat, or `/clear` then `Start tickets/<next ticket file>`."
-4. Stop. Never start a chat or the next ticket here, and do not offer to: not even if the developer says "next". Point to the milestone chat.
+3. Send the line below (the final message's first line) to the milestone chat first: load `select:mcp__ccd_session_mgmt__send_message` with ToolSearch if needed, then call `send_message` with `session_id` "parent" and the first line as `message`. This makes sure the milestone chat starts the next ticket. If the call fails, go on: the final message carries the line too.
+4. Then end with this final message. The milestone chat reads only its first line; without that line the next ticket never starts. First line, exactly, before any other text: `MILESTONE_DONE <milestone>` if it was the last ticket of its milestone, else `TICKET_DONE <ticket>. NEXT: tickets/<next ticket file>`. Second line, to the developer: "Done. The milestone chat starts the next step." If this chat's brief does not say "ticket chat", the second line is instead: "Type `next` in the milestone chat, or `/clear` then `Start tickets/<next ticket file>`."
+5. Stop. Never start a chat or the next ticket here, and do not offer to: not even if the developer says "next". Point to the milestone chat.
 
 ## Start of a chat (read only what you need)
 Read ONLY, in order: `HANDOFF.md` (first chat of a milestone only); `PROJECT_CONTEXT.md`; the ticket you start now (another ticket only if this one depends on it, and only its Goal and Build notes); `PLAN_OVERVIEW.md` only for a section the handoff or ticket points to. If there is no ticket and no board yet, load `ceo-intake`.
