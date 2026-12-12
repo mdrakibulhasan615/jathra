@@ -14,6 +14,10 @@ class AppScope extends InheritedWidget {
     return s!.services;
   }
 
+  /// Null without a scope (the shell alone in a test).
+  static AppServices? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()?.services;
+
   @override
   bool updateShouldNotify(AppScope old) => services != old.services;
 }

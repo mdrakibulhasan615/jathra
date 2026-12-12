@@ -114,15 +114,15 @@ void main() {
   setUpAll(loadAppFont);
   final skip = !_shots;
   for (final (sfx, scale) in [('', 1.0), ('_200', 2.0)]) {
-    testWidgets('shots: settings signed out$sfx', (t) => _shot(t, 'settings_out$sfx', _shell(tab: 3), scale: scale), skip: skip);
-    testWidgets('shots: settings signed in$sfx', (t) => _shot(t, 'settings_in$sfx', _shell(tab: 3, settings: _signedIn), scale: scale), skip: skip);
-    testWidgets('shots: sign in$sfx', (t) => _shot(t, 'sign_in$sfx', _shell(tab: 3), scale: scale, then: _signIn()), skip: skip);
+    testWidgets('shots: settings signed out$sfx', (t) => _shot(t, 'settings_out$sfx', _shell(tab: 4), scale: scale), skip: skip);
+    testWidgets('shots: settings signed in$sfx', (t) => _shot(t, 'settings_in$sfx', _shell(tab: 4, settings: _signedIn), scale: scale), skip: skip);
+    testWidgets('shots: sign in$sfx', (t) => _shot(t, 'sign_in$sfx', _shell(tab: 4), scale: scale, then: _signIn()), skip: skip);
     testWidgets('shots: sign in error$sfx',
-        (t) => _shot(t, 'sign_in_error$sfx', _shell(tab: 3), scale: scale, then: _signIn(error: AuthErrorText.wrongCredentials)), skip: skip);
-    testWidgets('shots: sign out dialog$sfx', (t) => _shot(t, 'sign_out$sfx', _shell(tab: 3, settings: _signedIn), scale: scale, then: (c) async {
+        (t) => _shot(t, 'sign_in_error$sfx', _shell(tab: 4), scale: scale, then: _signIn(error: AuthErrorText.wrongCredentials)), skip: skip);
+    testWidgets('shots: sign out dialog$sfx', (t) => _shot(t, 'sign_out$sfx', _shell(tab: 4, settings: _signedIn), scale: scale, then: (c) async {
       confirmSignOut(c, unsynced: 3);
     }), skip: skip);
-    testWidgets('shots: owner dialog$sfx', (t) => _shot(t, 'owner$sfx', _shell(tab: 3), scale: scale, then: (c) async {
+    testWidgets('shots: owner dialog$sfx', (t) => _shot(t, 'owner$sfx', _shell(tab: 4), scale: scale, then: (c) async {
       askOwnerMismatch(c);
     }), skip: skip);
     testWidgets('shots: banner$sfx',

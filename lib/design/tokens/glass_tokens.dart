@@ -201,6 +201,8 @@ abstract final class Ph {
   static const hourglass = IconData(0xe2b2, fontFamily: _f);
   static const info = IconData(0xe2ce, fontFamily: _f);
   static const listPlus = IconData(0xe2f8, fontFamily: _f);
+  static const qrCode = IconData(0xe3e6, fontFamily: _f);
+  static const camera = IconData(0xe10e, fontFamily: _f);
   // T-011 account and sync.
   static const googleLogo = IconData(0xe292, fontFamily: _f);
   static const signOut = IconData(0xe42a, fontFamily: _f);
@@ -220,4 +222,6 @@ abstract final class Ph {
   static const trophy = IconData(0xe67e, fontFamily: _f);
   static const caretDown = IconData(0xe136, fontFamily: _f);
   static const pencilSimple = IconData(0xe3b4, fontFamily: _f);
+  // T-045 Friends.
+  static const users = IconData(0xe4d6, fontFamily: _f);
 }

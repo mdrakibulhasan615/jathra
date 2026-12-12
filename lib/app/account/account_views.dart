@@ -156,27 +156,7 @@ class _SignInViewState extends State<SignInView> {
                 ),
               ),
             ),
-            // Live region: TalkBack reads a new error without a focus move.
-            Semantics(
-              liveRegion: true,
-              container: true,
-              child: error == null
-                  ? const SizedBox(height: Gap.x6)
-                  : Padding(
-                      key: const Key('sign-in-error'),
-                      padding: const EdgeInsets.symmetric(vertical: Gap.x4),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ExcludeSemantics(
-                            child: Icon(Ph.warningCircle, size: IconSize.scaled(context, IconSize.md), color: Palette.danger),
-                          ),
-                          const SizedBox(width: Gap.x2),
-                          Expanded(child: Text(error, style: TextStyles.body.copyWith(color: Palette.danger))),
-                        ],
-                      ),
-                    ),
-            ),
+            ErrorLine(error, errorKey: const Key('sign-in-error')),
             AppButton(
               key: const Key('sign-in-submit'),
               label: 'Sign in',
@@ -198,6 +178,37 @@ class _SignInViewState extends State<SignInView> {
       ),
     );
   }
+}
+
+/// One error line under a form (also the Friends tab). Null [error]: only the gap.
+/// Live region: TalkBack reads a new error without a focus move.
+class ErrorLine extends StatelessWidget {
+  const ErrorLine(this.error, {super.key, this.errorKey});
+
+  final String? error;
+  final Key? errorKey;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: true,
+        container: true,
+        child: error == null
+            ? const SizedBox(height: Gap.x6)
+            : Padding(
+                key: errorKey,
+                padding: const EdgeInsets.symmetric(vertical: Gap.x4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ExcludeSemantics(
+                      child: Icon(Ph.warningCircle, size: IconSize.scaled(context, IconSize.md), color: Palette.danger),
+                    ),
+                    const SizedBox(width: Gap.x2),
+                    Expanded(child: Text(error!, style: TextStyles.body.copyWith(color: Palette.danger))),
+                  ],
+                ),
+              ),
+      );
 }
 
 class _Or extends StatelessWidget {

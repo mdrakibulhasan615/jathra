@@ -1,22 +1,22 @@
-# HANDOFF: M2 Mountains done -> M3 Friends
+# HANDOFF: M3 Friends done -> M4 Premium launch
 
-## Done (M2, 2026-12-12)
-- Works: peak list (Wikidata asset), Mountains tab + 4 challenges, mountain page, climb log + wishlist (sync, export, delete), climb photos, peak reports, map peak pins + filter, summit stats + credits, 3D hero for Kinabalu + Everest (kept).
-- Milestone review PASS after 1 fix (sign-out warning now counts unsynced climbs + wishlist). 8 Supabase migrations live.
-- Deferred: T-044 3D all peaks (future; developer go-ahead first).
-- Not checked on phone: photo screens after migration push, 3D speed + memory, pin tap/clusters (T-043).
+## Done (M3, 2026-12-13)
+- Works (tests only): Friends tab, username + age 13, requests, QR add, block/report/moderation script, friend profile + hide switches, compare, photo sharing, leaderboard.
+- T-045..T-052 reviewed; milestone review PASS; 2 review recommendations applied (20261219000100).
+- Not checked: phone, camera scan, live service end to end, moderation script on live.
 
 ## Next
-- M3 Friends (PLAN_OVERVIEW §6, §11 SAFE-02, §12): no tickets yet -> load `ceo-intake` for M3.
-- Open tickets: tickets/T-043-peak-pin-tap-size.md (TESTING, phone check), tickets/T-042-photo-carousel-loop.md (BACKLOG).
-- Open decisions: D14 (lifetime purchase, trip limits, min age 13 proposed, logo), D15 legal check, D17/D18 Mapbox limit (ES13).
-- External: ES11 keystore, ES12 publish policy/terms + share APK, ES13 Mapbox MAU check, throwaway-account delete test.
+- M4 (PLAN_OVERVIEW §12, §2, §3): CITY, ENT, manual routes, city comparison, store testing. No tickets -> `ceo-intake`. Paid steps (Play account, RevenueCat setup): flag first, budget zero.
+- Before M4: ES19 push, phone check of M3 + T-043.
+- Open tickets: T-043 (phone check), T-042 (BACKLOG), T-044 (future), T-016 (old M0 spike).
+- Open decisions: D14 (lifetime purchase, trip limits, logo), D15 legal check, D17/D18 Mapbox limit (ES13).
+- External: ES11 keystore, ES12 policy/terms + APK, ES13, ES14 support email, ES15 test account, ES18 moderation key, ES19 push.
 
 ## Read first
-- PROJECT_CONTEXT.md, LESSONS.md, PLAN_OVERVIEW.md §6, §11, §12.
+- PROJECT_CONTEXT.md, LESSONS.md, PLAN_OVERVIEW.md §2, §3, §12.
 
 ## Watch out
-- docs/legal/PRIVACY.md lacks climbs, wishlist, peak reports: fix before ES12.
-- Signed in + offline: climb delete fails. Photo added right after a new climb can show "Upload failed". Export lacks photo climb_id.
-- AreaMarks not in unsynced count: add when area marking ships (M4).
-- Phone holds developer data: never uninstall or clear data on R5CW22W65RF.
+- ES19: live DB lacks 20261216..19000100. No app build with M3 code before the push.
+- After the push, no pre-T-050 build may stay in use (shows friends' shared photos as own).
+- Phone holds developer data: never uninstall or clear data on R5CW22W65RF; versionCode 2001.
+- PRIVACY/TERMS promise monthly `mod.mjs purge`; support email is a placeholder.

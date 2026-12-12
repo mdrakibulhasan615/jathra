@@ -260,7 +260,7 @@ void main() {
     t.view.padding = const FakeViewPadding(bottom: 60);
     addTearDown(t.view.resetPadding);
     await t.pumpWidget(app(Shell(
-      initialIndex: 3,
+      initialIndex: 4,
       mapTab: const SizedBox.expand(),
       mountainsTab: const SizedBox(),
       statsTab: const SizedBox(),

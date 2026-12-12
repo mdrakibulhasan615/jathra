@@ -1,10 +1,14 @@
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show ValueNotifier, debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import '../data/data.dart';
 import '../photos/photo_store.dart';
 import '../photos/supabase_photo_store.dart';
+import '../social/friends_remote.dart';
+import '../social/profile_remote.dart';
+import '../social/supabase_friends_remote.dart';
+import '../social/supabase_profile_remote.dart';
 import '../sync/supabase_backend.dart';
 import '../sync/sync.dart';
 import 'account/sync_controller.dart';
@@ -26,8 +30,20 @@ class AppServices {
     this.centers = const {},
     this.account,
     this.photos,
+    this.profileRemote,
+    this.friendsRemote,
     PeaksRepository? peaks,
-  }) : peaks = peaks ?? DriftPeaksRepository(db);
+  }) : peaks = peaks ?? DriftPeaksRepository(db) {
+    // Sign-out or account switch: the badge of the previous user goes at once.
+    final a = account;
+    if (a == null) return;
+    var uid = a.userId;
+    a.addListener(() {
+      if (a.userId == uid) return;
+      uid = a.userId;
+      friendRequests.value = 0;
+    });
+  }
 
   final AppDb db;
   final PlacesRepository repo;
@@ -48,6 +64,15 @@ class AppServices {
 
   /// Private photos (T-012). Null with [account] (no Supabase config). Use only while signed in.
   final PhotoStore? photos;
+
+  /// Own username and 13+ check (T-045). Null with [account] (no Supabase config). Use only while signed in.
+  final ProfileRemote? profileRemote;
+
+  /// Friends and requests (T-046). Set together with [profileRemote].
+  final FriendsRemote? friendsRemote;
+
+  /// Pending incoming friend requests: the badge on the Friends tab. The Friends tab sets it.
+  final friendRequests = ValueNotifier<int>(0);
 }
 
 /// Starts Supabase from the build config. Null when the config is missing (guest-only).
@@ -111,6 +136,8 @@ Future<AppServices> bootstrap({
       centers: centers,
       account: acct,
       photos: acct == null ? null : SupabasePhotoStore(Supabase.instance.client),
+      profileRemote: acct == null ? null : SupabaseProfileRemote(Supabase.instance.client),
+      friendsRemote: acct == null ? null : SupabaseFriendsRemote(Supabase.instance.client),
     );
   } catch (_) {
     await db.close().catchError((Object _) {});

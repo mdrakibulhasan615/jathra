@@ -7,8 +7,11 @@ import '../tokens/glass_tokens.dart';
 /// [actions] are stacked full width in the given order (SPEC §6: Cancel first, then the destructive action).
 /// Give the Cancel button `autofocus: true` so the safe action has the first focus.
 class GlassDialog extends StatelessWidget {
-  const GlassDialog({super.key, required this.title, required this.body, required this.actions, this.bodyKey});
+  const GlassDialog({super.key, required this.title, required this.body, required this.actions, this.bodyKey, this.content});
   final String title, body;
+
+  /// Inputs between the body and the actions.
+  final Widget? content;
 
   /// Test hook for the body text.
   final Key? bodyKey;
@@ -36,6 +39,7 @@ class GlassDialog extends StatelessWidget {
                 const SizedBox(height: Gap.x2),
                 Text(body, key: bodyKey, style: TextStyles.body.copyWith(color: Palette.ink2)),
                 const SizedBox(height: Gap.x4),
+                ?content,
                 for (final a in actions) Padding(padding: const EdgeInsets.only(top: Gap.x2), child: a),
               ],
             ),
@@ -60,7 +64,11 @@ Future<T?> showGlassDialog<T>(BuildContext context, {required Widget Function(Bu
     transitionDuration: Motion.of(context, Motion.base),
     pageBuilder: (c, _, _) => SafeArea(
       child: Center(
-        child: Padding(padding: const EdgeInsets.all(Gap.x6), child: Material(type: MaterialType.transparency, child: builder(c))),
+        // viewInsets: the dialog stays above the keyboard.
+        child: Padding(
+          padding: const EdgeInsets.all(Gap.x6) + MediaQuery.viewInsetsOf(c),
+          child: Material(type: MaterialType.transparency, child: builder(c)),
+        ),
       ),
     ),
     transitionBuilder: (_, a, _, child) {

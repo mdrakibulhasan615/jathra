@@ -20,6 +20,7 @@ class AppButton extends StatelessWidget {
     this.loading = false,
     this.fullWidth = false,
     this.autofocus = false,
+    this.semanticsLabel,
   });
 
   final String label;
@@ -31,6 +32,9 @@ class AppButton extends StatelessWidget {
   final bool loading;
   final bool fullWidth;
   final bool autofocus;
+
+  /// TalkBack text when [label] alone is not clear (a button in a list row).
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +71,7 @@ class AppButton extends StatelessWidget {
     return Press(
       onTap: loading ? null : onPressed,
       radius: Corners.full,
-      label: loading ? '$label, loading' : label,
+      label: loading ? '${semanticsLabel ?? label}, loading' : semanticsLabel ?? label,
       autofocus: autofocus,
       // A loading button keeps full opacity; only a disabled one dims.
       child: Opacity(

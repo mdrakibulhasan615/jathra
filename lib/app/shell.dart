@@ -3,12 +3,13 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import 'app_scope.dart';
 import 'map/map_tab_view.dart' show MapChrome;
 
 /// App shell (T-023, SPEC §1, §7, §8). One Stack under one [BackdropGroup]:
 /// 1. the map tab, always at the bottom and always live;
 /// 2. a dim layer (`Palette.bg` 65% off the map tab, 200 ms linear colour tween; 0 ms with reduce motion);
-/// 3. Mountains, Stats and Settings in an [IndexedStack] (state kept, hidden on the map tab);
+/// 3. Mountains, Stats, Friends and Settings in an [IndexedStack] (state kept, hidden on the map tab);
 /// 4. the floating [BottomPill], 16 dp above the safe bottom.
 /// Off the map tab the map ignores touches and TalkBack (it is only a backdrop).
 /// No Opacity here: an offscreen layer gives every Glass above it a black backdrop.
@@ -18,6 +19,7 @@ class Shell extends StatefulWidget {
     required this.mapTab,
     required this.mountainsTab,
     required this.statsTab,
+    this.friendsTab = const SizedBox.shrink(),
     required this.settingsTab,
     this.initialIndex = 0,
   });
@@ -25,6 +27,7 @@ class Shell extends StatefulWidget {
   final Widget mapTab;
   final Widget mountainsTab;
   final Widget statsTab;
+  final Widget friendsTab;
   final Widget settingsTab;
   final int initialIndex;
 
@@ -47,6 +50,12 @@ class _ShellState extends State<Shell> {
     final mq = MediaQuery.of(context);
     final onMap = _index == 0;
     final theme = Theme.of(context);
+    final requests = AppScope.maybeOf(context)?.friendRequests;
+    Widget pill(int friendRequests) => BottomPill(
+          index: _index,
+          onChanged: (i) => setState(() => _index = i),
+          badges: {3: friendRequests},
+        );
     // Floating snacks sit 8 dp above the pill (the snack itself ignores the safe bottom inset).
     return Theme(
       data: theme.copyWith(
@@ -87,7 +96,7 @@ class _ShellState extends State<Shell> {
                   offstage: onMap,
                   child: IndexedStack(
                     index: math.max(0, _index - 1),
-                    children: [widget.mountainsTab, widget.statsTab, widget.settingsTab],
+                    children: [widget.mountainsTab, widget.statsTab, widget.friendsTab, widget.settingsTab],
                   ),
                 ),
               ),
@@ -97,7 +106,9 @@ class _ShellState extends State<Shell> {
               right: 0,
               bottom: mq.padding.bottom + Gap.x4,
               child: Center(
-                child: BottomPill(index: _index, onChanged: (i) => setState(() => _index = i)),
+                child: requests == null
+                    ? pill(0)
+                    : ValueListenableBuilder(valueListenable: requests, builder: (_, n, _) => pill(n)),
               ),
             ),
           ],

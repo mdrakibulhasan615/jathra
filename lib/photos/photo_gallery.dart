@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:material_ui/material_ui.dart';
 
+import '../app/safe_error.dart';
 import '../design/design.dart';
 import 'photo_store.dart';
 
@@ -126,7 +127,16 @@ class _PhotoGalleryState extends State<PhotoGallery> with TickerProviderStateMix
   }
 
   Future<void> _view(Photo p) async {
-    final del = await showPhotoViewer(context, store: widget.store!, photo: p);
+    final store = widget.store!;
+    final del = await showPhotoViewer(
+      context,
+      store: store,
+      photo: p,
+      onVisibility: (v) async {
+        await store.setVisibility(p, v);
+        if (mounted) setState(() => _setPhotos([for (final x in _photos ?? const <Photo>[]) x.id == p.id ? x.withVisibility(v) : x]));
+      },
+    );
     if (del && mounted) await _delete(p);
   }
 
@@ -414,36 +424,73 @@ Future<bool> confirmPhotoDelete(BuildContext context) async {
 }
 
 /// Full-screen viewer (signed URL of the full image, pinch zoom). True when the user taps Delete.
+/// Owner: Delete, plus the share switch when [onVisibility] is set. Friend: [onReport] replaces Delete;
+/// it gets the viewer context and returns true when the report is sent.
 /// Opaque bg, no glass inside, so the fade is safe. Reduce motion: no fade.
-Future<bool> showPhotoViewer(BuildContext context, {required PhotoStore store, required Photo photo}) async {
+Future<bool> showPhotoViewer(
+  BuildContext context, {
+  required PhotoStore store,
+  required Photo photo,
+  Future<void> Function(PhotoVisibility visibility)? onVisibility,
+  Future<bool> Function(BuildContext context)? onReport,
+}) async {
   final res = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: false,
     barrierColor: Palette.bg,
     transitionDuration: Motion.of(context, Motion.base),
-    pageBuilder: (c, _, _) => _Viewer(store: store, photo: photo),
+    pageBuilder: (c, _, _) => _Viewer(store: store, photo: photo, onVisibility: onVisibility, onReport: onReport),
     transitionBuilder: (_, a, _, child) => FadeTransition(opacity: CurvedAnimation(parent: a, curve: Motion.ease), child: child),
   );
   return res ?? false;
 }
 
 class _Viewer extends StatefulWidget {
-  const _Viewer({required this.store, required this.photo});
+  const _Viewer({required this.store, required this.photo, this.onVisibility, this.onReport});
   final PhotoStore store;
   final Photo photo;
+  final Future<void> Function(PhotoVisibility visibility)? onVisibility;
+  final Future<bool> Function(BuildContext context)? onReport;
 
   @override
   State<_Viewer> createState() => _ViewerState();
 }
 
 class _ViewerState extends State<_Viewer> {
+  late PhotoVisibility _visibility = widget.photo.visibility;
+  bool _saving = false, _reported = false;
+  String? _error;
+
   // Errors count as "no URL": the broken placeholder shows, Delete still works.
   late final Future<String?> url = widget.store
-      .signedUrls([widget.photo.path])
+      // A friend's link lives shorter: it works until it expires, also after unshare.
+      .signedUrls([widget.photo.path], expiresIn: Duration(minutes: widget.onReport == null ? 60 : 15))
       .then<String?>((m) => m[widget.photo.path], onError: (_) => null);
+
+  Future<void> _share(bool on) async {
+    final next = on ? PhotoVisibility.friends : PhotoVisibility.private;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.onVisibility!(next);
+      _visibility = next;
+    } catch (e) {
+      debugPrint('Photo visibility: ${safeError(e)}');
+      _error = e is PhotoOffline ? photoErrorMessage(e) : 'Not saved. Try again.';
+    }
+    if (mounted) setState(() => _saving = false);
+  }
+
+  Future<void> _report() async {
+    final sent = await widget.onReport!(context);
+    if (sent && mounted) setState(() => _reported = true);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final friend = widget.onReport != null;
     return Material(
       type: MaterialType.transparency,
       child: Semantics(
@@ -452,9 +499,33 @@ class _ViewerState extends State<_Viewer> {
         label: 'Photo',
         explicitChildNodes: true,
         child: SafeArea(
-          child: Stack(
+          child: Column(
             children: [
-              Positioned.fill(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Gap.x2, Gap.x2, Gap.x2, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _CircleButton(icon: Ph.x, label: 'Close photo', autofocus: true, onTap: () => Navigator.of(context).pop(false)),
+                    if (!friend)
+                      _CircleButton(
+                        key: const Key('photo-viewer-delete'),
+                        icon: Ph.trash,
+                        label: 'Delete photo',
+                        color: Palette.danger,
+                        onTap: () => Navigator.of(context).pop(true),
+                      )
+                    else if (!_reported)
+                      _CircleButton(
+                        key: const Key('photo-viewer-report'),
+                        icon: Ph.flag,
+                        label: 'Report photo',
+                        onTap: _report,
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
                 child: FutureBuilder<String?>(
                   future: url,
                   builder: (context, s) {
@@ -476,22 +547,36 @@ class _ViewerState extends State<_Viewer> {
                   },
                 ),
               ),
-              Positioned(
-                top: Gap.x2,
-                left: Gap.x2,
-                child: _CircleButton(icon: Ph.x, label: 'Close photo', autofocus: true, onTap: () => Navigator.of(context).pop(false)),
-              ),
-              Positioned(
-                top: Gap.x2,
-                right: Gap.x2,
-                child: _CircleButton(
-                  key: const Key('photo-viewer-delete'),
-                  icon: Ph.trash,
-                  label: 'Delete photo',
-                  color: Palette.danger,
-                  onTap: () => Navigator.of(context).pop(true),
+              if (_reported)
+                Padding(
+                  padding: const EdgeInsets.all(Gap.x4),
+                  child: Semantics(liveRegion: true, child: const Text('Report sent.', style: TextStyles.body)),
                 ),
-              ),
+              if (!friend && widget.onVisibility != null)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.all(Gap.x4),
+                  padding: const EdgeInsets.all(Gap.x4),
+                  decoration: BoxDecoration(
+                    color: Palette.bgRaised,
+                    borderRadius: BorderRadius.circular(Corners.card),
+                    border: Border.all(color: Palette.rim, width: Line.hairline),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SwitchRow(
+                        value: _visibility == PhotoVisibility.friends,
+                        onChanged: _saving ? null : _share,
+                        title: 'Share with friends',
+                        subtitle: _visibility == PhotoVisibility.friends
+                            ? 'Friends can see this photo.'
+                            : 'Only you can see this photo.',
+                      ),
+                      if (_error != null) ...[const SizedBox(height: Gap.x2), _MessageLine(_error!)],
+                    ],
+                  ),
+                ),
             ],
           ),
         ),

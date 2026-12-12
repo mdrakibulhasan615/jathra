@@ -1,5 +1,6 @@
-// T-008 profile access per viewer type (can_view_profile).
-// Rule: owner always; accepted friend; any signed-in user when profile_visibility = 'link';
+// T-008 profile access per viewer type.
+// Row rule (T-048): own row only; friends read through rpcs.
+// can_view_profile: owner always; accepted friend ('link' is closed since T-046);
 // never when a block exists in either direction; never for signed-out users.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +8,12 @@ import { makeDb, U, visibleRows, tryWrite } from './_harness.mjs';
 import { seedRelations, setVisibility } from './_relations.mjs';
 
 let db;
-before(async () => { db = await makeDb(); await seedRelations(db, 'friends'); });
+before(async () => {
+  db = await makeDb();
+  await seedRelations(db, 'friends');
+  // Friends-only rules need a username on both sides.
+  await db.exec(`update public.profiles set age_confirmed_at = now(), username = 'u_' || right(id::text, 2)`);
+});
 
 const SEL = 'select id from public.profiles where id = $1';
 const sees = async (uid) => (await visibleRows(db, uid, SEL, [U.owner])).length === 1;
@@ -15,9 +21,9 @@ const sees = async (uid) => (await visibleRows(db, uid, SEL, [U.owner])).length 
 const CASES = [
   // [viewer, uid, sees when 'friends', sees when 'link']
   ['owner', U.owner, true, true],
-  ['friend', U.friend, true, true],
-  ['link viewer', U.linkViewer, false, true],
-  ['stranger', U.stranger, false, true], // with 'link' a stranger holds the link: same as a link viewer
+  ['friend', U.friend, false, false],
+  ['link viewer', U.linkViewer, false, false],
+  ['stranger', U.stranger, false, false],
   ['blocked user (owner blocked them, also a friend)', U.blocked, false, false],
   ['user who blocked the owner (also a friend)', U.blocker, false, false],
   ['signed-out user', null, false, false],
@@ -41,7 +47,7 @@ test('can_view_profile matches the rule (direct call)', async () => {
   assert.equal(await f(U.blocked), false);
   assert.equal(await f(U.blocker), false);
   await setVisibility(db, 'link');
-  assert.equal(await f(U.linkViewer), true);
+  assert.equal(await f(U.linkViewer), false);
   assert.equal(await f(U.blocked), false);
   assert.equal(await f(U.blocker), false);
   await setVisibility(db, 'friends');
@@ -54,10 +60,9 @@ test('pending friendship gives no access', async () => {
   assert.equal(await sees(U.stranger), false);
 });
 
-test('owner updates own profile visibility', async () => {
+test('a client cannot change profile visibility (T-046)', async () => {
   const r = await tryWrite(db, U.owner, `update public.profiles set profile_visibility = 'link' where id = $1`, [U.owner]);
-  assert.equal(r.denied, false);
-  assert.equal(r.rowCount, 1);
+  assert.equal(r.denied, true);
 });
 
 for (const [name, uid] of [['friend', U.friend], ['link viewer', U.linkViewer], ['signed-out user', null]]) {

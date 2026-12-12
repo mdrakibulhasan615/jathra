@@ -124,6 +124,22 @@ All limits are [PROPOSED] unless section 1 says otherwise. Keep them in server-s
 - [PROPOSED] Profile-link viewers must be signed in.
 - [PROPOSED] Wishlist ideas can be shared with friends.
 
+### M3 spec (settled 2026-12-12)
+
+- Order: friends + block/report + comparison first; photo sharing, QR, leaderboard after.
+- Add by exact username or QR. No invite link (needs a web domain). Both sides accept.
+- Profile visibility: friends only. No "anyone with the link" in M3 (replaces SOC-02 option).
+- Photo visibility: Private (default) or Friends. No Public.
+- A friend sees: country statuses, summits, wishlist, shared photos. Never notes, years, visit counts, climb partners or routes. Owner can hide map, hide summits (wishlist follows summits).
+- Comparison map: You / Them / Both, flat map only.
+- Friend features need sign-in, a username and network. No friend data in the local DB. Guests see a sign-in prompt.
+- Minimum age 13, check box before first use.
+- Moderation: developer removes content and suspends users with a script on their PC. No admin app.
+- Filter: server-side blocked-word list for usernames and captions. No image scanning.
+- Contact: a new support email, shown in app and legal docs.
+- Requests: in-app badge, no push.
+- UI: new "Friends" tab in the bottom pill, current glass style.
+
 ## 7. Trips and routes
 
 - TRIP-01: Manual country route: ordered countries joined by arcs.

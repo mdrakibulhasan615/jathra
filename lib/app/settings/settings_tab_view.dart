@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
 import '../account/account_views.dart';
+import '../support.dart';
 
 /// Settings tab, view only. Account card (T-011, only when [onSignIn] or [accountEmail] is set), then three glass cards: Countries (territory toggle, bulk add), About (credits, licences),
 /// Data (delete all). Licences open from here directly.
@@ -82,7 +83,7 @@ class SettingsTabView extends StatelessWidget {
           GlassCard(
             child: Column(
               children: [
-                _SwitchRow(
+                SwitchRow(
                   key: const Key('territories-switch'),
                   value: includeTerritories,
                   onChanged: onIncludeTerritories,
@@ -108,6 +109,8 @@ class SettingsTabView extends StatelessWidget {
                 ListRow(icon: Ph.mapTrifold, title: 'Credits and map info', onTap: onCredits),
                 const Divider(height: Line.hairline, thickness: Line.hairline, color: Palette.rim),
                 ListRow(icon: Ph.info, title: 'Licences', onTap: () => showLicensePage(context: context)),
+                const Divider(height: Line.hairline, thickness: Line.hairline, color: Palette.rim),
+                const _SupportRow(key: Key('support-row')),
               ],
             ),
           ),
@@ -254,6 +257,34 @@ Future<bool> confirmDeleteAccount(BuildContext context) async {
   return ok ?? false;
 }
 
+/// Not a button: the address is selectable text.
+class _SupportRow extends StatelessWidget {
+  const _SupportRow({super.key});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: Gap.x14),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: Gap.x2),
+      child: Row(
+        children: [
+          ExcludeSemantics(child: Icon(Ph.info, size: IconSize.scaled(context, IconSize.lg), color: Palette.ink2)),
+          const SizedBox(width: Gap.x4),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Contact support', style: TextStyles.body),
+                SelectableText(supportEmail, style: TextStyles.bodySm),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Row trailing spinner while a long task runs.
 class _Busy extends StatelessWidget {
   const _Busy();
@@ -275,55 +306,4 @@ class _Header extends StatelessWidget {
     padding: const EdgeInsets.only(left: Gap.x1, bottom: Gap.x2),
     child: Semantics(header: true, child: Text(text.toUpperCase(), style: TextStyles.label)),
   );
-}
-
-/// Whole row toggles. One semantics node: label, subtitle and on/off state.
-/// The [GlassToggle] keeps the keyboard focus; a tap anywhere on the row flips it too.
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({
-    super.key,
-    required this.value,
-    required this.onChanged,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final tap = onChanged == null ? null : () => onChanged!(!value);
-    return Semantics(
-      container: true,
-      toggled: value,
-      enabled: tap != null,
-      label: title,
-      hint: subtitle,
-      excludeSemantics: true,
-      onTap: tap,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: tap,
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: TextStyles.body),
-                  const SizedBox(height: Gap.x1),
-                  Text(subtitle, style: TextStyles.bodySm),
-                ],
-              ),
-            ),
-            const SizedBox(width: Gap.x3),
-            GlassToggle(value: value, onChanged: onChanged, label: title),
-          ],
-        ),
-      ),
-    );
-  }
 }

@@ -98,12 +98,22 @@ class FakePhotoStore implements PhotoStore {
   PhotoLimits limit;
   final photos = <Photo>[];
   final calls = <String>[];
-  Object? failAdd, failDelete;
+  Object? failAdd, failDelete, failVisibility, failShared;
+
+  /// A visibility save waits while this is set.
+  Completer<void>? visibilityGate;
+
+  /// Shared photos by owner id (what the server lets the caller see).
+  final shared = <String, List<Photo>>{};
+
+  /// [signedUrls] lifetimes, in call order.
+  final expiries = <Duration>[];
 
   /// Thumb paths with no signed URL (broken tile).
   final broken = <String>{};
 
-  static Photo make(String id, {String placeId = 'place:MYS'}) => Photo(
+  static Photo make(String id, {String placeId = 'place:MYS', PhotoVisibility visibility = PhotoVisibility.private}) => Photo(
+    visibility: visibility,
     id: id,
     placeId: placeId,
     path: 'u/$id.jpg',
@@ -133,6 +143,22 @@ class FakePhotoStore implements PhotoStore {
   }
 
   @override
+  Future<List<Photo>> listShared(String ownerId) async {
+    calls.add('listShared $ownerId');
+    if (failShared != null) throw failShared!;
+    return [...?shared[ownerId]];
+  }
+
+  @override
+  Future<void> setVisibility(Photo photo, PhotoVisibility visibility) async {
+    calls.add('setVisibility ${photo.id} ${visibility.name}');
+    await visibilityGate?.future;
+    if (failVisibility != null) throw failVisibility!;
+    final i = photos.indexWhere((p) => p.id == photo.id);
+    if (i >= 0) photos[i] = photos[i].withVisibility(visibility);
+  }
+
+  @override
   Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height, String? climbId}) async {
     calls.add('add $placeId ${full.length} ${thumb.length} ${width}x$height');
     if (failAdd != null) throw failAdd!;
@@ -149,6 +175,8 @@ class FakePhotoStore implements PhotoStore {
   }
 
   @override
-  Future<Map<String, String>> signedUrls(List<String> paths, {Duration expiresIn = const Duration(hours: 1)}) async =>
-      {for (final p in paths) if (!broken.contains(p)) p: 'https://test.invalid/$p'};
+  Future<Map<String, String>> signedUrls(List<String> paths, {Duration expiresIn = const Duration(hours: 1)}) async {
+    expiries.add(expiresIn);
+    return {for (final p in paths) if (!broken.contains(p)) p: 'https://test.invalid/$p'};
+  }
 }

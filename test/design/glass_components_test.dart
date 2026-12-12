@@ -84,9 +84,9 @@ void main() {
   testWidgets('semantics: labels, states, headers, live region', (t) async {
     final h = t.ensureSemantics();
     await t.pumpWidget(wrap(gallery()));
-    expect(find.bySemanticsLabel('Map, tab 1 of 4'), findsOneWidget);
-    expect(t.getSemantics(find.bySemanticsLabel('Map, tab 1 of 4')), matchesSemantics(
-      label: 'Map, tab 1 of 4', isButton: true, hasEnabledState: true, isEnabled: true, hasSelectedState: true, isSelected: true,
+    expect(find.bySemanticsLabel('Map, tab 1 of 5'), findsOneWidget);
+    expect(t.getSemantics(find.bySemanticsLabel('Map, tab 1 of 5')), matchesSemantics(
+      label: 'Map, tab 1 of 5', isButton: true, hasEnabledState: true, isEnabled: true, hasSelectedState: true, isSelected: true,
       hasTapAction: true,
     ));
     expect(find.bySemanticsLabel('Countries visited: 12 of 197, 6.1% of the world'), findsOneWidget);
@@ -132,7 +132,7 @@ void main() {
     Transform scaleOf() => t.widget<Transform>(find.descendant(of: find.byType(BottomPill), matching: find.byType(Transform)).at(1));
     double dx() => t.widget<Transform>(find.descendant(of: find.byType(BottomPill), matching: find.byType(Transform)).first).transform.getTranslation().x;
 
-    await t.tap(find.bySemanticsLabel('Settings, tab 4 of 4'));
+    await t.tap(find.bySemanticsLabel('Settings, tab 5 of 5'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 60));
     final sx = scaleOf().transform.entry(0, 0);
@@ -157,10 +157,10 @@ void main() {
         .widgetList<Transform>(find.descendant(of: find.byType(BottomPill), matching: find.byType(Transform)))
         .every((w) => w.transform.isIdentity());
     expect(still(), isTrue);
-    await t.tap(find.bySemanticsLabel('Stats, tab 3 of 4'));
+    await t.tap(find.bySemanticsLabel('Stats, tab 3 of 5'));
     await t.pump();
     final fades = t.widgetList<AnimatedOpacity>(find.descendant(of: find.byType(BottomPill), matching: find.byType(AnimatedOpacity))).toList();
-    expect(fades.map((f) => f.opacity), [0, 0, 1, 0]);
+    expect(fades.map((f) => f.opacity), [0, 0, 1, 0, 0]);
     expect(fades.every((f) => f.duration == Motion.reduced), isTrue);
     expect(still(), isTrue);
     await t.pump(const Duration(milliseconds: 121));

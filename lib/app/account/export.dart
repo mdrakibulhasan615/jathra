@@ -12,6 +12,7 @@ Map<String, Object?> buildExport({
   List<Photo>? photos,
   List<Climb>? climbs,
   List<WishlistEntry>? wishlist,
+  Map<String, Object?>? social,
 }) => {
   'schema_version': 1,
   'exported_at': exportedAt.toUtc().toIso8601String(),
@@ -67,12 +68,14 @@ Map<String, Object?> buildExport({
         },
   ],
   'settings': settings,
+  'social': social, // server data (export_social): signed in only
   'photos': [
     for (final p in photos ?? const <Photo>[])
       {
         'id': p.id,
         'place_id': p.placeId,
         'caption': p.caption,
+        'visibility': p.visibility.name,
         'bytes': p.bytes,
         'width': p.width,
         'height': p.height,

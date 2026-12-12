@@ -80,8 +80,8 @@ void main() {
     _phone(t);
     await t.pumpWidget(_app(_shell(), scale: 2));
     expect(t.takeException(), isNull);
-    expect(find.bySemanticsLabel('Map, tab 1 of 4'), findsOneWidget);
-    expect(find.bySemanticsLabel('Settings, tab 4 of 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('Map, tab 1 of 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('Settings, tab 5 of 5'), findsOneWidget);
     await expectTargets(t);
   });
 

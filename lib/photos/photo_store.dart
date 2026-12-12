@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 
-/// One private photo row (public.photos). [path] / [thumbPath] are storage object names in bucket 'photos'.
+/// Who sees a photo. The names are the database values.
+enum PhotoVisibility { private, friends }
+
+/// One photo row (public.photos). [path] / [thumbPath] are storage object names in bucket 'photos'.
 class Photo {
   const Photo({
     required this.id,
@@ -13,6 +16,7 @@ class Photo {
     required this.createdAt,
     this.caption,
     this.climbId,
+    this.visibility = PhotoVisibility.private,
   });
 
   final String id, placeId, path, thumbPath;
@@ -22,6 +26,22 @@ class Photo {
 
   /// Climb this photo belongs to (peak photos only; null for countries or after the climb is deleted).
   final String? climbId;
+
+  final PhotoVisibility visibility;
+
+  Photo withVisibility(PhotoVisibility v) => Photo(
+        id: id,
+        placeId: placeId,
+        path: path,
+        thumbPath: thumbPath,
+        bytes: bytes,
+        width: width,
+        height: height,
+        createdAt: createdAt,
+        caption: caption,
+        climbId: climbId,
+        visibility: v,
+      );
 }
 
 /// Plan limits from server config (D8).
@@ -59,7 +79,7 @@ class PhotoUploadFailed implements Exception {
   const PhotoUploadFailed();
 }
 
-/// Online-only private photo store. Signed-in users only (guest = no store).
+/// Online-only photo store. Signed-in users only (guest = no store).
 abstract interface class PhotoStore {
   Future<PhotoLimits> limits();
 
@@ -68,6 +88,12 @@ abstract interface class PhotoStore {
 
   /// All own photos, oldest first (data export).
   Future<List<Photo>> listAll();
+
+  /// Photos that [ownerId] shares with friends, oldest first. The server returns only what the caller may see.
+  Future<List<Photo>> listShared(String ownerId);
+
+  /// Own photos only. Throws when no row changed.
+  Future<void> setVisibility(Photo photo, PhotoVisibility visibility);
 
   /// Inserts the row, then uploads thumb + full. Throws the errors above.
   Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height, String? climbId});

@@ -15,7 +15,7 @@ class SupabasePhotoStore implements PhotoStore {
   final SupabaseClient _client;
 
   static const _timeout = Duration(seconds: 30);
-  static const _cols = 'id,place_id,path,thumb_path,bytes,width,height,caption,created_at,climb_id';
+  static const _cols = 'id,place_id,path,thumb_path,bytes,width,height,caption,created_at,climb_id,visibility';
   static const _jpeg = FileOptions(contentType: 'image/jpeg', upsert: false);
 
   StorageFileApi get _bucket => _client.storage.from('photos');
@@ -63,6 +63,7 @@ class SupabasePhotoStore implements PhotoStore {
         height: r['height'] as int,
         caption: r['caption'] as String?,
         climbId: r['climb_id'] as String?,
+        visibility: PhotoVisibility.values.byName(r['visibility'] as String),
         createdAt: DateTime.parse(r['created_at'] as String),
       );
 
@@ -83,16 +84,36 @@ class SupabasePhotoStore implements PhotoStore {
 
   @override
   Future<List<Photo>> list(String placeId) => _call(() async {
-        final rows = await _client.from('photos').select(_cols).eq('place_id', placeId).order('created_at').order('id');
+        // Own rows: RLS also lets friends' shared rows through.
+        final rows = await _client.from('photos').select(_cols).eq('user_id', _uid).eq('place_id', placeId).order('created_at').order('id');
         return [for (final r in rows) _row(r)];
       });
 
   @override
   Future<List<Photo>> listAll() => _call(() async {
-        // RLS: own rows only.
-        final rows = await _client.from('photos').select(_cols).order('created_at').order('id');
+        final rows = await _client.from('photos').select(_cols).eq('user_id', _uid).order('created_at').order('id');
         return [for (final r in rows) _row(r)];
       });
+
+  @override
+  Future<List<Photo>> listShared(String ownerId) => _call(() async {
+        final rows = await _client
+            .from('photos')
+            .select(_cols)
+            .eq('user_id', ownerId)
+            .eq('visibility', PhotoVisibility.friends.name)
+            .order('created_at')
+            .order('id');
+        return [for (final r in rows) _row(r)];
+      });
+
+  @override
+  Future<void> setVisibility(Photo photo, PhotoVisibility visibility) async {
+    final rows = await _call(
+        () => _client.from('photos').update({'visibility': visibility.name}).eq('id', photo.id).select('id'));
+    // 0 rows = no such own photo: PostgREST reports success. Outside _call, as in delete.
+    if (rows.isEmpty) throw const PhotoUploadFailed();
+  }
 
   @override
   Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height, String? climbId}) async {

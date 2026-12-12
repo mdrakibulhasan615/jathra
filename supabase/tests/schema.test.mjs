@@ -11,7 +11,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeDb, migrationFiles, U, insertPlace, visibleRows } from './_harness.mjs';
 
-const TABLES = ['blocks', 'entitlements', 'friendships', 'photos', 'place_statuses', 'plan_limits', 'profiles']; // photos: T-012
+const TABLES = ['blocks', 'entitlements', 'friendships', 'photos', 'place_statuses', 'plan_limits', 'profiles', 'reports']; // photos: T-012, reports: T-047
 let db;
 before(async () => { db = await makeDb(); });
 

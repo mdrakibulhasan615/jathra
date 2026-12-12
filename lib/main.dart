@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app/app_scope.dart';
 import 'app/bootstrap.dart';
 import 'app/bootstrap_error_view.dart';
+import 'app/friends/friends_tab.dart';
 import 'app/map/green_tiles.dart';
 import 'app/map/map_session.dart';
 import 'app/map/map_tab.dart';
@@ -113,6 +114,7 @@ class _MainAppState extends State<MainApp> {
           mapTab: MapTab(session: _session!, prepareGreen: _prepareGreen),
           mountainsTab: const MountainsTab(),
           statsTab: const StatsTab(),
+          friendsTab: const FriendsTab(),
           settingsTab: const SettingsTab(),
         ),
       );

@@ -14,6 +14,7 @@ export 'components/pill_chip.dart';
 export 'components/press.dart';
 export 'components/round_map_button.dart';
 export 'components/status_dot.dart';
+export 'components/switch_row.dart';
 export 'components/trip_marker.dart';
 export 'components/zoom_capsule.dart';
 export 'glass/glass.dart';
