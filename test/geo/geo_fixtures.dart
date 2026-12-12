@@ -1,4 +1,16 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:summit_tracker/geo/geo.dart';
+
+/// T-053 assets/geo/areas_manifest.json entries. Empty when the file is missing,
+/// so a test must assert it is not empty.
+List<Map<String, dynamic>> manifestCountries() {
+  final f = File('assets/geo/areas_manifest.json');
+  if (!f.existsSync()) return const [];
+  return ((jsonDecode(f.readAsStringSync()) as Map)['countries'] as List)
+      .cast<Map<String, dynamic>>();
+}
 
 Ring rect(double x0, double y0, double x1, double y1) =>
     [Pt(x0, y0), Pt(x1, y0), Pt(x1, y1), Pt(x0, y1)];

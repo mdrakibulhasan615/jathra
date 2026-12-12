@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "countries": [
+    {
+      "iso3": "MYS",
+      "version": "20261130",
+      "file": "MYS_adm2.v20261130.json.gz",
+      "sha256": "ef809f37c634ad8fa2404c1ed674ab73fadf21f766686afb592bd3820834a5cd",
+      "size": 170849
+    },
+    {
+      "iso3": "BRN",
+      "version": "20261130",
+      "file": "BRN_vor.v20261130.json.gz",
+      "sha256": "a2eeb63485c99b53e25ff4073aab19bf90cecbf15488577a2de2d3e523e060e3",
+      "size": 75077
+    },
+    {
+      "iso3": "SGP",
+      "version": "20261213",
+      "file": "SGP_vor.v20261213.json.gz",
+      "sha256": "0ab69cf9fbb5e4bcd407e777e0f57e742d5a0d6afaffbbf770084e0f4f2a1f66",
+      "size": 35408
+    },
+    {
+      "iso3": "THA",
+      "version": "20261213",
+      "file": "THA_adm2.v20261213.json.gz",
+      "sha256": "46a9e653ce416f2a39a0308050b75b53424c1e30a057349ac92d227a9d2755ae",
+      "size": 623328
+    },
+    {
+      "iso3": "IDN",
+      "version": "20261213",
+      "file": "IDN_adm2.v20261213.json.gz",
+      "sha256": "36817092b75d33ed335ab4e520b3fe79fa97a118bad18b1e1d69f14e2b73df24",
+      "size": 391952
+    },
+    {
+      "iso3": "VNM",
+      "version": "20261213",
+      "file": "VNM_adm2.v20261213.json.gz",
+      "sha256": "fcb699bb0b112f0d8f17adc345f6cb1b14ea16e1c50f014d41774c99c821fb61",
+      "size": 409985
+    },
+    {
+      "iso3": "PHL",
+      "version": "20261213",
+      "file": "PHL_adm3.v20261213.json.gz",
+      "sha256": "9208d600e3b8444926fd8a302511006ed4b22c34ec8250f98d05f85b31f15e81",
+      "size": 488042
+    }
+  ]
+}

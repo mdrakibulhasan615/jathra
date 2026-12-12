@@ -45,8 +45,11 @@ export function previousFor(dir, prefix, outFile) {
 }
 
 export function buildLegacy(prevAreas, prevLegacy, newAreas) {
-  const r = matchAreas(prevAreas, newAreas)
   const ids = new Set(newAreas.map((a) => a.id))
+  const oldIds = new Set(prevAreas.map((a) => a.id))
+  // Same id = same area (hash of name + source centroid): only changed ids need a match. A clipped
+  // previous asset moves centroids, so matching them too reports every islet area as unmatched.
+  const r = matchAreas(prevAreas.filter((a) => !ids.has(a.id)), newAreas.filter((a) => !oldIds.has(a.id)))
   // A target that is not in the new asset is dead (area deleted): drop it.
   const legacy_ids = Object.fromEntries(Object.entries(composeLegacy(prevLegacy, r.legacy)).filter(([, v]) => ids.has(v)))
   const report = {
@@ -57,6 +60,9 @@ export function buildLegacy(prevAreas, prevLegacy, newAreas) {
   }
   return { legacy_ids, report }
 }
+
+/** False for a rebuild with the same ids: nothing to record in SOURCES.json. */
+export const hasNews = (r) => r.paired + r.unmatchedOld.length + r.unmatchedNew.length + r.ambiguous.length > 0
 
 /** Reads the prefix `ISO_adm2` out of `ISO_adm2.v123.json.gz`. */
 export const prefixOf = (file) => /^(.+)\.v\d+\.json\.gz$/.exec(file)?.[1]

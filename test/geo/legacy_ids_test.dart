@@ -47,4 +47,16 @@ void main() {
       expect(s.legacyIds, isEmpty);
     });
   }
+
+  test('every manifest asset (first builds) decodes with empty legacyIds', () {
+    final list = manifestCountries();
+    expect(list, isNotEmpty, reason: 'areas_manifest.json missing');
+    for (final c in list) {
+      final s = decodeAreas(
+        File('assets/geo/${c['file']}').readAsBytesSync(),
+      );
+      expect(s.areas, isNotEmpty, reason: '${c['file']}');
+      expect(s.legacyIds, isEmpty, reason: '${c['file']}');
+    }
+  });
 }

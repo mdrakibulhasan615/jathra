@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:summit_tracker/geo/geo.dart';
@@ -98,6 +99,56 @@ void main() {
           .where((a) => a.polygons.any((p) => pointInPolygon(kl, p)))
           .toList();
       expect(hits, hasLength(1));
+    });
+  });
+
+  group('manifest area assets (T-053)', () {
+    final list = manifestCountries();
+    Uint8List read(Map<String, dynamic> c) =>
+        File('assets/geo/${c['file']}').readAsBytesSync();
+
+    test('manifest lists MYS, BRN and a new country', () {
+      final isos = list.map((c) => c['iso3']).toSet();
+      expect(isos, containsAll(['MYS', 'BRN']));
+      expect(isos.length, greaterThan(2));
+    });
+
+    test('ids: country prefix, stable format, unique across all files', () {
+      expect(list, isNotEmpty);
+      final seen = <String>{};
+      for (final c in list) {
+        final iso = c['iso3'] as String;
+        final format = RegExp('^$iso-(H-[0-9a-f]{8}|VOR-\\d+)\$');
+        final set = decodeAreas(read(c));
+        for (final a in set.areas) {
+          expect(format.hasMatch(a.id), isTrue, reason: a.id);
+          expect(seen.add(a.id), isTrue, reason: 'duplicate ${a.id}');
+          expect(a.name.trim(), isNotEmpty, reason: a.id);
+        }
+      }
+    });
+
+    test('parse time: IDN and the largest file under 1000 ms (desktop)', () {
+      expect(list, isNotEmpty);
+      final bySize = [...list]
+        ..sort((a, b) => (a['size'] as int).compareTo(b['size'] as int));
+      final targets = {
+        bySize.last['iso3']: bySize.last,
+        for (final c in list.where((c) => c['iso3'] == 'IDN')) 'IDN': c,
+      };
+      for (final c in targets.values) {
+        final bytes = read(c);
+        decodeAreas(bytes); // warm up the JIT
+        final sw = Stopwatch()..start();
+        final set = decodeAreas(bytes);
+        sw.stop();
+        // ignore: avoid_print
+        print(
+          '${c['iso3']} decode: ${sw.elapsedMilliseconds} ms, '
+          '${bytes.length} bytes gz, ${set.areas.length} areas',
+        );
+        expect(sw.elapsedMilliseconds, lessThan(1000), reason: '${c['iso3']}');
+      }
     });
   });
 

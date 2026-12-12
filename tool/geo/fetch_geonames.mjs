@@ -1,15 +1,19 @@
 // Imports GeoNames populated places for Voronoi sites: assets/geo/<ISO>_sites.json.
-// Usage: node tool/geo/fetch_geonames.mjs [CC2=BN] [ISO3=BRN]
+// Usage: node tool/geo/fetch_geonames.mjs [CC2=BN] [ISO3=BRN] [--cached]
+// --cached reuses tool/geo/raw/<CC2>.zip (stable ids on rebuild).
 // Row format: [geonameid, name, lng, lat, population]. Licence: CC BY 4.0.
 import { inflateRawSync } from 'node:zlib'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { ASSETS, die, download, recordSource, sha256, today } from './common.mjs'
+import { ASSETS, RAW, die, download, recordSource, sha256, today } from './common.mjs'
 
 // shortcut: Voronoi in lib/geo is O(n^2), so keep the biggest places only; raise if Fortune lands.
 const MAX_SITES = 300
 // Living places only: no sections (PPLX), historical, abandoned, destroyed.
 const CODES = new Set(['PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLC', 'PPLG', 'PPLL', 'PPLS', 'PPLF', 'PPLR'])
+// City state (T-053): neighbourhoods are "sections of populated place" (PPLX). Places with no
+// population are mostly demolished villages, and the capital (PPLC) is the whole country: drop both.
+const CITY_STATE = new Set(['SG'])
 
 /** Reads one stored or deflated entry from a zip buffer (central directory). */
 function unzipEntry(buf, name) {
@@ -38,22 +42,32 @@ function unzipEntry(buf, name) {
   die(`${name} not in zip`)
 }
 
-async function main([cc = 'BN', iso = 'BRN']) {
+async function main(argv) {
+  let [cc = 'BN', iso = 'BRN'] = argv.filter((a) => !a.startsWith('--'))
   cc = cc.toUpperCase(); iso = iso.toUpperCase()
-  if (!/^[A-Z]{2}$/.test(cc) || !/^[A-Z]{3}$/.test(iso)) die('usage: [CC2] [ISO3]')
+  if (!/^[A-Z]{2}$/.test(cc) || !/^[A-Z]{3}$/.test(iso)) die('usage: [CC2] [ISO3] [--cached]')
   const url = `https://download.geonames.org/export/dump/${cc}.zip`
-  const dl = await download(url, `${cc}.zip`)
+  const path = join(RAW, `${cc}.zip`)
+  let dl, date = today()
+  if (argv.includes('--cached') && existsSync(path)) {
+    const buf = readFileSync(path)
+    dl = { buf, sha256: sha256(buf) }
+    date = statSync(path).mtime.toISOString().slice(0, 10)
+  } else dl = await download(url, `${cc}.zip`)
+  const city = CITY_STATE.has(cc)
+  const codes = new Set(city ? [...CODES, 'PPLX'].filter((c) => c !== 'PPLC') : CODES)
   const rows = []
   for (const line of unzipEntry(dl.buf, `${cc}.txt`).toString('utf8').split('\n')) {
     const f = line.split('\t')
-    if (f.length < 19 || f[6] !== 'P' || !CODES.has(f[7]) || f[8] !== cc) continue
+    if (f.length < 19 || f[6] !== 'P' || !codes.has(f[7]) || f[8] !== cc) continue
     const id = Number(f[0]), lat = Number(f[4]), lng = Number(f[5]), pop = Number(f[14]) || 0
     if (!Number.isInteger(id) || !(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180)) continue
+    if (city && pop <= 0) continue
     rows.push([id, f[1].slice(0, 200), lng, lat, pop])
   }
   rows.sort((a, b) => b[4] - a[4] || a[0] - b[0])
   const sites = rows.slice(0, MAX_SITES).sort((a, b) => a[0] - b[0])
-  const out = { version: 1, source: 'GeoNames', licence: 'CC BY 4.0', fetchDate: today(), sites }
+  const out = { version: 1, source: 'GeoNames', licence: 'CC BY 4.0', fetchDate: date, sites }
   const json = JSON.stringify(out)
   const file = `${iso}_sites.json`
   mkdirSync(ASSETS, { recursive: true })
@@ -61,7 +75,7 @@ async function main([cc = 'BN', iso = 'BRN']) {
   recordSource(file, {
     url,
     licence: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
-    fetchDate: today(),
+    fetchDate: date,
     sha256: dl.sha256,
     assetSha256: sha256(Buffer.from(json + '\n')),
     credit: 'Places: GeoNames (www.geonames.org), CC BY 4.0.',

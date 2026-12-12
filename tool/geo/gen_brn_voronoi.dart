@@ -1,9 +1,9 @@
-// Builds rough Voronoi areas for Brunei (D7) from GeoNames sites.
+// Builds rough Voronoi areas from GeoNames sites: Brunei (D7), Singapore (T-053).
 // Run after fetch_geonames.mjs:
-//   /c/dev/flutter/bin/dart run tool/geo/gen_brn_voronoi.dart
-// Mask = the BRN polygon of the Natural Earth 50m file (the shape the map draws, T-004 Part C).
-// Output: assets/geo/BRN_vor.v<_version>.json.gz (area_codec format),
-// its sha256 in SOURCES.json (needs node), and a preview .shots/brn_cells.svg.
+//   /c/dev/flutter/bin/dart run tool/geo/gen_brn_voronoi.dart [ISO3=BRN] [VERSION=20261130]
+// Mask = the country polygon of the Natural Earth 50m file (the shape the map draws, T-004 Part C).
+// Output: assets/geo/<ISO>_vor.v<VERSION>.json.gz (area_codec format),
+// its sha256 in SOURCES.json (needs node), and a preview .shots/<iso>_cells.svg.
 // Coast edges follow the outline exactly; inland edges are wavy (naturalAreasIn).
 import 'dart:convert';
 import 'dart:io';
@@ -11,28 +11,35 @@ import 'dart:math' show max, pow, sqrt;
 
 import 'package:summit_tracker/geo/geo.dart';
 
-const _version = '20261130'; // shortcut: fixed build tag, bump by hand when the inputs change
+const _names = {'BRN': 'Brunei', 'SGP': 'Singapore'}; // for the credit text
 // Max move for a site outside the coarse 50m outline (degrees, about 11 km).
 const _maxSnap = 0.1;
 const _neFile = 'assets/m0/ne_50m_admin_0_countries.geojson';
 
-void main() {
+void main(List<String> args) {
+  final iso = args.isEmpty ? 'BRN' : args[0];
+  // shortcut: fixed build tag, bump by hand when the inputs change
+  final version = args.length > 1 ? args[1] : '20261130';
+  if (!_names.containsKey(iso) || !RegExp(r'^\d{8}$').hasMatch(version)) {
+    throw ArgumentError('usage: [${_names.keys.join('|')}] [YYYYMMDD]');
+  }
+  final sitesName = '${iso}_sites.json';
   final dir = Directory('assets/geo');
   final sitesJson = jsonDecode(
-    File('assets/geo/BRN_sites.json').readAsStringSync(),
+    File('assets/geo/$sitesName').readAsStringSync(),
   );
   if (sitesJson is! Map || sitesJson['sites'] is! List) {
-    throw const FormatException('BRN_sites.json: no "sites" list');
+    throw FormatException('$sitesName: no "sites" list');
   }
   final sites = [
     for (final r in sitesJson['sites'] as List)
       Site(
-        voronoiSiteId('BRN', r[0] as int),
+        voronoiSiteId(iso, r[0] as int),
         Pt((r[2] as num).toDouble(), (r[3] as num).toDouble()),
         r[1] as String,
       ),
   ];
-  final country = _neCountry('BRN');
+  final country = _neCountry(iso);
   // The 50m outline is coarse at the coast and river (some coastal sites
   // fall outside), so move outside sites just inside the nearest outline point.
   var moved = 0, maxMove = 0.0;
@@ -77,8 +84,8 @@ void main() {
   }
 
   final out = AreaSet(
-    source: 'GeoNames points + Natural Earth 50m BRN outline (Voronoi)',
-    version: _version,
+    source: 'GeoNames points + Natural Earth 50m $iso outline (Voronoi)',
+    version: version,
     licence: 'GeoNames CC BY 4.0; outline Natural Earth (public domain)',
     areas: [
       for (final c in cells)
@@ -97,7 +104,7 @@ void main() {
     ],
   );
   final bytes = encodeAreas(out);
-  final file = File('assets/geo/BRN_vor.v$_version.json.gz');
+  final file = File('assets/geo/${iso}_vor.v$version.json.gz');
   // T-018: a rerun with the same version keeps the old file as the previous asset.
   final prevCopy = file.existsSync() ? file.copySync('${file.path}.prev') : null;
   file.writeAsBytesSync(bytes);
@@ -115,7 +122,7 @@ void main() {
   final src = jsonDecode(srcFile.readAsStringSync()) as Map<String, dynamic>;
   for (final old in dir.listSync().whereType<File>()) {
     final n = old.uri.pathSegments.last;
-    if (RegExp(r'^BRN_vor\.v\d+\.json\.gz$').hasMatch(n) && n != name) {
+    if (RegExp('^${iso}_vor\\.v\\d+\\.json\\.gz\$').hasMatch(n) && n != name) {
       old.deleteSync();
       src.remove(n);
     }
@@ -126,7 +133,7 @@ void main() {
   final countryArea = area(country);
   final legacyReport = (src[name] as Map<String, dynamic>?)?['legacyIdReport'];
   src[name] = {
-    'generatedFrom': [_neFile, 'BRN_sites.json'],
+    'generatedFrom': [_neFile, sitesName],
     'buildDate': DateTime.now().toUtc().toIso8601String().substring(0, 10),
     'licence': out.licence,
     'clippedTo': {'file': _neFile, 'sha256': _sha256(_neFile)},
@@ -140,13 +147,13 @@ void main() {
     'assetSha256': _sha256(file.path),
     'legacyIdReport': ?legacyReport,
     'credit':
-        'Brunei rough areas: derived from GeoNames places (www.geonames.org), '
+        '${_names[iso]} rough areas: derived from GeoNames places (www.geonames.org), '
         'CC BY 4.0, cut to the Natural Earth country shape (public domain).',
   };
   srcFile.writeAsStringSync(
     '${const JsonEncoder.withIndent('  ').convert(src)}\n',
   );
-  _writeSvg(out.areas, country, placed);
+  _writeSvg(iso, out.areas, country, placed);
   stdout.writeln(
     '${file.path}: ${cells.length} cells from ${sites.length} '
     'sites ($moved moved inside, max ${maxMove.toStringAsFixed(4)} deg, not placed: $notPlaced, '
@@ -248,7 +255,12 @@ String _sha256(String path) {
 }
 
 /// Preview: outline in a dark stroke, cells in light fills, sites as dots.
-void _writeSvg(List<Area> cells, List<Polygon> country, List<Site> sites) {
+void _writeSvg(
+  String iso,
+  List<Area> cells,
+  List<Polygon> country,
+  List<Site> sites,
+) {
   final pts = country.expand((c) => c.outer);
   final x0 = pts.map((p) => p.x).reduce((a, b) => a < b ? a : b);
   final x1 = pts.map((p) => p.x).reduce((a, b) => a > b ? a : b);
@@ -280,7 +292,7 @@ void _writeSvg(List<Area> cells, List<Polygon> country, List<Site> sites) {
     );
   }
   b.writeln('</svg>');
-  File('.shots/brn_cells.svg')
+  File('.shots/${iso.toLowerCase()}_cells.svg')
     ..createSync(recursive: true)
     ..writeAsStringSync(b.toString());
 }

@@ -7,7 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:summit_tracker/geo/geo.dart';
 import 'package:summit_tracker/app/map/country_layer.dart' show iso3Of;
 
+import 'geo_fixtures.dart';
+
 const _eps = 1e-7;
+// Large countries (IDN) need more than the 30 s default per test.
+const _slow = Timeout(Duration(minutes: 5));
 
 AreaSet _load(String prefix) {
   final files =
@@ -81,7 +85,8 @@ List<String> _ids(String f) =>
         .toList();
 
 void main() {
-  final cases = {
+  // MYS/BRN have frozen id fixtures. Other countries come from the manifest (T-053).
+  final cases = <String, ({String prefix, String? fixture, int? count, bool approx})>{
     'MYS': (
       prefix: 'MYS_adm2',
       fixture: 'mys_ids_v20261102.txt',
@@ -94,7 +99,20 @@ void main() {
       count: 297,
       approx: true,
     ),
+    for (final m in manifestCountries())
+      if (m['iso3'] != 'MYS' && m['iso3'] != 'BRN')
+        m['iso3'] as String: (
+          prefix: (m['file'] as String).split('.').first,
+          fixture: null,
+          count: null,
+          approx: (m['file'] as String).contains('_vor.'),
+        ),
   };
+
+  test('manifest has a country besides MYS and BRN to check', () {
+    expect(cases.length, greaterThan(2));
+  });
+
   for (final e in cases.entries) {
     final iso = e.key, c = e.value;
     group('$iso areas tile the 50m country polygon', () {
@@ -141,7 +159,7 @@ void main() {
           }
         }
         expect(bad, 0, reason: '$bad vertices outside the country');
-      });
+      }, timeout: _slow);
 
       test('extra parts do not overlap the country', () {
         var bad = 0;
@@ -153,7 +171,7 @@ void main() {
           }
         }
         expect(bad, 0, reason: '$bad extra points inside the country');
-      });
+      }, timeout: _slow);
 
       test('3000 sample points each lie in exactly one area', () {
         final pts = country.expand((g) => g.outer).toList();
@@ -178,13 +196,15 @@ void main() {
           hits == 0 ? none++ : multi++;
         }
         expect([none, multi], [0, 0], reason: 'in none: $none, in 2+: $multi');
-      });
+      }, timeout: _slow);
 
-      test('same id set and count as the previous asset', () {
-        final ids = set.areas.map((a) => a.id).toList()..sort();
-        expect(set.areas.length, c.count);
-        expect(ids, (_ids(c.fixture)..sort()));
-      });
+      if (c.fixture != null) {
+        test('same id set and count as the previous asset', () {
+          final ids = set.areas.map((a) => a.id).toList()..sort();
+          expect(set.areas.length, c.count);
+          expect(ids, (_ids(c.fixture!)..sort()));
+        });
+      }
 
       test('no empty area, valid rings, approximate flag', () {
         for (final a in set.areas) {

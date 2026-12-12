@@ -1,15 +1,16 @@
 // Imports geoBoundaries shapes into assets/geo/<ISO>_<adm>.v<build>.json.gz.
 // Usage:
-//   node tool/geo/fetch_adm2.mjs [ISO3=MYS] [ADM=ADM2] [TOL=0.0005]
+//   node tool/geo/fetch_adm2.mjs [ISO3=MYS] [ADM=ADM2] [TOL=0.0005] [--cached] [--simplified]
+// --cached reuses files in tool/geo/raw; --simplified takes the source's own simplified GeoJSON.
 // TOL = Douglas-Peucker tolerance in degrees. 0 keeps the full source outline
 // (BRN ADM0 uses 0, so the coast edges of rough cells follow the source).
 //   node tool/geo/fetch_adm2.mjs --check-licence <metadata.json>
 // Output format = lib/geo/area_codec.dart (format version 1).
 import { gzipSync } from 'node:zlib'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { buildLegacy, toMatchAreas, previousFor } from './legacy_report.mjs'
-import { ASSETS, areaId, centroid, die, download, dp, parseJson, recordSource, ringArea, sha256, today } from './common.mjs'
+import { buildLegacy, hasNews, toMatchAreas, previousFor } from './legacy_report.mjs'
+import { ASSETS, RAW, areaId, centroid, die, download, dp, excluded, parseJson, recordSource, ringArea, sha256, today } from './common.mjs'
 
 let TOLERANCE = 0.0005 // degrees, about 55 m (Douglas-Peucker); argv[2] sets it
 const DECIMALS = 5 // about 1 m
@@ -23,7 +24,7 @@ function licenceOk(text) {
 
 const licenceUrl = (t) => {
   const v = /Attribution ([34])\.0|CC BY ([34])\.0/i.exec(t ?? '')
-  return v ? ` (https://creativecommons.org/licenses/by/${v[1] ?? v[2]}.0/)` : ''
+  return v ? ` (https://creativecommons.org/licenses/by/${v[1] ?? v[2]}.0/${/\bIGO\b/.test(t) ? 'igo/' : ''})` : ''
 }
 
 function checkLicence(meta, what) {
@@ -54,7 +55,7 @@ function simplifyRing(ring) {
 function buildAreas(gj, iso, stats) {
   if (gj?.type !== 'FeatureCollection' || !Array.isArray(gj.features)) die('not a FeatureCollection')
   const ids = new Set()
-  return gj.features.map((f) => {
+  return gj.features.filter((f) => !excluded(iso, f?.properties?.shapeName)).map((f) => {
     const g = f?.geometry
     const name = String(f?.properties?.shapeName ?? '').trim()
     if (!name) die('feature with no shapeName')
@@ -88,6 +89,14 @@ async function main(argv) {
     console.log(`licence ok: ${meta.boundaryLicense}`)
     return
   }
+  const useCache = argv.includes('--cached'), useSimplified = argv.includes('--simplified')
+  argv = argv.filter((a) => !a.startsWith('--'))
+  const get = async (url, name) => {
+    const path = join(RAW, name)
+    if (!useCache || !existsSync(path)) return { ...(await download(url, name)), date: today() }
+    const buf = readFileSync(path)
+    return { buf, sha256: sha256(buf), date: statSync(path).mtime.toISOString().slice(0, 10) }
+  }
   const iso = (argv[0] ?? 'MYS').toUpperCase(), adm = (argv[1] ?? 'ADM2').toUpperCase()
   if (!/^[A-Z]{3}$/.test(iso) || !/^ADM[0-5]$/.test(adm)) die('usage: [ISO3] [ADM0..ADM5] [TOL]')
   if (argv[2] !== undefined) {
@@ -96,7 +105,7 @@ async function main(argv) {
   }
 
   const api = `https://www.geoboundaries.org/api/current/gbOpen/${iso}/${adm}/`
-  const metaDl = await download(api, `${iso}_${adm}.meta.json`)
+  const metaDl = await get(api, `${iso}_${adm}.meta.json`)
   const meta = parseJson(metaDl.buf, 'API reply')
   checkLicence(meta, `${iso} ${adm}`) // before the big download
 
@@ -104,7 +113,9 @@ async function main(argv) {
   const build = new Date(`${meta.buildDate} 00:00 UTC`)
   if (Number.isNaN(build.getTime())) die(`bad buildDate: ${meta.buildDate}`)
   const ver = build.toISOString().slice(0, 10).replaceAll('-', '')
-  const gjDl = await download(meta.gjDownloadURL, `${iso}_${adm}.geojson`)
+  const gjUrl = useSimplified ? meta.simplifiedGeometryGeoJSON : meta.gjDownloadURL
+  if (!gjUrl) die(`no GeoJSON URL for ${iso} ${adm}`)
+  const gjDl = await get(gjUrl, `${iso}_${adm}.geojson`)
   const stats = { droppedRings: 0, vertices: 0 }
   const gj = parseJson(gjDl.buf, 'GeoJSON')
   const areas = buildAreas(gj, iso, stats)
@@ -126,18 +137,21 @@ async function main(argv) {
   writeFileSync(join(ASSETS, file), gz)
   recordSource(file, {
     url: api,
-    downloadUrl: meta.gjDownloadURL,
+    downloadUrl: gjUrl,
     buildDate: meta.buildDate,
     licence: meta.boundaryLicense,
     licenceSource: meta.licenseSource ?? '',
     upstreamSource: meta.boundarySource ?? '',
-    fetchDate: today(),
+    fetchDate: gjDl.date,
     simplifyTolerance: TOLERANCE,
     featureCount: gj.features.length,
     admUnitCount: Number(meta.admUnitCount), // API metadata; can differ from the file
     sha256: gjDl.sha256,
     assetSha256: sha256(gz),
-    ...(lg ? { legacyIdReport: { from: prev.file, ...lg.report } } : {}),
+    ...(lg && hasNews(lg.report) ? { legacyIdReport: { from: prev.file, ...lg.report } } : {}),
+    ...(gj.features.length > areas.length
+      ? { excluded: gj.features.map((f) => f.properties.shapeName).filter((n) => excluded(iso, n)) }
+      : {}),
     credit: `Boundaries: geoBoundaries (www.geoboundaries.org), ${meta.boundarySource ?? ''}. ${meta.boundaryLicense}${licenceUrl(meta.boundaryLicense)}.`,
   })
   console.log(`${file}: ${areas.length} areas, ${stats.vertices} vertices, ${stats.droppedRings} rings dropped, ${gz.length} bytes`)

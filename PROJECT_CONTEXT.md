@@ -4,13 +4,14 @@
 
 ## Current
 - M1 MVP + M2 Mountains DONE (see Milestone log). Beta ES11, ES12 still open (developer, parallel).
-- M3 Friends DONE 2026-12-13 (T-045..T-052, review PASS). Waits: checkpoint commit (developer yes), ES19 push, phone check. Next: M4 (no tickets -> `ceo-intake`). The M3 no-approval rule ended with M3.
+- M3 Friends DONE 2026-12-13 (482a2c3, on GitHub, migrations live). Waits: phone check M3 + T-043.
+- M4 Premium launch: intake done 2026-12-13; tickets T-053..T-062. Roadmap OK 2026-12-13. T-053 DONE. Next: T-054. STOPPED by developer after T-053 ("stop once this ticket is done"): start T-054 only when the developer says so.
 
 ## Goal
 Android app "Jathra" (id `com.jathra.app`; Dart package `summit_tracker`): colour a world map, log countries/mountains, photos, trips, friends. Free; Premium later.
 
-## MVP
-In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offline sync, private photos, export, account deletion, beta APK). Out: M2-M5, iOS, Apple sign-in, paywall.
+## MVP (M4)
+In: city view + area marks + sync; Premium rules on server; paywall, Test Store purchase, restore, expiry. POST_MVP: city search, manual routes, city comparison, more countries. Out: M5, iOS, Play store testing.
 
 ## Stack
 - Flutter 3.50.1 (C:\dev\flutter), JDK 17, Android SDK 36. Supabase (Postgres, auth, storage). Flat map: MapLibre own style. Globe + 3D: Mapbox. Local DB: drift (SQLite). RevenueCat in M4.
@@ -22,7 +23,7 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 - Lint: `flutter analyze` | Build: `flutter build apk --debug` (~4 min first; device: add `--dart-define-from-file=env.local.json`, else no Supabase/account)
 - Gate: `node scripts/check.mjs` exits 2 here: run the three above.
 - Screenshot: `node scripts/shot-device.mjs android .shots <name>` (540 px; `SHOT_FULL=1` for small text)
-- drift codegen: `dart run build_runner build --delete-conflicting-outputs` (commit `*.g.dart`, `drift_schemas/`). Countries: `node scripts/build_countries.mjs`. Peaks: `node tool/geo/build_peaks.mjs [--refresh]` (WDQS cache tool/geo/raw/wikidata/; hand fixes tool/geo/peaks_fixes.json). Geo: `node --test tool/geo/*.test.mjs`. 3D peaks: `python -I tool/geo/bake_peak3d.py` (commands per peak: assets/peaks3d/SOURCES.md).
+- drift codegen: `dart run build_runner build --delete-conflicting-outputs` (commit `*.g.dart`, `drift_schemas/`). Countries: `node scripts/build_countries.mjs`. Peaks: `node tool/geo/build_peaks.mjs [--refresh]` (WDQS cache tool/geo/raw/wikidata/; hand fixes tool/geo/peaks_fixes.json). Area files: `node tool/geo/build_areas.mjs [--refresh]` (SGP THA IDN VNM PHL + assets/geo/areas_manifest.json; MYS/BRN frozen; needs `dart` on PATH). Geo: `node --test tool/geo/*.test.mjs`. 3D peaks: `python -I tool/geo/bake_peak3d.py` (commands per peak: assets/peaks3d/SOURCES.md).
 
 ## Contracts (active)
 - Friends (T-045): lib/social/profile_remote.dart + lib/app/friends/. profiles.age_confirmed_at set only by rpc confirm_age(); username trigger (age_not_confirmed, username_blocked; private.blocked_words).
@@ -32,12 +33,13 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 - Compare (T-049): lib/app/friends/friend_compare_{screen,view}.dart; uses the loaded FriendProfile + local repo; flat MapLibre map, Both mode reuses been/lived/wishlist styles as shared/only-you/only-them.
 - QR add (T-051): payload `jathra:u:<username>` (lib/app/friends/friend_qr*.dart) -> confirm -> same send_friend_request path. mobile_scanner (unbundled ML Kit: model may download at first scan, needs Play Services; device scan never tried) + qr_flutter.
 - Leaderboard (T-052): rpc leaderboard() (self + friends; null = hidden; countries = 197 default, 45-code exclude list in SQL mirrors countries.v1.json); UI lib/app/friends/friend_leaderboard_view.dart.
-- Supabase: all migrations live through T-047 (20261215000100); 20261216000100 (T-048), 20261217000100 (T-050), 20261218000100 (T-052), 20261219000100 (M3 review fixes) NOT live (ES19) (T-045 username/age; T-008, T-012 photos, T-013 rpc delete_account, T-037 climb photos, T-038 peak_reports (insert-only, 10/day), T-034 climbs + peak_wishlist: owner RLS, CHECKs route<=200 partners<=300 notes<=2000, FK cascade). Push new ones: `npx supabase db push --remote --yes` only after the developer says yes.
-- Photos (T-012): online-only, sign-in required, not in drift. Table public.photos (T-050: visibility private|friends, friends SELECT shared rows+objects via private.photo_visible, so own-list queries MUST filter user_id; rpc report_photo; migration 20261217000100 not pushed (ES19 queue); limit trigger P0001 photo_limit_total/photo_limit_place/photo_too_large). Private bucket 'photos' (path `<uid>/<id>.jpg`, `_t.jpg` thumb, 400 KB, jpeg). Signed URLs only. Row delete needs objects removed first. Keys in env.local.json (git-ignored): SUPABASE_URL, SUPABASE_ANON_KEY (publishable only), GOOGLE_WEB_CLIENT_ID, Mapbox pk.
+- Supabase: all migrations live through 20261219000100 (T-045 username/age; T-008, T-012 photos, T-013 rpc delete_account, T-037 climb photos, T-038 peak_reports (insert-only, 10/day), T-034 climbs + peak_wishlist: owner RLS, CHECKs route<=200 partners<=300 notes<=2000, FK cascade). Push new ones: `npx supabase db push --remote --yes` only after the developer says yes.
+- Photos (T-012): online-only, sign-in required, not in drift. Table public.photos (T-050: visibility private|friends, friends SELECT shared rows+objects via private.photo_visible, so own-list queries MUST filter user_id; rpc report_photo; limit trigger P0001 photo_limit_total/photo_limit_place/photo_too_large). Private bucket 'photos' (path `<uid>/<id>.jpg`, `_t.jpg` thumb, 400 KB, jpeg). Signed URLs only. Row delete needs objects removed first. Keys in env.local.json (git-ignored): SUPABASE_URL, SUPABASE_ANON_KEY (publishable only), GOOGLE_WEB_CLIENT_ID, Mapbox pk.
 - Email sign-in: "Confirm email" OFF (beta only; real SMTP + domain before public release).
 - Local DB: drift schemaVersion 2. `dirty` flag + soft delete for sync (T-011); climbs (uuid id) + wishlist (PK peakId) same pattern. Peaks reload when asset version > Meta peaks_version; never delete peak ids.
 - Country ids: 197 default (193 UN + VAT, PSE, TWN, KOS). CYN, SOL, IOA, ATC only with "include territories". Antarctica not counted. Ids never change.
 - Area ids: hash of name + rounded centroid. Marks are one shared state across map providers.
+- Area files (T-053): assets/geo/areas_manifest.json (iso3, version, file, sha256, size) = MYS BRN SGP THA IDN VNM PHL (SGP generated like BRN; PHL ADM3). Only MYS/BRN bundled; downloaded countries must show their SOURCES.json credit (T-055/056). Build: `node tool/geo/build_areas.mjs`.
 
 ## Decisions (in force)
 - D3/D4: guest logs without sign-in; data stays on phone, syncs after sign-in; back-up prompt at 10 entries, then every 10 more.
@@ -45,13 +47,20 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 - D6: beta = APK link, 12+ testers.
 - D8: plan limits in server config, low for beta; strong image compression; storage guard.
 - D10: no purchases until M4; manual plan switch for tests.
-- D12: local git only, no remote.
+- D12 (changed 2026-12-13): GitHub remote origin https://github.com/mdrakibulhasan615/jathra (branch master). Developer pushes; agents push only on request.
 - D15: geoBoundaries MYS ADM2 CC BY 3.0 (credit in app); legal check before public release.
 - D17/D18: Mapbox only on the globe screen (100 MAU cap; 3 of 100 used); card decision before public release.
 - D20: dark liquid glass only; Outfit font; Phosphor Light icons; bottom glass pill. Spec: wayfinder/glass-redesign/SPEC.md.
 - M2 Mountains: spec PLAN_OVERVIEW §4 "M2 spec"; detail wayfinder/mountains/D-001..D-012. Key: Wikidata CC0 only (no OSM); id `peak:<QID>`, never removed; ranks "in Jathra", never "world"; 3D hero = pre-baked Copernicus GLO-30 + Sentinel-2, 2 test peaks then keep/drop gate.
 - D14 OPEN (not blocking): lifetime purchase, trip limits, challenge/summit/rank rules, logo is temporary.
 - M3 Friends: spec PLAN_OVERVIEW §6 "M3 spec" (2026-12-12). Min age 13 (closes that part of D14).
+- M4 (2026-12-13): no money spent now; RevenueCat Test Store (works in DEBUG builds only: test key crashes release builds). Play account (US$25) before public release.
+- M4 area countries: MYS BRN SGP THA IDN VNM PHL; others "not supported yet". No usable ADM2 -> next level or generated (like BRN), else unsupported.
+- M4 City view: Country/City switch, flat maps only (not globe). Area shapes downloaded per country, cached. Free sample = Malaysia (mark + sync). Purchase needs sign-in.
+- M4 limits (server config, test phase): photos free 100 / 5 per place, premium 500 / 20. Price RM 9.90 month, RM 59.90 year + 7-day trial; no lifetime; never hard-coded.
+- M4 expiry: delete nothing; own areas + trips stay visible; city comparison locks. City comparison needs Premium on viewer; friend's hide-map also hides areas.
+- M4 AUTO-RUN (developer, 2026-12-13, in T-053 chat), verbatim: "no phone, build, test and review automatically without dev approval, dev gave approval to download and do whatever neccesarry to build the whole of M4. You are the ceo and you use ur knowledge and make best judgement on recommendations from reviews and all." Applies to all M4 tickets: no DEV_CHECKIN wait (DONE when gate + review pass), no phone/device checks (report as untested), CEO decides recommendations. Accounts, secrets, spending stay with developer.
+- M4 post-MVP: city mark separate from area mark (multi-area city: offer area under pin); trips private only, free 3 saved, opened by a map button (no new tab). Design: current dark glass.
 
 ## Gotchas
 - Never run `dart format` on the project.
@@ -68,6 +77,15 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 
 ## Ticket Board (open only)
 <!-- T-NNN | title | STATUS | owner-agent | note -->
+- T-054 | Area marks: sync + server rules | BACKLOG | - | MVP, high
+- T-055 | Area download + cache | BACKLOG | - | MVP; ES20
+- T-056 | City view screen | BACKLOG | - | MVP, ui
+- T-057 | RevenueCat + server entitlement | BACKLOG | - | MVP, high; ES21, ES22
+- T-058 | Paywall, gating, photo limits | BACKLOG | - | MVP, ui
+- T-059 | City search + city marks | BACKLOG | - | POST_MVP
+- T-060 | Manual routes (Trips) | BACKLOG | - | POST_MVP, high
+- T-061 | City comparison with a friend | BACKLOG | - | POST_MVP
+- T-062 | Area data: all other countries | BACKLOG | - | POST_MVP
 - T-044 | 3D models, all peaks | BACKLOG | - | future milestone; developer go-ahead first
 - T-042 | Photo carousel clipped peek + circular loop | BACKLOG | - | ui, designer codes; independent of M2
 - T-043 | Peak pin tap + cluster size bugs | TESTING | - | code + tests OK; waits for phone (device check)
@@ -79,9 +97,10 @@ In: M0 proofs + M1 core (guest mode, country logging, sign-in email+Google, offl
 - ES12 todo: publish privacy policy + terms (docs/legal/) after legal check; share APK link with 12+ testers (D6).
 - ES14 todo (before release, T-047 uses placeholder): create a support email for reports.
 - ES15 todo (phone check, not blocking): create a second test account.
-- ES16 done: 20261214000100_m3_friend_requests.sql pushed (developer approved in T-046 chat).
-- ES17 done: 20261215000100_m3_block_report.sql pushed (developer approved in T-047 chat). Remote up to date.
-- ES19 todo (not blocking build/test): live push of 20261216000100_m3_friend_profile.sql DENIED by auto-mode permission check (T-048). Developer runs `npx supabase db push --remote --yes` or allows it. Agents must not work around. Do it before any app build with T-048 code (Friends fails without it). Later M3 migrations queue behind it (now also 20261217000100 T-050, 20261218000100 T-052, 20261219000100 M3 review fixes; after that push, no pre-T-050 app build may stay in use: it lists friends' shared photos as own).
+- Do not use an app build from before T-050 (lists friends' shared photos as own).
+- ES20 todo (T-055): approve upload of area files to a public Supabase Storage bucket.
+- ES21 todo (T-057): create free RevenueCat account + project; Test Store products monthly/yearly(7-day trial), entitlement `premium`, offering; put test key in env.local.json as REVENUECAT_KEY.
+- ES22 todo (T-057): set webhook secret, deploy the Edge Function (developer approves), add webhook URL in RevenueCat.
 - ES18 todo: put the Supabase secret key in env JATHRA_MOD_KEY or tool/moderation/mod.local.json {"key"}; run `node tool/moderation/mod.mjs purge` monthly (PRIVACY promises 12-month removal). Key header never tried live.
 
 ## Design references

@@ -49,6 +49,14 @@ test('dead targets are dropped from the composed map', () => {
   assert.deepEqual(legacy_ids, {})
 })
 
+test('same id is the same area: a moved centroid is not reported or remapped', () => {
+  const prev = [as('a', 'A', 1, 1), as('b', 'B', 5, 5)]
+  const next = [as('a', 'A', 2, 2), as('b', 'B', 5, 5), as('c', 'B', 5.001, 5)]
+  const { legacy_ids, report } = buildLegacy(prev, {}, next)
+  assert.deepEqual(legacy_ids, {})
+  assert.deepEqual(report, { paired: 0, unmatchedOld: [], unmatchedNew: ['c'], ambiguous: [] })
+})
+
 const script = fileURLToPath(new URL('./add_legacy_ids.mjs', import.meta.url))
 const repoSrc = fileURLToPath(new URL('../../assets/geo/SOURCES.json', import.meta.url))
 const hash = () => createHash('sha256').update(readFileSync(repoSrc)).digest('hex')

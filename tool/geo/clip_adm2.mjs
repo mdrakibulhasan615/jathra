@@ -1,25 +1,29 @@
 // Clips geoBoundaries ADM2 districts to the Natural Earth 50m country polygon (T-004 Part C).
 // The districts then tile the country exactly: no part outside, no gap, no overlap.
 // Usage (after `npm install` in tool/geo):
-//   node tool/geo/clip_adm2.mjs [ISO3=MYS]
-// Input: tool/geo/raw/<ISO>_ADM2.geojson if present, else the newest assets/geo/<ISO>_adm2.v*.json.gz.
-// Output: assets/geo/<ISO>_adm2.v<VERSION>.json.gz (lib/geo/area_codec.dart format) + SOURCES.json.
+//   node tool/geo/clip_adm2.mjs [ISO3=MYS] [VERSION=20261130] [TOL=0.0005] [MAX_KB=400] [ADM=ADM2]
+// Input: tool/geo/raw/<ISO>_<ADM>.geojson if present, else the newest assets/geo/<ISO>_<adm>.v*.json.gz.
+// Output: assets/geo/<ISO>_<adm>.v<VERSION>.json.gz (lib/geo/area_codec.dart format) + SOURCES.json.
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Worker, isMainThread } from 'node:worker_threads'
 import pc from 'polygon-clipping'
 import { overlapPairs } from './overlap.mjs'
-import { ASSETS, RAW, ROOT, areaId, centroid, die, dp, recordSource, ringArea, segDist, sha256 } from './common.mjs'
+import { ASSETS, RAW, ROOT, areaId, centroid, die, dp, excluded, recordSource, ringArea, segDist, sha256 } from './common.mjs'
 
-const VERSION = '20261130' // shortcut: fixed build tag, bump by hand when the inputs change
-const TOLERANCE = 0.0005 // degrees, about 55 m, same as fetch_adm2.mjs
 const NE_FILE = 'assets/m0/ne_50m_admin_0_countries.geojson'
-const MAX_ASSET = 400 * 1024
 const ON_EDGE = 1e-9 // degrees: a gap edge closer than this to a district edge is shared
 
 const iso = (process.argv[2] ?? 'MYS').toUpperCase()
-if (!/^[A-Z]{3}$/.test(iso)) die('usage: [ISO3]')
+const VERSION = process.argv[3] ?? '20261130' // shortcut: fixed build tag, bump by hand when the inputs change
+const TOLERANCE = Number(process.argv[4] ?? 0.0005) // degrees, about 55 m, same as fetch_adm2.mjs
+const MAX_ASSET = Number(process.argv[5] ?? 400) * 1024
+const ADM = (process.argv[6] ?? 'ADM2').toUpperCase()
+const adm = ADM.toLowerCase()
+if (!/^[A-Z]{3}$/.test(iso) || !/^\d{8}$/.test(VERSION) || !(TOLERANCE >= 0 && TOLERANCE <= 0.1) || !(MAX_ASSET > 0) || !/^ADM[0-5]$/.test(ADM)) {
+  die('usage: [ISO3] [YYYYMMDD] [TOL 0..0.1] [MAX_KB] [ADM0..ADM5]')
+}
 
 const r5 = (v) => Number(v.toFixed(5))
 const r7 = (v) => Number(v.toFixed(7)) // 1e-8 deg: keeps coast points on the coast (test tolerance 1e-7)
@@ -30,21 +34,24 @@ const multiArea = (m) => m.reduce((s, p) => s + polyArea(p), 0)
 
 // --- inputs ---------------------------------------------------------------
 
-const assetRe = new RegExp(`^${iso}_adm2\\.v(\\d+)\\.json\\.gz$`)
-const prevFile = readdirSync(ASSETS).filter((f) => assetRe.test(f)).sort().at(-1) ?? die(`no ${iso}_adm2 asset`)
+const assetRe = new RegExp(`^${iso}_${adm}\\.v(\\d+)\\.json\\.gz$`)
+const file = `${iso}_${adm}.v${VERSION}.json.gz`
+// A fresh fetch_adm2 output (other version) wins over an older clipped output of this VERSION.
+const found = readdirSync(ASSETS).filter((f) => assetRe.test(f)).sort()
+const prevFile = found.filter((f) => f !== file).at(-1) ?? found[0] ?? die(`no ${iso}_${adm} asset`)
 const prev = JSON.parse(gunzipSync(readFileSync(join(ASSETS, prevFile))).toString('utf8'))
 const prevIds = new Set(prev.areas.map((a) => a.id))
 
 /** [{ id, name, polys: [[ring(open)...]] }] with ids exactly as in the previous asset. */
 function loadDistricts() {
-  const raw = join(RAW, `${iso}_ADM2.geojson`)
+  const raw = join(RAW, `${iso}_${ADM}.geojson`)
   if (!existsSync(raw)) {
     const ring = (f) => Array.from({ length: f.length / 2 }, (_, i) => [f[2 * i], f[2 * i + 1]])
     return prev.areas.map((a) => ({ id: a.id, name: a.name, polys: a.polygons.map((p) => p.map(ring)) }))
   }
   const gj = JSON.parse(readFileSync(raw, 'utf8'))
   if (gj?.type !== 'FeatureCollection' || !Array.isArray(gj.features)) die('raw is not a FeatureCollection')
-  return gj.features.map((f) => {
+  return gj.features.filter((f) => !excluded(iso, f?.properties?.shapeName)).map((f) => {
     const g = f?.geometry
     const name = String(f?.properties?.shapeName ?? '').trim()
     const polys = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : die(`bad geometry for ${name}`)
@@ -114,10 +121,11 @@ function simplifyAll(districts) {
     return out
   }
   for (const d of districts) {
-    d.polys = d.polys
+    const simple = d.polys
       .map((p) => p.map(ring).filter((r) => r.length >= 3 && Math.abs(ringArea(r)) > 1e-12))
       .filter((p) => p.length && Math.abs(ringArea(p[0])) > 1e-12)
-      .map((p) => p.map(close)) // polygon-clipping input: closed rings
+    // A district of islets only (IDN Kepulauan Seribu) can vanish: keep its full outline then.
+    d.polys = (simple.length ? simple : d.polys).map((p) => p.map(close)) // polygon-clipping input: closed rings
   }
 }
 
@@ -130,12 +138,24 @@ const bboxOf = (m) => {
 }
 const hits = (a, b, e = 0) => a[0] <= b[2] + e && b[0] <= a[2] + e && a[1] <= b[3] + e && b[1] <= a[3] + e
 
+// polygon-clipping 0.15 can throw on near-equal float vertices (seen on IDN).
+// Only then: retry with the inputs snapped to a 1e-7 degree grid.
+const snap = (m) => (typeof m[0][0][0] === 'number' ? [m] : m).map((p) => p.map((r) => r.map(([x, y]) => [r7(x), r7(y)])))
+const clip = (op, ...geoms) => {
+  try {
+    return pc[op](...geoms)
+  } catch (e) {
+    console.log(`polygon-clipping ${op} failed, retry on 1e-7 grid: ${e.message.slice(0, 80)}`)
+    return pc[op](...geoms.map((g) => (g.length ? snap(g) : g)))
+  }
+}
+
 // polygon-clipping 0.15 fails ("Unable to complete output ring") on one union of all
 // districts. A pairwise tree of unions works and gives the same shape.
 function treeUnion(ms) {
   while (ms.length > 1) {
     const next = []
-    for (let i = 0; i < ms.length; i += 2) next.push(i + 1 < ms.length ? pc.union(ms[i], ms[i + 1]) : ms[i])
+    for (let i = 0; i < ms.length; i += 2) next.push(i + 1 < ms.length ? clip('union', ms[i], ms[i + 1]) : ms[i])
     ms = next
   }
   return ms[0] ?? []
@@ -146,12 +166,12 @@ function clipAndFill(districts, land) {
   // Overlaps first, on the 5-decimal grid shapes (polygon-clipping is more stable there).
   const disjoint = []
   for (const d of districts) {
-    let m = pc.union(d.polys) // also cleans self-touching rings
+    let m = clip('union', d.polys) // also cleans self-touching rings
     const bb = bboxOf(m)
     const earlier = disjoint.filter((s) => s.length && hits(bb, bboxOf(s)))
     if (earlier.length) {
       const a = multiArea(m)
-      m = pc.difference(m, ...earlier) // overlap goes to the district with the lower id
+      m = clip('difference', m, ...earlier) // overlap goes to the district with the lower id
       overlap += a - multiArea(m)
     }
     disjoint.push(m)
@@ -163,14 +183,14 @@ function clipAndFill(districts, land) {
   disjoint.forEach((m, i) => {
     disjoint[i] = m.filter((p) => {
       const bb = bboxOf([p])
-      const out = !landBoxes.some((b) => hits(bb, b)) || !pc.intersection([p], land).length
+      const out = !landBoxes.some((b) => hits(bb, b)) || !clip('intersection', [p], land).length
       if (out) extras[i].push(p)
       return !out
     })
   })
   // Gap = land minus all districts. Pieces join a district before the clip, so the
   // clip makes the coast exact and no overlap can appear.
-  const gap = pc.difference(land, treeUnion(disjoint.filter((s) => s.length)))
+  const gap = clip('difference', land, treeUnion(disjoint.filter((s) => s.length)))
   const shapes = disjoint
   const segs = shapes.map((m) => m.flat().flatMap((r) => r.slice(1).map((p, i) => [r[i], p])))
   const boxes = shapes.map((m) => (m.length ? bboxOf(m) : null))
@@ -199,7 +219,7 @@ function clipAndFill(districts, land) {
     }
     add[best].push([piece])
   }
-  const final = shapes.map((m, i) => (m.length || add[i].length ? pc.intersection(add[i].length ? pc.union(m, ...add[i]) : m, land) : []))
+  const final = shapes.map((m, i) => (m.length || add[i].length ? clip('intersection', add[i].length ? clip('union', m, ...add[i]) : m, land) : []))
   // Districts + gap cover the land with no overlap, so the rest is the part outside the land.
   clippedOut = disjoint.reduce((s, m) => s + multiArea(m), 0) + multiArea(gap) - multiArea(land)
   return { final, gap, clippedOut, overlap, byNearest, extras }
@@ -264,17 +284,19 @@ if (Math.abs(sum - landArea) > 1e-4 * landArea) die('districts do not tile the l
 const out = { version: 1, source: prev.source, dataVersion: VERSION, licence: prev.licence, legacy_ids: prev.legacy_ids ?? {}, areas }
 const gz = gzipSync(Buffer.from(JSON.stringify(out)), { level: 9 })
 if (gz.length > MAX_ASSET) die(`asset is ${gz.length} bytes (limit ${MAX_ASSET})`)
-const file = `${iso}_adm2.v${VERSION}.json.gz`
 writeFileSync(join(ASSETS, file), gz)
 
 const srcFile = join(ASSETS, 'SOURCES.json')
 const sources = JSON.parse(readFileSync(srcFile, 'utf8'))
 const base = sources[prevFile] ?? {}
-if (prevFile !== file) {
-  delete sources[prevFile]
-  writeFileSync(srcFile, JSON.stringify(sources, null, 2) + '\n')
-  unlinkSync(join(ASSETS, prevFile))
-}
+const stale = found.filter((f) => f !== file)
+for (const f of stale) delete sources[f]
+writeFileSync(srcFile, JSON.stringify(sources, null, 2) + '\n')
+for (const f of stale) unlinkSync(join(ASSETS, f))
+const changes = 'simplified and clipped to the Natural Earth country shape (public domain).'
+const credit = iso === 'MYS'
+  ? `Malaysia districts: derived from geoBoundaries (www.geoboundaries.org; upstream author citypopulation.de), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); ${changes}`
+  : base.credit?.endsWith(changes) ? base.credit : `${base.credit.replace(/\.$/, '')}; ${changes}`
 const pcVersion = JSON.parse(readFileSync(join(ROOT, 'tool', 'geo', 'node_modules', 'polygon-clipping', 'package.json'), 'utf8')).version
 recordSource(file, {
   ...base,
@@ -291,8 +313,7 @@ recordSource(file, {
   extraAreaKm2: Number(extraList.reduce((s, x) => s + x.km2, 0).toFixed(2)),
   extraAreas: [...new Set(extraList.map((x) => x.name))],
   assetSha256: sha256(gz),
-  credit: 'Malaysia districts: derived from geoBoundaries (www.geoboundaries.org; upstream author citypopulation.de), '
-    + 'CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); simplified and clipped to the Natural Earth country shape (public domain).',
+  credit,
 })
 console.log(`${file}: ${areas.length} areas, ${gz.length} bytes, ${Date.now() - t0} ms`)
 }

@@ -51,6 +51,11 @@ export function recordSource(key, entry) {
 
 export const today = () => new Date().toISOString().slice(0, 10)
 
+// Source features that are never areas (T-053): IDN forests, lakes, reservoirs (their land joins the
+// neighbours in clip_adm2); VNM disputed islands Hoang Sa and Truong Sa.
+const EXCLUDE = { IDN: /^(Hutan|Danau|Waduk|Wadung)\b/i, VNM: /^(Hoang Sa|Truong Sa)$/i }
+export const excluded = (iso, name) => EXCLUDE[iso]?.test(String(name ?? '').trim()) ?? false
+
 // --- geometry (shared by fetch_adm2.mjs and clip_adm2.mjs) ---
 
 export const ringArea = (r) => {
