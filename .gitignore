@@ -53,3 +53,6 @@ __pycache__/
 
 # Wayfinder mountains raw downloads (D-012 proof)
 wayfinder/mountains/proto/3d/raw/
+
+# Built APKs: contain app keys, never push
+install/**/*.apk
