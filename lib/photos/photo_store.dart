@@ -12,12 +12,16 @@ class Photo {
     required this.height,
     required this.createdAt,
     this.caption,
+    this.climbId,
   });
 
   final String id, placeId, path, thumbPath;
   final int bytes, width, height;
   final DateTime createdAt;
   final String? caption;
+
+  /// Climb this photo belongs to (peak photos only; null for countries or after the climb is deleted).
+  final String? climbId;
 }
 
 /// Plan limits from server config (D8).
@@ -66,7 +70,7 @@ abstract interface class PhotoStore {
   Future<List<Photo>> listAll();
 
   /// Inserts the row, then uploads thumb + full. Throws the errors above.
-  Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height});
+  Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height, String? climbId});
 
   /// Removes the objects, then the row.
   Future<void> delete(Photo photo);

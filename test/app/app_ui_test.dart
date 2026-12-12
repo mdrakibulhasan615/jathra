@@ -52,6 +52,7 @@ void main() {
       app(
         const Shell(
           mapTab: Counter(),
+          mountainsTab: SizedBox(),
           statsTab: Text('stats body'),
           settingsTab: Text('settings body'),
         ),
@@ -78,6 +79,7 @@ void main() {
       app(
         const Shell(
           mapTab: SizedBox.expand(key: Key('map')),
+          mountainsTab: SizedBox(),
           statsTab: SizedBox(),
           settingsTab: SizedBox(),
         ),
@@ -95,6 +97,7 @@ void main() {
       app(
         const Shell(
           mapTab: SizedBox(),
+          mountainsTab: SizedBox(),
           statsTab: SizedBox(),
           settingsTab: SizedBox(),
         ),

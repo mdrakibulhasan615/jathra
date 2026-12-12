@@ -245,6 +245,7 @@ void main() {
         countries: values.countries, percent: values.percent, continents: values.continents,
         includeTerritories: false, onShare: () => taps++,
       )));
+      await t.ensureVisible(find.text('Share my map'));
       await t.tap(find.text('Share my map'));
       expect(taps, 1);
       await expectTargets(t);

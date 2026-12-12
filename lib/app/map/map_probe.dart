@@ -20,6 +20,12 @@ abstract class MapProbe {
   /// ISO_A3 code of a tapped country. Not emitted for an ocean tap.
   Stream<String> get onCountryTap;
 
+  /// Replaces the peak pins (T-039). [geojson] = `peakGeoJson` of the shown peaks. Default: no pins (globe).
+  void setPeaks(String geojson) {}
+
+  /// Peak id of a tapped pin. Default: never.
+  Stream<String> get onPeakTap => const Stream.empty();
+
   /// Message for the error banner (missing token, no network). null = no error.
   ValueListenable<String?> get error;
 

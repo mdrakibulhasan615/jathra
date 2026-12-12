@@ -251,9 +251,20 @@ class DriftPlacesRepository implements PlacesRepository {
           );
           await (_db.update(_db.areaMarks)..where((m) => m.deletedAt.isNull()))
               .write(AreaMarksCompanion(deletedAt: Value(t), updatedAt: Value(t), dirty: const Value(true)));
+          // T-034: climbs + wishlist sync too, so tombstone them the same way.
+          for (final table in <TableInfo>[_db.climbs, _db.wishlist]) {
+            await _db.customUpdate(
+              'UPDATE ${table.actualTableName} SET deleted_at = ?1, updated_at = MAX(?1, updated_at + 1), dirty = 1 WHERE deleted_at IS NULL',
+              variables: [Variable.withInt(ms)],
+              updates: {table},
+              updateKind: UpdateKind.update,
+            );
+          }
         } else {
           await _db.delete(_db.places).go();
           await _db.delete(_db.areaMarks).go();
+          await _db.delete(_db.climbs).go();
+          await _db.delete(_db.wishlist).go();
         }
         // Reset the back-up prompt. guest_id and schema_version stay.
         await (_db.delete(_db.meta)..where((m) => m.key.isIn(['entries_at_dismiss', 'backup_prompt_dismissed_at']))).go();

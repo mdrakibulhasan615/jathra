@@ -1,22 +1,22 @@
-# HANDOFF: M1 (MVP) done -> next
+# HANDOFF: M2 Mountains done -> M3 Friends
 
-## Done (M1 MVP, 2026-12-05, checkpoint tag `checkpoint-m1-done`)
-- Works: guest country logging, email + Google sign-in, offline-first sync, private photos (metadata strip, limits), free JSON export, in-app account deletion (server rpc live, ES10 done), glass UI.
-- T-014: release signing from android/key.properties (debug key fallback), globe disposed on leave (~220 MB freed), docs/beta/INSTALL.md, docs/legal/PRIVACY.md + TERMS.md drafts.
-- Tester APK: `flutter build apk --release --split-per-abi --dart-define-from-file=env.local.json`; share arm64 file renamed `jathra-beta.apk` (~78 MB).
-- Milestone review PASS. Android backup + device transfer off (data_extraction_rules.xml). Deferred: globe memory creep, photo add timing, Locate button.
+## Done (M2, 2026-12-12)
+- Works: peak list (Wikidata asset), Mountains tab + 4 challenges, mountain page, climb log + wishlist (sync, export, delete), climb photos, peak reports, map peak pins + filter, summit stats + credits, 3D hero for Kinabalu + Everest (kept).
+- Milestone review PASS after 1 fix (sign-out warning now counts unsynced climbs + wishlist). 8 Supabase migrations live.
+- Deferred: T-044 3D all peaks (future; developer go-ahead first).
+- Not checked on phone: photo screens after migration push, 3D speed + memory, pin tap/clusters (T-043).
 
 ## Next
-- Developer gate (MVP rule): change the MVP, or start POST_MVP. CEO pick: run the beta first (ES11, ES12), collect tester feedback, then M2.
-- M2 Mountains (PLAN_OVERVIEW.md §4, §12): no tickets yet -> load `ceo-intake` for M2 tickets.
-- Open decisions: D14 (lifetime purchase, trip limits, min age 13 proposed, challenge/rank rules, logo), D15 legal check, D17/D18 Mapbox card.
-- External steps: ES10 test delete on a throwaway account; ES11 release keystore + key.properties; ES12 publish policy/terms after legal check, share APK with 12+ testers. Fill placeholders in docs (contact email, date, server region).
+- M3 Friends (PLAN_OVERVIEW §6, §11 SAFE-02, §12): no tickets yet -> load `ceo-intake` for M3.
+- Open tickets: tickets/T-043-peak-pin-tap-size.md (TESTING, phone check), tickets/T-042-photo-carousel-loop.md (BACKLOG).
+- Open decisions: D14 (lifetime purchase, trip limits, min age 13 proposed, logo), D15 legal check, D17/D18 Mapbox limit (ES13).
+- External: ES11 keystore, ES12 publish policy/terms + share APK, ES13 Mapbox MAU check, throwaway-account delete test.
 
 ## Read first
-- PROJECT_CONTEXT.md, LESSONS.md, then PLAN_OVERVIEW.md §4 and §12 for M2.
+- PROJECT_CONTEXT.md, LESSONS.md, PLAN_OVERVIEW.md §6, §11, §12.
 
 ## Watch out
-- Keystore made with ES11 changes the signature: testers on the debug-key APK must uninstall (local-only data lost). Do ES11 before the first tester share.
-- Phone DB holds developer data: never uninstall or clear data on R5CW22W65RF.
-- Email "Confirm email" is OFF (beta only).
-- Mapbox 100 MAU cap: every tester who opens the globe counts.
+- docs/legal/PRIVACY.md lacks climbs, wishlist, peak reports: fix before ES12.
+- Signed in + offline: climb delete fails. Photo added right after a new climb can show "Upload failed". Export lacks photo climb_id.
+- AreaMarks not in unsynced count: add when area marking ships (M4).
+- Phone holds developer data: never uninstall or clear data on R5CW22W65RF.

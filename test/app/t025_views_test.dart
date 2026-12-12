@@ -17,7 +17,10 @@ Widget _settings({double scale = 1}) => app(
   scale: scale,
 );
 
-const _stats = StatsTabView(countries: '12 of 197', percent: '6.1%', continents: '3 of 6', includeTerritories: false);
+const _stats = StatsTabView(
+  countries: '12 of 197', percent: '6.1%', continents: '3 of 6', summits: '7', climbs: '12', highest: '4,806 m', highestName: 'Mont Blanc',
+  includeTerritories: false,
+);
 
 /// A button that opens the country sheet for Malaysia.
 Widget _sheetOpener({double scale = 1}) => app(
@@ -158,7 +161,8 @@ void main() {
       await t.pump();
       expect(find.text('12 of 197'), findsOneWidget);
       expect(find.text('6.1%'), findsOneWidget);
-      for (final b in t.widgetList<NumeralBlock>(find.byType(NumeralBlock))) {
+      // Plain counts (summits, climbs) have no tail.
+      for (final b in t.widgetList<NumeralBlock>(find.byType(NumeralBlock)).where((b) => b.tail.isNotEmpty || !{'Summits climbed', 'Total climbs'}.contains(b.label))) {
         expect(b.tail, isNotEmpty);
       }
       final rich = find.descendant(of: find.byType(NumeralBlock), matching: find.byType(RichText));
@@ -256,8 +260,9 @@ void main() {
     t.view.padding = const FakeViewPadding(bottom: 60);
     addTearDown(t.view.resetPadding);
     await t.pumpWidget(app(Shell(
-      initialIndex: 2,
+      initialIndex: 3,
       mapTab: const SizedBox.expand(),
+      mountainsTab: const SizedBox(),
       statsTab: const SizedBox(),
       settingsTab: Builder(
         builder: (c) => Center(

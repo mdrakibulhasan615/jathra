@@ -56,6 +56,7 @@ Widget _shell({int tab = 0, Widget? banner, Widget? settings}) => Shell(
     onZoomOut: () {},
     banner: banner,
   ),
+  mountainsTab: const SizedBox(),
   statsTab: StatsTabView(countries: '12 of 197', percent: '6.1%', continents: '3 of 6', includeTerritories: false, onShare: () {}),
   settingsTab: settings ?? SettingsTabView(includeTerritories: true, onIncludeTerritories: (_) {}, onBulkAdd: () {}, onCredits: () {}, onDeleteAll: () {}, onSignIn: () {}),
 );
@@ -113,15 +114,15 @@ void main() {
   setUpAll(loadAppFont);
   final skip = !_shots;
   for (final (sfx, scale) in [('', 1.0), ('_200', 2.0)]) {
-    testWidgets('shots: settings signed out$sfx', (t) => _shot(t, 'settings_out$sfx', _shell(tab: 2), scale: scale), skip: skip);
-    testWidgets('shots: settings signed in$sfx', (t) => _shot(t, 'settings_in$sfx', _shell(tab: 2, settings: _signedIn), scale: scale), skip: skip);
-    testWidgets('shots: sign in$sfx', (t) => _shot(t, 'sign_in$sfx', _shell(tab: 2), scale: scale, then: _signIn()), skip: skip);
+    testWidgets('shots: settings signed out$sfx', (t) => _shot(t, 'settings_out$sfx', _shell(tab: 3), scale: scale), skip: skip);
+    testWidgets('shots: settings signed in$sfx', (t) => _shot(t, 'settings_in$sfx', _shell(tab: 3, settings: _signedIn), scale: scale), skip: skip);
+    testWidgets('shots: sign in$sfx', (t) => _shot(t, 'sign_in$sfx', _shell(tab: 3), scale: scale, then: _signIn()), skip: skip);
     testWidgets('shots: sign in error$sfx',
-        (t) => _shot(t, 'sign_in_error$sfx', _shell(tab: 2), scale: scale, then: _signIn(error: AuthErrorText.wrongCredentials)), skip: skip);
-    testWidgets('shots: sign out dialog$sfx', (t) => _shot(t, 'sign_out$sfx', _shell(tab: 2, settings: _signedIn), scale: scale, then: (c) async {
+        (t) => _shot(t, 'sign_in_error$sfx', _shell(tab: 3), scale: scale, then: _signIn(error: AuthErrorText.wrongCredentials)), skip: skip);
+    testWidgets('shots: sign out dialog$sfx', (t) => _shot(t, 'sign_out$sfx', _shell(tab: 3, settings: _signedIn), scale: scale, then: (c) async {
       confirmSignOut(c, unsynced: 3);
     }), skip: skip);
-    testWidgets('shots: owner dialog$sfx', (t) => _shot(t, 'owner$sfx', _shell(tab: 2), scale: scale, then: (c) async {
+    testWidgets('shots: owner dialog$sfx', (t) => _shot(t, 'owner$sfx', _shell(tab: 3), scale: scale, then: (c) async {
       askOwnerMismatch(c);
     }), skip: skip);
     testWidgets('shots: banner$sfx',

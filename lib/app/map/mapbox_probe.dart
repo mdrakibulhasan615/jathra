@@ -44,6 +44,13 @@ class MapboxProbe implements MapProbe {
   @override
   Stream<String> get onCountryTap => _taps.stream;
 
+  // No peak pins on the globe in M2 (T-039).
+  @override
+  void setPeaks(String geojson) {}
+
+  @override
+  Stream<String> get onPeakTap => const Stream.empty();
+
   @override
   ValueListenable<String?> get error => _error;
 

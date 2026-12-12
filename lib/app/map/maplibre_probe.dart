@@ -14,6 +14,8 @@ import 'country_layer.dart';
 import 'green_tiles.dart';
 import 'hatch_tile.dart';
 import 'map_probe.dart';
+import 'peak_layer.dart';
+import 'peak_pin_style.dart' show PeakPin, PinKind;
 import 'status_colors.dart';
 
 /// Placeholder for the `land` source data in the style assets (T-017).
@@ -77,19 +79,132 @@ class MapLibreProbe implements MapProbe {
   @override
   Stream<String> get onCountryTap => _taps.stream;
 
-  bool _tapTaken = false;
+  final _arbiter = TapArbiter();
 
-  /// One tap = one country. MapLibre reports every layer under the tap in one sync loop,
-  /// topmost first; the first iso3 wins, the rest of the loop is dropped.
+  /// One tap = one country, and a peak/cluster tap beats it (see [TapArbiter]).
   void _tap(Object? iso3) {
-    if (iso3 is! String || _tapTaken || _taps.isClosed) return;
-    _tapTaken = true;
-    scheduleMicrotask(() => _tapTaken = false);
-    _taps.add(iso3);
+    if (iso3 is! String || _taps.isClosed) return;
+    _arbiter.country(() {
+      if (!_taps.isClosed) _taps.add(iso3);
+    });
   }
 
   @override
   ValueListenable<String?> get error => _error;
+
+  // Peak pins (T-039): one clustered source, updated only when the session sends new data.
+  final _peakTaps = StreamController<String>.broadcast();
+  ml.StyleController? _styleCtl;
+  String _peaksJson = emptyPeaks;
+  String? _peaksSent; // json on the source now; null = no source yet
+  bool _peaksBusy = false;
+
+  static const emptyPeaks = '{"type":"FeatureCollection","features":[]}';
+
+  @override
+  Stream<String> get onPeakTap => _peakTaps.stream;
+
+  @override
+  void setPeaks(String geojson) {
+    _peaksJson = geojson;
+    unawaited(_pushPeaks());
+  }
+
+  Future<void> _pushPeaks() async {
+    final style = _styleCtl;
+    // _peaksBusy: one update at a time; the loop picks up the newest json.
+    if (style == null || _peaksSent == null || _peaksBusy || _disposed) return;
+    _peaksBusy = true;
+    try {
+      while (_peaksSent != _peaksJson && !_disposed) {
+        final json = _peaksJson;
+        await style.sources.updateGeoJsonData(peakSourceId, ml.GeoJsonData.text(json));
+        _peaksSent = json;
+      }
+    } catch (e) {
+      debugPrint('MapLibre peaks: ${safeError(e)}');
+    } finally {
+      _peaksBusy = false;
+    }
+  }
+
+  /// Source and three circle layers: cluster discs, pins, invisible tap targets. A failure leaves the map without pins.
+  Future<void> _addPeaks(ml.StyleController style) async {
+    try {
+      _styleCtl = style;
+      _peaksSent = null;
+      final json = _peaksJson;
+      await style.sources.add(
+        ml.GeoJsonSource.data(
+          id: peakSourceId,
+          data: ml.GeoJsonData.text(json),
+          cluster: ml.GeoJsonCluster(radius: PeakPin.clusterRadiusPx, maxZoom: PeakPin.clusterMaxZoom.toDouble()),
+        ),
+      );
+      for (var i = 0; i < PeakPin.clusterSteps.length; i++) {
+        final png = await PeakPin.png(PinKind.notClimbed, width: PeakPin.clusterSteps[i].$2, fill: PeakPin.clusterFill);
+        await style.addImage(PeakPin.clusterImageId(i), png, pixelRatio: 3);
+      }
+      await style.layers.add(
+        ml.SymbolStyleLayer(
+          id: peakClusterLayerId,
+          sourceId: peakSourceId,
+          filter: ml.Expression<bool>.raw(peakIsCluster),
+          iconImage: ml.Expression<String>.raw(peakClusterImage),
+          iconAllowOverlap: const ml.Expression<bool>.literal(true),
+          iconIgnorePlacement: const ml.Expression<bool>.literal(true),
+        ),
+      );
+      // Triangles: one PNG per kind drawn by PeakPin.png (3x), shown by a symbol layer.
+      for (final k in PinKind.values) {
+        await style.addImage(PeakPin.imageId(k), await PeakPin.png(k), pixelRatio: 3);
+      }
+      await style.layers.add(
+        ml.SymbolStyleLayer(
+          id: peakPinLayerId,
+          sourceId: peakSourceId,
+          filter: ml.Expression<bool>.raw(peakIsPin),
+          iconImage: ml.Expression<String>.raw(peakPinImage),
+          sortKey: ml.Expression<num>.raw(peakPinSort),
+          iconAllowOverlap: const ml.Expression<bool>.literal(true),
+          iconIgnorePlacement: const ml.Expression<bool>.literal(true),
+        ),
+      );
+      // Opacity 0 still takes taps (like the unmarked country fill). A claim cancels the pending country tap.
+      await style.layers.add(
+        ml.CircleStyleLayer(
+          id: peakHitLayerId,
+          sourceId: peakSourceId,
+          filter: ml.Expression<bool>.raw(peakIsPin),
+          radius: const ml.Expression<num>.literal(peakHitRadius),
+          opacity: const ml.Expression<num>.literal(0),
+          onClick: (e) {
+            final id = e.feature.properties['id'];
+            if (id is! String || _peakTaps.isClosed) return;
+            _arbiter.claim();
+            _peakTaps.add(id);
+          },
+        ),
+      );
+      await style.layers.add(
+        ml.CircleStyleLayer(
+          id: peakClusterHitLayerId,
+          sourceId: peakSourceId,
+          filter: ml.Expression<bool>.raw(peakIsCluster),
+          radius: const ml.Expression<num>.literal(peakHitRadius),
+          opacity: const ml.Expression<num>.literal(0),
+          onClick: (e) {
+            _arbiter.claim();
+            _zoomTo(e.point); // e.point = the tap, inside the 20 dp target around the cluster
+          },
+        ),
+      );
+      _peaksSent = json;
+      await _pushPeaks(); // data that came in while the layers were added
+    } catch (e) {
+      debugPrint('MapLibre peaks failed, no pins: ${safeError(e)}');
+    }
+  }
 
   @override
   void setProjection(bool globe) {
@@ -124,6 +239,22 @@ class MapLibreProbe implements MapProbe {
           .then<void>((_) {})
           .catchError((Object e) => debugPrint('MapLibre camera: ${safeError(e)}')),
     );
+  }
+
+  /// Cluster tap: zoom in 2 levels on [at] (the map clamps at its max zoom).
+  void _zoomTo(ml.Geographic at) {
+    final c = _controller;
+    if (c == null || _disposed) return;
+    try {
+      unawaited(
+        c
+            .animateCamera(ml.CameraUpdate.position(center: at, zoom: c.getCamera().zoom + 2))
+            .then<void>((_) {})
+            .catchError((Object e) => debugPrint('MapLibre cluster zoom: ${safeError(e)}')),
+      );
+    } catch (e) {
+      debugPrint('MapLibre cluster zoom: ${safeError(e)}');
+    }
   }
 
   @override
@@ -218,6 +349,8 @@ class MapLibreProbe implements MapProbe {
     _pattern = await _addPattern(style);
     if (_disposed) return;
     _applyColors(); // statuses set while the layers were added.
+    await _addPeaks(style);
+    if (_disposed) return;
     // A new style has none of the area layers: add them again (theme change too).
     areas?.attach(
       style,
@@ -279,10 +412,12 @@ class MapLibreProbe implements MapProbe {
   @override
   void dispose() {
     _disposed = true;
+    _arbiter.dispose();
     _layer = _pattern = null;
-    _controller = null;
+    _controller = _styleCtl = null;
     areas?.detach();
     _taps.close();
+    _peakTaps.close();
     _error.dispose();
     _style.dispose();
   }

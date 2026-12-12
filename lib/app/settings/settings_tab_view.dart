@@ -198,7 +198,7 @@ Future<bool> confirmDeleteAll(BuildContext context) async {
     context,
     builder: (ctx) => GlassDialog(
       title: 'Delete all your data?',
-      body: 'All marks, years, visits and notes on this phone go away. This cannot be undone.',
+      body: 'All marks, climbs, years, visits and notes on this phone go away. This cannot be undone.',
       actions: [
         AppButton(
           label: 'Cancel',

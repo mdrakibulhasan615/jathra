@@ -93,6 +93,7 @@ Widget _map(Set<Status> shown) => Shell(
     onZoomOut: () {},
     note: ValueNotifier<String?>('Map data is still loading.'),
   ),
+  mountainsTab: const SizedBox(),
   statsTab: const SizedBox(),
   settingsTab: const SizedBox(),
 );

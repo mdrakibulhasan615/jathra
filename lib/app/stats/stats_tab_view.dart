@@ -11,6 +11,10 @@ class StatsTabView extends StatelessWidget {
     this.countries,
     this.percent,
     this.continents,
+    this.summits,
+    this.climbs,
+    this.highest,
+    this.highestName,
     required this.includeTerritories,
     this.error,
     this.onShare,
@@ -24,6 +28,18 @@ class StatsTabView extends StatelessWidget {
 
   /// For example "3 of 6".
   final String? continents;
+
+  /// Distinct climbed peaks, for example "7". Null: not loaded.
+  final String? summits;
+
+  /// Total climbs, for example "12". Null: not loaded.
+  final String? climbs;
+
+  /// Height of the highest climbed peak, for example "4,806 m". Null: none or not loaded.
+  final String? highest;
+
+  /// Name of the highest climbed peak. Null: omitted.
+  final String? highestName;
 
   /// Shown in the rule note. The switch itself is in Settings.
   final bool includeTerritories;
@@ -42,6 +58,16 @@ class StatsTabView extends StatelessWidget {
     final wide = MediaQuery.textScalerOf(context).scale(16) <= 16 * 1.3 && MediaQuery.sizeOf(context).width >= 340;
     final percentCard = _Figure(key: const Key('stats-percent'), index: 1, label: 'Of the world', value: percent ?? _none);
     final continentsCard = _Figure(key: const Key('stats-continents'), index: 2, label: 'Continents', value: continents ?? _none);
+    final summitsCard = _Figure(key: const Key('stats-summits'), index: 3, label: 'Summits climbed', value: summits ?? _none);
+    final climbsCard = _Figure(key: const Key('stats-climbs'), index: 4, label: 'Total climbs', value: climbs ?? _none);
+    final highestCard = _Figure(
+      key: const Key('stats-highest'),
+      index: 5,
+      label: 'Highest summit',
+      value: highest ?? _none,
+      note: highest != null ? highestName : (summits != null ? 'Climb a peak to see it here.' : null),
+      semanticValue: highest != null && highestName != null ? '$highestName, $highest' : null,
+    );
     return AppScaffold(
       title: 'Stats',
       background: const Color(0x00000000), // the shell shows the dimmed map behind
@@ -78,6 +104,25 @@ class StatsTabView extends StatelessWidget {
             const SizedBox(height: Gap.x3),
             continentsCard,
           ],
+          const SizedBox(height: Gap.x3),
+          if (wide)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: summitsCard),
+                  const SizedBox(width: Gap.x3),
+                  Expanded(child: climbsCard),
+                ],
+              ),
+            )
+          else ...[
+            summitsCard,
+            const SizedBox(height: Gap.x3),
+            climbsCard,
+          ],
+          const SizedBox(height: Gap.x3),
+          highestCard,
           if (onShare != null) ...[
             const SizedBox(height: Gap.x6),
             AppButton(
@@ -103,13 +148,16 @@ class StatsTabView extends StatelessWidget {
 
 /// One glass card with one figure. Read as one phrase by a screen reader: "Countries: 12 of 197".
 class _Figure extends StatelessWidget {
-  const _Figure({super.key, required this.index, required this.label, required this.value, this.style = TextStyles.numeralLg, this.note});
+  const _Figure({super.key, required this.index, required this.label, required this.value, this.style = TextStyles.numeralLg, this.note, this.semanticValue});
 
   final int index;
   final String label;
   final String value;
   final TextStyle style;
   final String? note;
+
+  /// Spoken instead of [value] (the highest card: "Mont Blanc, 4,806 m"). The note then stays out of semantics.
+  final String? semanticValue;
 
   @override
   Widget build(BuildContext context) {
@@ -123,13 +171,16 @@ class _Figure extends StatelessWidget {
           children: [
             Semantics(
               container: true,
-              label: '$label: ${none ? 'not known yet' : value}',
+              label: '$label: ${none ? 'not known yet' : semanticValue ?? value}',
               excludeSemantics: true,
               child: NumeralBlock(label: label, head: head, tail: tail, style: style),
             ),
             if (note != null) ...[
               const SizedBox(height: Gap.x3),
-              Text(note!, style: TextStyles.bodySm),
+              ExcludeSemantics(
+                excluding: semanticValue != null,
+                child: Text(note!, style: TextStyles.bodySm, maxLines: semanticValue != null ? 2 : null, overflow: semanticValue != null ? TextOverflow.ellipsis : null),
+              ),
             ],
           ],
         ),

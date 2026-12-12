@@ -50,3 +50,6 @@ wayfinder/glass-redesign/proto/
 # Supabase CLI link state and Python caches
 supabase/.temp/
 __pycache__/
+
+# Wayfinder mountains raw downloads (D-012 proof)
+wayfinder/mountains/proto/3d/raw/

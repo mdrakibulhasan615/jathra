@@ -54,7 +54,7 @@ All limits are [PROPOSED] unless section 1 says otherwise. Keep them in server-s
 - ENT-03: When Premium ends, delete nothing. Saved cities, areas, trips and photos stay viewable and exportable. Premium or over-limit additions are blocked.
 - ENT-04: Show the paywall only when a user tries a Premium action. Include a preview, price, terms, restore and a clear close button.
 - ENT-05: Sell only features that already work.
-- 3D mountain views are a later Premium addition, not part of the first release.
+- 3D mountain views: a basic rotating model is free (M2, see §4 M2 spec). Premium extras are decided in M4.
 - [PROPOSED] Prices: RM 9.90 monthly, RM 59.90 yearly with a 7-day trial. Set regional prices elsewhere. Do not hard-code prices in the app.
 - [OPEN] Lifetime purchase.
 - [OPEN] Whether the 1 free Timeline trip counts toward the 3 free saved trips.
@@ -93,6 +93,15 @@ All limits are [PROPOSED] unless section 1 says otherwise. Keep them in server-s
 - [OPEN] Rule for a separate summit, such as a minimum prominence, with listed exceptions for popular peaks.
 - [OPEN] Rank rule for equal heights.
 - [OPEN] Which challenge lists are free beyond country high points and local lists.
+
+### M2 spec (settled 2026-12-05, wayfinder/mountains/MAP.md)
+- [DECIDED] Data: Wikidata (CC0) only, no OSM. Prominence >= 600 m, plus all country high points (main land), challenge peaks, Malaysian peaks >= 1000 m (hand-checked). Bundled versioned asset, id `peak:<QID>`, never removed. Hand fixes file.
+- [DECIDED] Ranks: shared rank on whole metres; tie order prominence, then name; scopes World (default) / Continent / Country; text "#N of M peaks in Jathra", never "world rank"; precomputed per data version.
+- [DECIDED] Climbs: summit only; year required, month and day optional; free-text route, partners, notes (2000); Self-reported chip; repeat climbs; first climb clears Wishlist; offer to mark the country Been. Stored on the phone, synced like country marks; in export and deletion. Climb photos share the per-place limit per peak.
+- [DECIDED] Challenges in M2 (all free): Country high points, Seven Summits (8 peaks, either version), 14 eight-thousanders, Malaysia's 10 highest. Count, ring, ticked list.
+- [DECIDED] Navigation: Mountains pill tab (Peaks | Challenges), then a peak pin layer on the map with a top-left filter dropdown (All, Climbed, Not climbed, Wishlist, None), also on the share card.
+- [DECIDED] Mountain page: layout in wayfinder/mountains/proto/page/. Reports: signed-in only, server table, 10 per day.
+- [DECIDED] 3D hero: pre-baked Copernicus GLO-30 mesh + Sentinel-2 texture, drag to rotate. Basic model free forever. Test on Kinabalu and Everest first; the owner keeps or drops it before all peaks.
 
 ## 5. Photos
 
@@ -251,6 +260,7 @@ Time estimates assume one developer at 15–20 hours a week with AI coding help.
 - A closed beta can start after M1.
 - Privacy, access rules and tests are built into each milestone, not added at the end.
 - Do not advertise M5 features in the paywall until they ship.
+- M5 start, first step: decision spike D-xxx "MapLibre-only globe + 3D (terrain, buildings) with free OpenFreeMap tiles instead of Mapbox". Check: MapLibre Native Android globe and terrain support in our Flutter plugin, free DEM source, OSM/OpenFreeMap attribution and ODbL, tile service limits. If yes, drop Mapbox (D17/D18 MAU cap) and rebuild the globe and 3D route on MapLibre.
 - M0 area testing may add work to the estimates. The 3D and Timeline prototype in M0 is not the finished feature.
 
 ### Later, not in M0–M5

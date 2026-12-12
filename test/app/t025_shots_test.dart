@@ -60,6 +60,7 @@ Widget _shell({int tab = 0, Widget? banner}) => Shell(
     onZoomOut: () {},
     banner: banner,
   ),
+  mountainsTab: const SizedBox(),
   statsTab: StatsTabView(countries: '12 of 197', percent: '6.1%', continents: '3 of 6', includeTerritories: false, onShare: () {}),
   settingsTab: SettingsTabView(includeTerritories: true, onIncludeTerritories: (_) {}, onBulkAdd: () {}, onCredits: () {}, onDeleteAll: () {}),
 );
@@ -109,11 +110,11 @@ void main() {
 
   testWidgets('shots: country sheet', (t) => _shot(t, 'sheet', _shell(), then: _sheet), skip: skip);
   testWidgets('shots: country sheet 200%', (t) => _shot(t, 'sheet_200', _shell(), scale: 2, then: _sheet), skip: skip);
-  testWidgets('shots: stats', (t) => _shot(t, 'stats', _shell(tab: 1)), skip: skip);
-  testWidgets('shots: stats 200%', (t) => _shot(t, 'stats_200', _shell(tab: 1), scale: 2), skip: skip);
-  testWidgets('shots: settings', (t) => _shot(t, 'settings', _shell(tab: 2)), skip: skip);
-  testWidgets('shots: settings 200%', (t) => _shot(t, 'settings_200', _shell(tab: 2), scale: 2), skip: skip);
-  testWidgets('shots: delete dialog', (t) => _shot(t, 'dialog', _shell(tab: 2), then: (c) async {
+  testWidgets('shots: stats', (t) => _shot(t, 'stats', _shell(tab: 2)), skip: skip);
+  testWidgets('shots: stats 200%', (t) => _shot(t, 'stats_200', _shell(tab: 2), scale: 2), skip: skip);
+  testWidgets('shots: settings', (t) => _shot(t, 'settings', _shell(tab: 3)), skip: skip);
+  testWidgets('shots: settings 200%', (t) => _shot(t, 'settings_200', _shell(tab: 3), scale: 2), skip: skip);
+  testWidgets('shots: delete dialog', (t) => _shot(t, 'dialog', _shell(tab: 3), then: (c) async {
     confirmDeleteAll(c); // not awaited: the dialog stays open for the shot
   }), skip: skip);
   testWidgets('shots: banner on the map', (t) => _shot(t, 'banner', _shell(banner: BackupBanner(entries: 10, onNotNow: () {}))), skip: skip);
@@ -127,7 +128,7 @@ void main() {
   // Error state: the loading spinner never settles in pumpAndSettle.
   testWidgets('shots: share error', (t) => _shot(t, 'share_error', ShareView(captureKey: GlobalKey(), card: null, error: 'Map not ready. Try again later.', onShare: () {})), skip: skip);
   testWidgets('shots: bootstrap error', (t) => _shot(t, 'bootstrap_error', BootstrapErrorView(onRetry: () {})), skip: skip);
-  testWidgets('shots: snack', (t) => _shot(t, 'snack', _shell(tab: 2), then: (c) async {
+  testWidgets('shots: snack', (t) => _shot(t, 'snack', _shell(tab: 3), then: (c) async {
     ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('All marks deleted.')));
   }), skip: skip);
 }

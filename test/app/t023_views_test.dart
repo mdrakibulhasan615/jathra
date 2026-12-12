@@ -28,6 +28,7 @@ Color _dim(WidgetTester t) => t.widget<ColoredBox>(find.byKey(const Key('shell-d
 
 Widget _shell() => Shell(
   mapTab: Builder(builder: (_) => TextButton(onPressed: () {}, child: const Text('map body'))),
+  mountainsTab: const SizedBox(),
   statsTab: const Text('stats body'),
   settingsTab: const Text('settings body'),
 );
@@ -79,8 +80,8 @@ void main() {
     _phone(t);
     await t.pumpWidget(_app(_shell(), scale: 2));
     expect(t.takeException(), isNull);
-    expect(find.bySemanticsLabel('Map, tab 1 of 3'), findsOneWidget);
-    expect(find.bySemanticsLabel('Settings, tab 3 of 3'), findsOneWidget);
+    expect(find.bySemanticsLabel('Map, tab 1 of 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('Settings, tab 4 of 4'), findsOneWidget);
     await expectTargets(t);
   });
 

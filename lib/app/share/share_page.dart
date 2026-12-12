@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
+import '../map/peak_filter.dart';
+import '../map/peak_filter_dropdown.dart';
 import '../map/status_colors.dart' show Status;
 import '../map/status_filter_chips.dart';
 import 'share_card.dart';
@@ -17,6 +19,8 @@ class ShareView extends StatelessWidget {
     this.onToggle = _noToggle,
     this.error,
     this.busy = false,
+    this.peakFilter,
+    this.onPeakFilter,
   });
 
   /// Key of the `RepaintBoundary` around the card. `captureCard` reads it.
@@ -43,6 +47,10 @@ class ShareView extends StatelessWidget {
   /// True while the image is made and the share sheet opens.
   final bool busy;
 
+  /// Mountains on the card (T-039). The flow starts it at Climbed. Null: no dropdown.
+  final PeakFilter? peakFilter;
+  final ValueChanged<PeakFilter>? onPeakFilter;
+
   @override
   Widget build(BuildContext context) {
     final ready = card != null && error == null;
@@ -61,6 +69,7 @@ class ShareView extends StatelessWidget {
             offset: const Offset(-Gap.x2, 0),
             child: StatusFilterChips(shown: shown, onToggle: onToggle, solid: true),
           ),
+          if (peakFilter != null && onPeakFilter != null) PeakFilterField(value: peakFilter!, onSelect: onPeakFilter!),
           const SizedBox(height: Gap.x2),
           AspectRatio(
             aspectRatio: ShareCard.size.aspectRatio,

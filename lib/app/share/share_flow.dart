@@ -9,6 +9,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/data.dart';
 import '../app_scope.dart';
+import '../map/peak_filter.dart';
+import '../map/peak_layer.dart';
 import '../map/status_colors.dart';
 import '../safe_error.dart';
 import 'share_card.dart';
@@ -60,6 +62,9 @@ class _SharePageState extends State<SharePage> {
   StatsText? _text;
   /// Share filter (T-027): starts at Been + Lived on each open; separate from the map filter.
   Set<Status> _shown = const {Status.been, Status.lived};
+  /// Pins on the card (T-039): starts as Climbed (not the map choice); a pick changes the card only.
+  List<MapPeak> _allPeaks = const [], _pins = const [];
+  PeakFilter _peakFilter = PeakFilter.climbed;
   String? _error;
   bool _busy = false, _loading = false;
 
@@ -81,8 +86,19 @@ class _SharePageState extends State<SharePage> {
       final stats = await s.repo
           .watchStats(includeTerritories: await s.settings.includeTerritories)
           .first;
+      // Soft: no pins is better than no card.
+      var peaks = const <MapPeak>[];
+      const filter = PeakFilter.climbed;
+      try {
+        peaks = await loadMapPeaks(s.peaks);
+      } catch (e) {
+        debugPrint('Share card peaks not loaded: ${safeError(e)}');
+      }
       if (!mounted) return;
       setState(() {
+        _allPeaks = peaks;
+        _peakFilter = filter;
+        _pins = peaksFor(peaks, filter);
         _shapes = shapes;
         // Loaded once at boot (bootstrap): dots for countries with no shape, for example Malta.
         _centers = s.centers;
@@ -118,6 +134,11 @@ class _SharePageState extends State<SharePage> {
     _shown = next;
   });
 
+  void _setPeakFilter(PeakFilter f) => setState(() {
+    _peakFilter = f;
+    _pins = peaksFor(_allPeaks, f);
+  });
+
   @override
   Widget build(BuildContext context) => ShareView(
     captureKey: _key,
@@ -129,7 +150,10 @@ class _SharePageState extends State<SharePage> {
             statuses: filterMarks(_statuses, _shown),
             text: _text!,
             shown: _shown,
+            peaks: _pins,
           ),
+    peakFilter: _peakFilter,
+    onPeakFilter: _setPeakFilter,
     shown: _shown,
     onToggle: _toggle,
     error: _error,

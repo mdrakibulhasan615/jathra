@@ -17,6 +17,7 @@ PhotoAdder makePhotoAdder({
   required PhotoStore store,
   required Future<Uint8List?> Function() pick,
   PhotoPrepare prepare = preparePhoto,
+  String? climbId,
 }) =>
     (placeId) async {
       final src = await pick();
@@ -26,6 +27,6 @@ PhotoAdder makePhotoAdder({
       if (here.length >= limits.perPlace) throw PhotoLimitReached(PhotoLimitKind.place, limits.perPlace);
       // Decode/encode off the UI isolate; [prepare] must be a top-level or static function.
       final b = await compute(_prep, (prepare, limits.maxBytes, src));
-      await store.add(placeId, full: b.full, thumb: b.thumb, width: b.width, height: b.height);
+      await store.add(placeId, full: b.full, thumb: b.thumb, width: b.width, height: b.height, climbId: climbId);
       return true;
     };

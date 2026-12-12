@@ -17,6 +17,8 @@
 //    Future<String> signInGoogle();
 //    Future<void> signOut();
 //  }
+//  T-034 adds (remote_store.dart): RemoteClimb / RemoteWish (see t034_climbs_sync_test.dart header) and
+//    upsertClimbs, pullClimbsSince, upsertWishlist, pullWishlistSince on RemoteStore.
 //  Real implementations (supabase_flutter, google_sign_in) live in lib/sync; tests never import them.
 import 'dart:async';
 
@@ -92,7 +94,77 @@ class FakeRemote implements RemoteStore {
       ..sort((a, b) => a.serverUpdatedAt!.compareTo(b.serverUpdatedAt!));
     return out.take(limit).toList();
   }
+
+  // T-034: public.climbs (key id) and public.peak_wishlist (key peakId), same server rule as places.
+  final climbs = <String, RemoteClimb>{};
+  final wishes = <String, RemoteWish>{};
+  int upsertedClimbs = 0;
+  int upsertedWishes = 0;
+
+  void seedClimb(RemoteClimb c, {DateTime? serverAt}) => climbs[c.id] = withServerClimb(c, serverAt ?? _tick());
+  void seedWish(RemoteWish w, {DateTime? serverAt}) => wishes[w.peakId] = withServerWish(w, serverAt ?? _tick());
+
+  @override
+  Future<void> upsertClimbs(List<RemoteClimb> incoming) async {
+    if (offline) throw const FakeOffline();
+    upsertedClimbs += incoming.length;
+    for (final c in incoming) {
+      final old = climbs[c.id];
+      if (old != null && !c.updatedAt.isAfter(old.updatedAt)) continue;
+      climbs[c.id] = withServerClimb(c, _tick());
+    }
+  }
+
+  @override
+  Future<List<RemoteClimb>> pullClimbsSince(DateTime? since, {int limit = 500}) async {
+    if (offline) throw const FakeOffline();
+    final out = climbs.values.where((r) => since == null || r.serverUpdatedAt!.isAfter(since)).toList()
+      ..sort((a, b) => a.serverUpdatedAt!.compareTo(b.serverUpdatedAt!));
+    return out.take(limit).toList();
+  }
+
+  @override
+  Future<void> upsertWishlist(List<RemoteWish> incoming) async {
+    if (offline) throw const FakeOffline();
+    upsertedWishes += incoming.length;
+    for (final w in incoming) {
+      final old = wishes[w.peakId];
+      if (old != null && !w.updatedAt.isAfter(old.updatedAt)) continue;
+      wishes[w.peakId] = withServerWish(w, _tick());
+    }
+  }
+
+  @override
+  Future<List<RemoteWish>> pullWishlistSince(DateTime? since, {int limit = 500}) async {
+    if (offline) throw const FakeOffline();
+    final out = wishes.values.where((r) => since == null || r.serverUpdatedAt!.isAfter(since)).toList()
+      ..sort((a, b) => a.serverUpdatedAt!.compareTo(b.serverUpdatedAt!));
+    return out.take(limit).toList();
+  }
 }
+
+RemoteClimb withServerClimb(RemoteClimb c, DateTime? server) => RemoteClimb(
+      id: c.id,
+      peakId: c.peakId,
+      year: c.year,
+      month: c.month,
+      day: c.day,
+      route: c.route,
+      partners: c.partners,
+      notes: c.notes,
+      createdAt: c.createdAt,
+      updatedAt: c.updatedAt,
+      deletedAt: c.deletedAt,
+      serverUpdatedAt: server,
+    );
+
+RemoteWish withServerWish(RemoteWish w, DateTime? server) => RemoteWish(
+      peakId: w.peakId,
+      createdAt: w.createdAt,
+      updatedAt: w.updatedAt,
+      deletedAt: w.deletedAt,
+      serverUpdatedAt: server,
+    );
 
 /// Compile check of the [AuthService] shape. Holds no real accounts.
 class FakeAuth implements AuthService {

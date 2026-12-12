@@ -5,6 +5,9 @@ import '../../design/design.dart';
 import '../shell.dart' show Shell;
 import 'map_session.dart' show MapLook;
 import 'status_colors.dart' show Status;
+import 'peak_filter.dart';
+import 'peak_filter_dropdown.dart';
+import 'peak_filter_morph.dart';
 import 'status_filter_chips.dart';
 
 /// Map tab view (T-023, SPEC §7). No logic: the caller wires every callback.
@@ -27,6 +30,9 @@ class MapTabView extends StatelessWidget {
     this.error,
     this.note,
     this.banner,
+    this.peakFilter,
+    this.onPeakFilter,
+    this.peakCard,
   });
 
   final Widget mapSlot;
@@ -57,6 +63,13 @@ class MapTabView extends StatelessWidget {
   /// Back-up banner slot (T-021).
   final Widget? banner;
 
+  /// Mountains button and its dropdown (T-039). Null [peakFilter]: no button (no peaks on this look).
+  final ValueListenable<PeakFilter>? peakFilter;
+  final ValueChanged<PeakFilter>? onPeakFilter;
+
+  /// Peak preview card (PeakPreviewCard), shown above the bottom pill; the control column makes room.
+  final Widget? peakCard;
+
   /// Attribution strip above the pill: kept clear for the map logo and credits.
   static const attributionStrip = Gap.x6;
 
@@ -77,7 +90,9 @@ class MapTabView extends StatelessWidget {
       MediaQuery.paddingOf(context).bottom + Gap.x4 + BottomPill.heightOf(context) + attributionStrip + Gap.x4;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _MenuHost(builder: _build);
+
+  Widget _build(BuildContext context, _MenuHandle host) {
     final pad = MediaQuery.paddingOf(context);
     final banners = [
       if (error != null) _MessageBanner(error!),
@@ -85,6 +100,7 @@ class MapTabView extends StatelessWidget {
       ?banner,
     ];
     return Stack(
+      key: host.stackKey,
       fit: StackFit.expand,
       children: [
         RepaintBoundary(child: mapSlot),
@@ -115,7 +131,10 @@ class MapTabView extends StatelessWidget {
               pad.right + Gap.edge,
               controlsBottom(context),
             ),
-            child: Row(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
@@ -154,6 +173,22 @@ class MapTabView extends StatelessWidget {
                       RoundMapButton(icon: Ph.magnifyingGlass, label: 'Search countries', onTap: onSearch),
                       const SizedBox(height: Gap.x3),
                     ],
+                    if (peakFilter != null) ...[
+                      // While the blob shows, it replaces the button (same size, so the column holds still).
+                      KeyedSubtree(
+                        key: host.buttonKey,
+                        child: AnimatedBuilder(
+                          animation: host.anim,
+                          builder: (_, _) => host.anim.isDismissed
+                              ? ValueListenableBuilder<PeakFilter>(
+                                  valueListenable: peakFilter!,
+                                  builder: (_, v, _) => PeakFilterButton(value: v, open: false, onTap: host.toggle),
+                                )
+                              : const SizedBox.square(dimension: RoundMapButton.size),
+                        ),
+                      ),
+                      const SizedBox(height: Gap.x3),
+                    ],
                     ValueListenableBuilder<MapLook>(
                       valueListenable: look,
                       builder: (_, l, _) => RoundMapButton(
@@ -171,11 +206,91 @@ class MapTabView extends StatelessWidget {
                 ),
               ],
             ),
+                ),
+                if (peakCard != null) ...[const SizedBox(height: Gap.x3), peakCard!],
+              ],
+            ),
           ),
         ),
+        if (peakFilter != null && MapChrome.visibleOf(context))
+          Positioned.fill(
+            child: ValueListenableBuilder<PeakFilter>(
+              valueListenable: peakFilter!,
+              builder: (_, v, _) => PeakFilterMorph(
+                anim: host.anim,
+                from: host.from,
+                bounds: host.bounds,
+                bottomInset: controlsBottom(context),
+                value: v,
+                icon: Ph.mountains,
+                active: v != PeakFilter.none,
+                onClose: host.toggle,
+                onSelect: (f) {
+                  host.toggle();
+                  onPeakFilter?.call(f);
+                },
+              ),
+            ),
+          ),
       ],
     );
   }
+}
+
+/// What the Mountains menu needs from its host: the button key, the morph animation, the measured rects.
+class _MenuHandle {
+  _MenuHandle(this.buttonKey, this.stackKey, this.anim, this.toggle, this.fromOf, this.boundsOf);
+  final GlobalKey buttonKey, stackKey;
+  final Animation<double> anim;
+  final VoidCallback toggle;
+  final Rect Function() fromOf;
+  final Size Function() boundsOf;
+  Rect get from => fromOf();
+  Size get bounds => boundsOf();
+}
+
+/// Owns the morph animation of the Mountains menu (~260 ms, reversible) and measures the button.
+/// The button rect is read in the overlay stack's own coordinates, so no ancestor offset can shift the panel.
+class _MenuHost extends StatefulWidget {
+  const _MenuHost({required this.builder});
+  final Widget Function(BuildContext, _MenuHandle) builder;
+
+  @override
+  State<_MenuHost> createState() => _MenuHostState();
+}
+
+class _MenuHostState extends State<_MenuHost> with SingleTickerProviderStateMixin {
+  final _button = GlobalKey(), _stack = GlobalKey();
+  late final _c = AnimationController(vsync: this);
+  late final _handle = _MenuHandle(_button, _stack, _c, _toggle, () => _from, () => _bounds);
+  Rect _from = Rect.zero;
+  Size _bounds = Size.zero;
+
+  void _toggle() {
+    if (_c.status == AnimationStatus.forward || _c.status == AnimationStatus.completed) {
+      _c.reverse();
+      return;
+    }
+    final stack = _stack.currentContext?.findRenderObject();
+    final button = _button.currentContext?.findRenderObject();
+    if (stack is! RenderBox || button is! RenderBox || !stack.hasSize || !button.hasSize) return;
+    // setState: the morph gets the new rects with the next build.
+    setState(() {
+      _from = stack.globalToLocal(button.localToGlobal(Offset.zero)) & button.size;
+      _bounds = stack.size;
+    });
+    _c.duration = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 320);
+    _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _handle);
 }
 
 /// Map credit text: one line, no tap, fixed size so it fits the 24 dp strip.

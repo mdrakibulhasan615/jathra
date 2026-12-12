@@ -18,12 +18,13 @@ void main() {
       home: Shell(
         mapTab: const SizedBox.expand(),
         // Stands in for a Stats tab update: it repaints the shell page.
+        mountainsTab: const SizedBox(),
         statsTab: ValueListenableBuilder<int>(
           valueListenable: tick,
           builder: (_, v, _) => ColoredBox(color: Color(0x01000000 * (v % 2))),
         ),
         settingsTab: const SizedBox(),
-        initialIndex: 1,
+        initialIndex: 2,
       ),
     ));
     final glass = find.descendant(of: find.byType(BottomPill), matching: find.byType(Glass));

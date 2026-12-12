@@ -31,6 +31,54 @@ class RemotePlace {
   final DateTime? serverUpdatedAt;
 }
 
+/// One server row of `public.climbs` (the session user).
+class RemoteClimb {
+  const RemoteClimb({
+    required this.id,
+    required this.peakId,
+    required this.year,
+    this.month,
+    this.day,
+    this.route,
+    this.partners,
+    this.notes,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    this.serverUpdatedAt,
+  });
+
+  final String id;
+  final String peakId;
+  final int year;
+  final int? month;
+  final int? day;
+  final String? route;
+  final String? partners;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final DateTime? serverUpdatedAt;
+}
+
+/// One server row of `public.peak_wishlist` (the session user).
+class RemoteWish {
+  const RemoteWish({
+    required this.peakId,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    this.serverUpdatedAt,
+  });
+
+  final String peakId;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final DateTime? serverUpdatedAt;
+}
+
 /// The server table, scoped to the signed-in user (RLS).
 abstract interface class RemoteStore {
   /// Upsert on (user_id, id). The server drops a row that is not newer.
@@ -38,6 +86,14 @@ abstract interface class RemoteStore {
 
   /// Rows with server_updated_at > [since] (all if null), oldest first, at most [limit].
   Future<List<RemotePlace>> pullSince(DateTime? since, {int limit = 500});
+
+  /// Climbs: upsert on (user_id, id); pull like [pullSince].
+  Future<void> upsertClimbs(List<RemoteClimb> rows);
+  Future<List<RemoteClimb>> pullClimbsSince(DateTime? since, {int limit = 500});
+
+  /// Peak wishlist: upsert on (user_id, peak_id); pull like [pullSince].
+  Future<void> upsertWishlist(List<RemoteWish> rows);
+  Future<List<RemoteWish>> pullWishlistSince(DateTime? since, {int limit = 500});
 }
 
 /// The remote store could not reach the server. Sync tries again later.

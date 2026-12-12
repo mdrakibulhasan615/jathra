@@ -62,6 +62,7 @@ Future<void> _shot(WidgetTester t, String name, {int tab = 0, double scale = 1})
               onZoomOut: () {},
               note: ValueNotifier<String?>('Map data is still loading.'),
             ),
+            mountainsTab: const SizedBox(),
             statsTab: AppScaffold(
               title: 'Stats',
               background: Colors.transparent,
@@ -91,5 +92,5 @@ void main() {
   setUpAll(loadAppFont);
   testWidgets('shots: map tab', (t) => _shot(t, 'map'), skip: !_shots);
   testWidgets('shots: map tab 200%', (t) => _shot(t, 'map_200', scale: 2), skip: !_shots);
-  testWidgets('shots: stats over dimmed map', (t) => _shot(t, 'stats', tab: 1), skip: !_shots);
+  testWidgets('shots: stats over dimmed map', (t) => _shot(t, 'stats', tab: 2), skip: !_shots);
 }

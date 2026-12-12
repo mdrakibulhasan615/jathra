@@ -218,7 +218,19 @@ class _PhotoGalleryState extends State<PhotoGallery> with TickerProviderStateMix
           // Collapsed deck: cut by the box (bottom half and sides hidden).
           child: ClipRRect(
             borderRadius: BorderRadius.circular(Corners.card),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, panelBody]),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              header,
+              if (widget.store != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Gap.x4, 0, Gap.x4, Gap.x2),
+                  child: Row(children: [
+                    ExcludeSemantics(child: Icon(Ph.lock, size: IconSize.scaled(context, IconSize.sm, max: 1.3), color: Palette.ink2)),
+                    const SizedBox(width: Gap.x2),
+                    Text('Private by default', style: TextStyles.bodySm.copyWith(color: Palette.ink2)),
+                  ]),
+                ),
+              panelBody,
+            ]),
           ),
         ),
         if (_message != null && !_loadFailed) ...[

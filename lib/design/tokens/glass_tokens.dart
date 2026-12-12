@@ -205,10 +205,19 @@ abstract final class Ph {
   static const googleLogo = IconData(0xe292, fontFamily: _f);
   static const signOut = IconData(0xe42a, fontFamily: _f);
   static const userCircle = IconData(0xe4c4, fontFamily: _f);
-  static const cloudCheck = IconData(0xe1b0, fontFamily: _f);
+  static const lock = IconData(0xe2fa, fontFamily: _f); // T-037 (codepoint from Phosphor css, not yet seen on device)
+  static const cloudCheck =IconData(0xe1b0, fontFamily: _f);
   static const cloudSlash = IconData(0xe1b6, fontFamily: _f);
   static const cloudWarning = IconData(0xea98, fontFamily: _f);
   static const arrowsClockwise = IconData(0xe094, fontFamily: _f);
   static const eye = IconData(0xe220, fontFamily: _f);
   static const eyeSlash = IconData(0xe224, fontFamily: _f);
+  // T-035 Mountains.
+  static const funnelSimple = IconData(0xe268, fontFamily: _f);
+  // T-036 Mountain page.
+  static const dotsThree = IconData(0xe1fe, fontFamily: _f);
+  static const flag = IconData(0xe244, fontFamily: _f);
+  static const trophy = IconData(0xe67e, fontFamily: _f);
+  static const caretDown = IconData(0xe136, fontFamily: _f);
+  static const pencilSimple = IconData(0xe3b4, fontFamily: _f);
 }

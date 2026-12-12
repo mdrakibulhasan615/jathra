@@ -13,6 +13,7 @@ import 'settings/settings_service.dart';
 
 const countriesAsset = 'assets/geo/countries.v1.json';
 const centersAsset = 'assets/geo/country_centers.v1.json';
+const peaksAsset = 'assets/geo/peaks.v1.json';
 
 /// Services the app screens use. Made once by [bootstrap].
 class AppServices {
@@ -25,12 +26,16 @@ class AppServices {
     this.centers = const {},
     this.account,
     this.photos,
-  });
+    PeaksRepository? peaks,
+  }) : peaks = peaks ?? DriftPeaksRepository(db);
 
   final AppDb db;
   final PlacesRepository repo;
   final GuestService guest;
   final SettingsService settings;
+
+  /// Peaks, ranks, climbs, wishlist and challenges (M2).
+  final PeaksRepository peaks;
 
   /// iso3 -> display name, from the countries table. The keys are the only valid tap codes.
   final Map<String, String> countryNames;
@@ -65,6 +70,7 @@ Future<AppServices> bootstrap({
   AppDb Function() openDb = AppDb.device,
   Future<String> Function()? loadCountriesJson,
   Future<String> Function()? loadCentersJson,
+  Future<String> Function()? loadPeaksJson,
   Future<SyncController?> Function(AppDb db, PlacesRepository repo) account = startAccount,
 }) async {
   final db = openDb();
@@ -84,6 +90,15 @@ Future<AppServices> bootstrap({
       );
     } catch (e) {
       debugPrint('Country centers not loaded: ${safeError(e)}');
+    }
+    // Soft load: peaks are only M2 content; a bad asset must not block the app. Reloads only on a higher version.
+    try {
+      await PeaksRef.load(
+        db,
+        assetJson: await (loadPeaksJson ?? () => rootBundle.loadString(peaksAsset))(),
+      );
+    } catch (e) {
+      debugPrint('Peaks not loaded: ${safeError(e)}');
     }
     final repo = DriftPlacesRepository(db);
     final acct = await account(db, repo);

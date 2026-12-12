@@ -19,8 +19,9 @@ const _shots = bool.fromEnvironment('SHOTS');
 final _key = GlobalKey();
 
 Widget _settings() => Shell(
-  initialIndex: 2,
+  initialIndex: 3,
   mapTab: const ColoredBox(color: Color(0xFF1B2733)),
+  mountainsTab: const SizedBox(),
   statsTab: StatsTabView(countries: '12 of 197', percent: '6.1%', continents: '3 of 6', includeTerritories: false, onShare: () {}),
   settingsTab: SettingsTabView(includeTerritories: true, onIncludeTerritories: (_) {}, onBulkAdd: () {}, onCredits: () {}, onDeleteAll: () {}),
 );

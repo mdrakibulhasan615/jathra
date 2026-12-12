@@ -122,8 +122,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     _notify();
   }
 
-  /// Unsynced place rows (the sign-out warning).
-  Future<int> unsyncedCount() async => (await repo.dirtyRows()).length;
+  /// Rows the sign-out clear would lose (the sign-out warning).
+  Future<int> unsyncedCount() => sync.unsyncedCount();
 
   /// Signs out. With [clear], the rows of this account leave the phone (rows of another account stay).
   Future<void> signOut({bool clear = true}) async {

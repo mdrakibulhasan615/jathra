@@ -1,4 +1,4 @@
-// T-011 real backend: Supabase (auth + place_statuses) and native Google sign-in.
+// T-011 real backend: Supabase (auth + place_statuses, T-034 climbs + peak_wishlist) and native Google sign-in.
 // Not exported from sync.dart: tests use fakes. Log only with safeError; never the email or a server message.
 import 'dart:async';
 import 'dart:convert';
@@ -101,6 +101,85 @@ class SupabaseRemoteStore implements RemoteStore, UserBound {
         final rows = await q.order('server_updated_at', ascending: true).limit(limit);
         return [for (final r in rows) _parse(r)];
       });
+
+  /// Upsert in chunks of 500, each with the checked uid.
+  Future<void> _upsert<R>(String table, List<R> rows, String onConflict, Map<String, Object?> Function(R) toJson) =>
+      _call(() async {
+        for (var i = 0; i < rows.length; i += 500) {
+          final uid = _uid; // checked before each request
+          await _client
+              .from(table)
+              .upsert([for (final r in rows.skip(i).take(500)) {'user_id': uid, ...toJson(r)}], onConflict: onConflict);
+        }
+      });
+
+  Future<List<R>> _pullTable<R>(String table, String cols, DateTime? since, int limit, R Function(Map<String, dynamic>) parse) =>
+      _call(() async {
+        var q = _client.from(table).select(cols).eq('user_id', _uid);
+        if (since != null) q = q.gt('server_updated_at', since.toUtc().toIso8601String());
+        final rows = await q.order('server_updated_at', ascending: true).limit(limit);
+        return [for (final r in rows) parse(r)];
+      });
+
+  static String? _iso(DateTime? t) => t?.toUtc().toIso8601String();
+
+  @override
+  Future<void> upsertClimbs(List<RemoteClimb> rows) => _upsert('climbs', rows, 'user_id,id', (r) => {
+        'id': r.id,
+        'peak_id': r.peakId,
+        'year': r.year,
+        'month': r.month,
+        'day': r.day,
+        'route': r.route,
+        'partners': r.partners,
+        'notes': r.notes,
+        'created_at': _iso(r.createdAt),
+        'updated_at': _iso(r.updatedAt),
+        'deleted_at': _iso(r.deletedAt),
+      });
+
+  @override
+  Future<List<RemoteClimb>> pullClimbsSince(DateTime? since, {int limit = 500}) => _pullTable(
+      'climbs',
+      'id,peak_id,year,month,day,route,partners,notes,created_at,updated_at,deleted_at,server_updated_at',
+      since,
+      limit,
+      (r) => RemoteClimb(
+            id: r['id'] as String,
+            peakId: r['peak_id'] as String,
+            year: r['year'] as int,
+            month: r['month'] as int?,
+            day: r['day'] as int?,
+            route: r['route'] as String?,
+            partners: r['partners'] as String?,
+            notes: r['notes'] as String?,
+            createdAt: _t(r['created_at'])!,
+            updatedAt: _t(r['updated_at'])!,
+            deletedAt: _t(r['deleted_at']),
+            serverUpdatedAt: _t(r['server_updated_at']),
+          ));
+
+  @override
+  Future<void> upsertWishlist(List<RemoteWish> rows) => _upsert('peak_wishlist', rows, 'user_id,peak_id', (r) => {
+        'peak_id': r.peakId,
+        'created_at': _iso(r.createdAt),
+        'updated_at': _iso(r.updatedAt),
+        'deleted_at': _iso(r.deletedAt),
+      });
+
+  @override
+  Future<List<RemoteWish>> pullWishlistSince(DateTime? since, {int limit = 500}) => _pullTable(
+      'peak_wishlist',
+      'peak_id,created_at,updated_at,deleted_at,server_updated_at',
+      since,
+      limit,
+      (r) => RemoteWish(
+            peakId: r['peak_id'] as String,
+            createdAt: _t(r['created_at'])!,
+            updatedAt: _t(r['updated_at'])!,
+            deletedAt: _t(r['deleted_at']),
+            serverUpdatedAt: _t(r['server_updated_at']),
+          ));
 
   static DateTime? _t(Object? v) => v == null ? null : DateTime.parse(v as String).toUtc();
 

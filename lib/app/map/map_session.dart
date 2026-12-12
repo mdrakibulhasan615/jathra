@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/place_status.dart';
 import 'map_probe.dart';
+import 'peak_filter.dart';
+import 'peak_layer.dart';
 import 'status_colors.dart';
 
 /// The three map looks (T-024). Stored by name in settings (`map_look`).
@@ -33,7 +35,11 @@ class MapSession extends ChangeNotifier {
   final MapProbe Function()? _greenFactory;
   final Set<String> _known;
   final _taps = StreamController<String>.broadcast();
-  final _subs = <MapProbe, StreamSubscription<String>>{};
+  final _subs = <MapProbe, List<StreamSubscription<String>>>{};
+  final _peakTaps = StreamController<String>.broadcast();
+  final _peakFilter = ValueNotifier(PeakFilter.all);
+  List<MapPeak> _peaks = const [];
+  String _peaksJson = '{"type":"FeatureCollection","features":[]}';
   final _look = ValueNotifier<MapLook>(MapLook.flat);
   final _error = ValueNotifier<String?>(null);
   final _shown = ValueNotifier<Set<Status>>(const {Status.been, Status.lived, Status.wishlist});
@@ -50,6 +56,12 @@ class MapSession extends ChangeNotifier {
   /// Statuses the map shows (T-027). All three at each start; not stored.
   ValueListenable<Set<Status>> get shown => _shown;
 
+  /// Which peak pins show (T-039). Starts as [PeakFilter.all]; the caller sets the saved choice.
+  ValueListenable<PeakFilter> get peakFilter => _peakFilter;
+
+  /// Id of a tapped peak pin on the active map.
+  Stream<String> get onPeakTap => _peakTaps.stream;
+
   /// Error text of the probe that shows.
   ValueListenable<String?> get error => _error;
 
@@ -64,12 +76,18 @@ class MapSession extends ChangeNotifier {
 
   MapProbe _attach(MapProbe p) {
     p.error.addListener(_forwardError);
-    _subs[p] = p.onCountryTap.listen((iso3) {
-      if (identical(p, active) && _known.contains(iso3) && !_taps.isClosed) {
-        _taps.add(iso3);
-      }
-    });
+    _subs[p] = [
+      p.onCountryTap.listen((iso3) {
+        if (identical(p, active) && _known.contains(iso3) && !_taps.isClosed) {
+          _taps.add(iso3);
+        }
+      }),
+      p.onPeakTap.listen((id) {
+        if (identical(p, active) && !_peakTaps.isClosed) _peakTaps.add(id);
+      }),
+    ];
     p.setStatuses(_marks);
+    p.setPeaks(_peaksJson);
     return p;
   }
 
@@ -102,7 +120,9 @@ class MapSession extends ChangeNotifier {
     if (g == null) return;
     globeProbe = null;
     g.error.removeListener(_forwardError);
-    unawaited(_subs.remove(g)?.cancel());
+    for (final sub in _subs.remove(g) ?? const <StreamSubscription<String>>[]) {
+      unawaited(sub.cancel());
+    }
     g.dispose();
   }
 
@@ -139,6 +159,28 @@ class MapSession extends ChangeNotifier {
     }
   }
 
+  /// Sets the saved or chosen filter and redraws the pins. Same value: no work.
+  void setPeakFilter(PeakFilter f) {
+    if (_disposed || f == _peakFilter.value) return;
+    _peakFilter.value = f;
+    _pushPeaks();
+  }
+
+  /// All peaks with their state. The pins that show depend on [peakFilter].
+  void setPeaks(List<MapPeak> peaks) {
+    if (_disposed) return;
+    _peaks = peaks;
+    _pushPeaks();
+  }
+
+  /// One GeoJSON build per change, sent to the flat and green probes (the globe has no pins).
+  void _pushPeaks() {
+    _peaksJson = peakGeoJson(peaksFor(_peaks, _peakFilter.value));
+    for (final p in [flat, ?greenProbe]) {
+      p.setPeaks(_peaksJson);
+    }
+  }
+
   void focus(double lon, double lat, double zoom) {
     if (!_disposed) active.focus(lon, lat, zoom);
   }
@@ -150,14 +192,18 @@ class MapSession extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    for (final s in _subs.values) {
-      s.cancel();
+    for (final subs in _subs.values) {
+      for (final s in subs) {
+        s.cancel();
+      }
     }
     for (final p in [flat, ?globeProbe, ?greenProbe]) {
       p.error.removeListener(_forwardError);
       p.dispose();
     }
     _taps.close();
+    _peakTaps.close();
+    _peakFilter.dispose();
     _look.dispose();
     _shown.dispose();
     _error.dispose();

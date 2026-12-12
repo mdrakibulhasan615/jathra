@@ -10,6 +10,8 @@ Map<String, Object?> buildExport({
   required Map<String, Object?> settings,
   String? email,
   List<Photo>? photos,
+  List<Climb>? climbs,
+  List<WishlistEntry>? wishlist,
 }) => {
   'schema_version': 1,
   'exported_at': exportedAt.toUtc().toIso8601String(),
@@ -37,6 +39,31 @@ Map<String, Object?> buildExport({
           'country_id': m.countryId,
           'status': m.status.name,
           'updated_at': m.updatedAt.toUtc().toIso8601String(),
+        },
+  ],
+  'climbs': [
+    for (final c in climbs ?? const <Climb>[])
+      if (c.deletedAt == null)
+        {
+          'id': c.id,
+          'peak_id': c.peakId,
+          'year': c.year,
+          'month': c.month,
+          'day': c.day,
+          'route': c.route,
+          'partners': c.partners,
+          'notes': c.notes,
+          'created_at': c.createdAt.toUtc().toIso8601String(),
+          'updated_at': c.updatedAt.toUtc().toIso8601String(),
+        },
+  ],
+  'peak_wishlist': [
+    for (final w in wishlist ?? const <WishlistEntry>[])
+      if (w.deletedAt == null)
+        {
+          'peak_id': w.peakId,
+          'created_at': w.createdAt.toUtc().toIso8601String(),
+          'updated_at': w.updatedAt.toUtc().toIso8601String(),
         },
   ],
   'settings': settings,

@@ -109,6 +109,8 @@ class _SettingsTabState extends State<SettingsTab> {
         },
         email: signedIn ? s.account!.email : null,
         photos: signedIn ? await s.photos?.listAll() : null,
+        climbs: await s.db.select(s.db.climbs).get(),
+        wishlist: await s.db.select(s.db.wishlist).get(),
       );
       final day = now.toIso8601String().substring(0, 10);
       await SharePlus.instance.share(ShareParams(files: [

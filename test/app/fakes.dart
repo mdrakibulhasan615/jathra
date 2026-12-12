@@ -1,11 +1,13 @@
 // Shared test fakes: a map probe and a places repository.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:summit_tracker/data/data.dart';
 import 'package:summit_tracker/app/map/map_probe.dart';
+import 'package:summit_tracker/app/map/peak_layer.dart' show MapPeak;
 import 'package:summit_tracker/app/map/status_colors.dart';
 import 'package:summit_tracker/photos/photo_store.dart';
 
@@ -29,6 +31,22 @@ class FakeProbe extends MapProbe {
   void zoomBy(double delta) => zooms.add(delta);
   @override
   Stream<String> get onCountryTap => taps.stream;
+  final peakTaps = StreamController<String>.broadcast();
+  String? peaksJson;
+  int peakSets = 0;
+  @override
+  void setPeaks(String geojson) {
+    peaksJson = geojson;
+    peakSets++;
+  }
+
+  /// Ids of the pins last set (property `id` of each feature).
+  List<MapPeak> get peakIds => [
+    for (final f in (jsonDecode(peaksJson ?? '{"features":[]}') as Map)['features'] as List)
+      MapPeak(id: (f as Map)['properties']['id'] as String, name: '', height: 0, rank: 0, lat: 0, lon: 0),
+  ];
+  @override
+  Stream<String> get onPeakTap => peakTaps.stream;
   @override
   ValueListenable<String?> get error => err;
   @override
@@ -115,7 +133,7 @@ class FakePhotoStore implements PhotoStore {
   }
 
   @override
-  Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height}) async {
+  Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height, String? climbId}) async {
     calls.add('add $placeId ${full.length} ${thumb.length} ${width}x$height');
     if (failAdd != null) throw failAdd!;
     final p = make('p${photos.length + 1}', placeId: placeId);

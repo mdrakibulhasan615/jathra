@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/data.dart';
 import '../app_scope.dart';
+import '../mountains/mountains_tab_view.dart' show fmtInt;
 import '../safe_error.dart';
 import '../share/share_flow.dart';
 import 'stats_tab_view.dart';
@@ -23,10 +24,25 @@ class _StatsTabState extends State<StatsTab> {
   StatsText? _text;
   String? _error;
   bool _shareOpen = false;
+  SummitStats? _summit;
+  bool _shown = false;
+
+  /// Climbs have no stream: reload when the tab is shown (as the Mountains tab does) and on each country-stat emission.
+  Future<void> _loadSummits() async {
+    try {
+      final st = await AppScope.of(context).peaks.climbStats();
+      if (mounted) setState(() => _summit = st);
+    } catch (e) {
+      debugPrint('Stats summits: ${safeError(e)}');
+    }
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled && Visibility.of(context);
+    if (shown && !_shown) unawaited(_loadSummits());
+    _shown = shown;
     if (_switch != null) return;
     final s = AppScope.of(context);
     _switch = s.settings.watchIncludeTerritories().listen((v) {
@@ -37,6 +53,7 @@ class _StatsTabState extends State<StatsTab> {
           _territories = v;
           _text = StatsText.build(st);
           _error = null;
+          unawaited(_loadSummits());
         }),
         onError: _onError,
       );
@@ -71,6 +88,10 @@ class _StatsTabState extends State<StatsTab> {
     countries: _text?.countries,
     percent: _text?.percent,
     continents: _text?.continents,
+    summits: _summit == null ? null : fmtInt(_summit!.summits),
+    climbs: _summit == null ? null : fmtInt(_summit!.climbs),
+    highest: _summit?.highest == null ? null : '${fmtInt(_summit!.highest!.height)} m',
+    highestName: _summit?.highest?.name,
     includeTerritories: _territories,
     error: _error,
     onShare: () => unawaited(_share()),

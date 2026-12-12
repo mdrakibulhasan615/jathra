@@ -59,6 +59,27 @@ class CreditsSheetView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Gap.x6),
+          head('Mountain and terrain data'),
+          const Text('Mountain data: Wikidata (wikidata.org), CC0.', style: body),
+          const SizedBox(height: Gap.x2),
+          // Years = the Sentinel-2 scenes in assets/peaks3d/*.json (both 2020). Update when more peaks are baked.
+          const Text('Contains modified Copernicus Sentinel data 2020.', style: body),
+          const SizedBox(height: Gap.x2),
+          const Text('Everest camp and route positions are approximate. Do not use them to navigate.', style: body),
+          const SizedBox(height: Gap.x2),
+          const Text(
+            'Terrain: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and '
+            '© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; '
+            'all rights reserved.',
+            style: body,
+          ),
+          const SizedBox(height: Gap.x2),
+          const Text(
+            'The organisations in charge of the Copernicus programme by law or by delegation '
+            'do not incur any liability for any use of the Copernicus WorldDEM-30.',
+            style: body,
+          ),
+          const SizedBox(height: Gap.x6),
           head('Map info'),
           const Text('Flat map: MapLibre, own style. Works offline.', style: body),
           const SizedBox(height: Gap.x2),

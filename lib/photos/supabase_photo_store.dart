@@ -15,7 +15,7 @@ class SupabasePhotoStore implements PhotoStore {
   final SupabaseClient _client;
 
   static const _timeout = Duration(seconds: 30);
-  static const _cols = 'id,place_id,path,thumb_path,bytes,width,height,caption,created_at';
+  static const _cols = 'id,place_id,path,thumb_path,bytes,width,height,caption,created_at,climb_id';
   static const _jpeg = FileOptions(contentType: 'image/jpeg', upsert: false);
 
   StorageFileApi get _bucket => _client.storage.from('photos');
@@ -62,6 +62,7 @@ class SupabasePhotoStore implements PhotoStore {
         width: r['width'] as int,
         height: r['height'] as int,
         caption: r['caption'] as String?,
+        climbId: r['climb_id'] as String?,
         createdAt: DateTime.parse(r['created_at'] as String),
       );
 
@@ -94,7 +95,7 @@ class SupabasePhotoStore implements PhotoStore {
       });
 
   @override
-  Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height}) async {
+  Future<Photo> add(String placeId, {required Uint8List full, required Uint8List thumb, required int width, required int height, String? climbId}) async {
     final uid = _uid;
     final id = const Uuid().v4();
     final path = '$uid/$id.jpg', thumbPath = '$uid/${id}_t.jpg';
@@ -109,6 +110,7 @@ class SupabasePhotoStore implements PhotoStore {
           'thumb_bytes': thumb.length,
           'width': width,
           'height': height,
+          'climb_id': climbId,
         })
         .select(_cols)
         .single()));

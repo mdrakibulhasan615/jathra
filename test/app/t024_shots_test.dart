@@ -69,6 +69,7 @@ Future<void> _shot(WidgetTester t, String name, {GreenPrep? prep, MapLook look =
           onZoomIn: () {},
           onZoomOut: () {},
         ),
+        mountainsTab: const SizedBox(),
         statsTab: const SizedBox(),
         settingsTab: const SizedBox(),
       ),

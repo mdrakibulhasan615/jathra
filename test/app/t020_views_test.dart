@@ -85,7 +85,7 @@ void main() {
       expect(find.text('6%'), findsOneWidget);
       expect(find.textContaining('Territories: off'), findsOneWidget);
       await t.pumpWidget(app(const StatsTabView(includeTerritories: true)));
-      expect(find.text('–'), findsNWidgets(3));
+      expect(find.text('–'), findsNWidgets(6)); // 3 country cards + 3 summit cards (T-040)
       expect(find.bySemanticsLabel('Countries: not known yet'), findsOneWidget);
       expect(find.textContaining('Territories: on'), findsOneWidget);
     });

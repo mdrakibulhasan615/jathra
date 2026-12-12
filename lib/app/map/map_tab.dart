@@ -11,6 +11,7 @@ import '../account/sync_controller.dart';
 import '../app_scope.dart';
 import '../bootstrap.dart';
 import '../backup/backup_banner.dart';
+import '../mountains/mountain_page.dart';
 import '../safe_error.dart';
 import '../search/country_search.dart';
 import '../search/country_search_page.dart';
@@ -19,6 +20,9 @@ import 'country_sheet.dart';
 import 'map_session.dart';
 import 'map_style_sheet.dart';
 import 'map_tab_view.dart';
+import 'peak_filter.dart';
+import 'peak_layer.dart';
+import 'peak_preview_card.dart';
 
 /// Map tab: wires the session, the marks stream and the country sheet.
 class MapTab extends StatefulWidget {
@@ -34,7 +38,7 @@ class MapTab extends StatefulWidget {
 }
 
 class _MapTabState extends State<MapTab> {
-  StreamSubscription<Object?>? _marks, _taps;
+  StreamSubscription<Object?>? _marks, _taps, _peakTaps;
   bool _sheetOpen = false, _searchOpen = false;
 
   /// A map tap that closed the sheet also reaches the map (later, from native code): drop that tap (T-030).
@@ -49,12 +53,21 @@ class _MapTabState extends State<MapTab> {
   /// Sign-in state: a change hides or shows the back-up banner. Null: guest-only build.
   SyncController? _account;
 
+  /// Peaks by id for the preview card, and the pin that was tapped (card shows).
+  Map<String, MapPeak> _peakById = const {};
+  MapPeak? _selected;
+  bool _wasVisible = false, _openingPeak = false;
+
   /// Green tiles copy state for the map style sheet.
   final _prep = ValueNotifier(GreenPrep.idle);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Climbs and wishlist change on other tabs: reload the pins each time the map tab shows again.
+    final visible = MapChrome.visibleOf(context);
+    if (visible && !_wasVisible) unawaited(_loadPeaks());
+    _wasVisible = visible;
     if (_marks != null) return;
     _account = AppScope.of(context).account?..addListener(_onAccount);
     // The DB is the one shared state: each change repaints every probe (D17).
@@ -65,7 +78,15 @@ class _MapTabState extends State<MapTab> {
       },
       onError: (Object e) => debugPrint('Marks stream: ${safeError(e)}'),
     );
+    final settings = AppScope.of(context).settings;
+    unawaited(
+      settings.peakFilter.then(widget.session.setPeakFilter).catchError((Object e) {
+        debugPrint('Peak filter not loaded: ${safeError(e)}');
+      }),
+    );
+    _peakTaps = widget.session.onPeakTap.listen(_onPeakTap);
     _taps = widget.session.onTap.listen((iso3) {
+      if (_selected != null) setState(() => _selected = null);
       final quiet = _quietUntil;
       _quietUntil = null;
       if (quiet != null && DateTime.now().isBefore(quiet)) return;
@@ -78,8 +99,50 @@ class _MapTabState extends State<MapTab> {
     _account?.removeListener(_onAccount);
     _marks?.cancel();
     _taps?.cancel();
+    _peakTaps?.cancel();
     _prep.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadPeaks() async {
+    try {
+      final peaks = await loadMapPeaks(AppScope.of(context).peaks);
+      if (!mounted) return;
+      _peakById = {for (final p in peaks) p.id: p};
+      widget.session.setPeaks(peaks);
+      // The tapped peak may have changed (climbed): show its new state.
+      final sel = _selected;
+      if (sel != null) setState(() => _selected = _peakById[sel.id]);
+    } catch (e) {
+      debugPrint('Peaks not loaded: ${safeError(e)}');
+    }
+  }
+
+  void _onPeakTap(Object? id) {
+    final p = _peakById[id];
+    if (p != null) setState(() => _selected = p);
+  }
+
+  void _setPeakFilter(PeakFilter f) {
+    widget.session.setPeakFilter(f);
+    if (_selected != null) setState(() => _selected = null);
+    unawaited(
+      AppScope.of(context).settings.setPeakFilter(f).catchError((Object e) {
+        debugPrint('Peak filter not saved: ${safeError(e)}');
+      }),
+    );
+  }
+
+  Future<void> _openPeak(MapPeak p) async {
+    // A fast double tap must not push two pages.
+    if (_openingPeak) return;
+    _openingPeak = true;
+    try {
+      await Navigator.of(context).push(MountainPage.route(p.id, name: p.name));
+      if (mounted) unawaited(_loadPeaks());
+    } finally {
+      _openingPeak = false;
+    }
   }
 
   Future<void> _open(String iso3) async {
@@ -228,6 +291,16 @@ class _MapTabState extends State<MapTab> {
   @override
   Widget build(BuildContext context) {
     final session = widget.session;
+    return ListenableBuilder(
+      // The look decides if the pins and their button exist (none on the globe).
+      listenable: session,
+      builder: (context, _) => _view(context, session),
+    );
+  }
+
+  Widget _view(BuildContext context, MapSession session) {
+    final pins = session.look.value != MapLook.globe;
+    final sel = _selected;
     return MapTabView(
       // IndexedStack in MapLook order keeps flat and green alive under the shown one; the globe is freed on leave (T-014). The globe and
       // the green map are built only after their first open. probe.build() returns the same widget each time.
@@ -246,6 +319,19 @@ class _MapTabState extends State<MapTab> {
       shown: session.shown,
       onToggle: session.toggleStatus,
       onMapChoice: _chooseMap,
+      peakFilter: pins ? session.peakFilter : null,
+      onPeakFilter: _setPeakFilter,
+      peakCard: pins && sel != null
+          ? PeakPreviewCard(
+              key: ValueKey(sel.id),
+              name: sel.name,
+              height: sel.height,
+              rankLine: '#${sel.rank} in Jathra',
+              climbed: sel.climbed,
+              onOpen: () => unawaited(_openPeak(sel)),
+              onClose: () => setState(() => _selected = null),
+            )
+          : null,
       onZoomIn: () => session.zoomBy(1),
       onZoomOut: () => session.zoomBy(-1),
       onSearch: () => unawaited(_search()),

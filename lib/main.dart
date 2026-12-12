@@ -10,6 +10,7 @@ import 'app/bootstrap_error_view.dart';
 import 'app/map/green_tiles.dart';
 import 'app/map/map_session.dart';
 import 'app/map/map_tab.dart';
+import 'app/mountains/mountains_tab.dart';
 import 'app/quick_pick/quick_pick_screen.dart';
 import 'app/safe_error.dart';
 import 'app/settings/settings_tab.dart';
@@ -110,6 +111,7 @@ class _MainAppState extends State<MainApp> {
         quickPickDone: _quickPickDone,
         shell: (_) => Shell(
           mapTab: MapTab(session: _session!, prepareGreen: _prepareGreen),
+          mountainsTab: const MountainsTab(),
           statsTab: const StatsTab(),
           settingsTab: const SettingsTab(),
         ),

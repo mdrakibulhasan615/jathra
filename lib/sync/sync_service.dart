@@ -9,7 +9,7 @@ class OwnerMismatch implements Exception {
   const OwnerMismatch();
 }
 
-/// Offline-first sync of places (NFR-01). Area marks have no server table yet: they stay local.
+/// Offline-first sync of places, climbs and the peak wishlist (NFR-01). Area marks have no server table yet: they stay local.
 class SyncService {
   SyncService(this._repo, this._remote, this._db, {this.sessionUid});
 
@@ -30,6 +30,9 @@ class SyncService {
 
   /// Meta key: max server_updated_at pulled (ISO 8601, UTC).
   static const cursorKey = 'sync_cursor';
+  static const climbsCursorKey = 'sync_cursor_climbs';
+  static const wishlistCursorKey = 'sync_cursor_wishlist';
+  static const _cursorKeys = [cursorKey, climbsCursorKey, wishlistCursorKey];
 
   static const pageSize = 500;
 
@@ -53,7 +56,11 @@ class SyncService {
     if (_remote case final UserBound r) r.bindUser(userId);
     await _claim(userId);
     await _push(userId);
-    await _pull(userId);
+    await _pushClimbs(userId);
+    await _pushWishlist(userId);
+    await _pull(userId, cursorKey, _remote.pullSince, (r) => r.serverUpdatedAt, _apply);
+    await _pull(userId, climbsCursorKey, _remote.pullClimbsSince, (r) => r.serverUpdatedAt, _applyClimbs);
+    await _pull(userId, wishlistCursorKey, _remote.pullWishlistSince, (r) => r.serverUpdatedAt, _applyWishlist);
   }
 
   Future<void> _claim(String userId) => _db.transaction(() async {
@@ -62,8 +69,12 @@ class SyncService {
         if (owner != null) {
           final places = await (_db.select(_db.places)..limit(1)).get();
           final marks = await (_db.select(_db.areaMarks)..limit(1)).get();
-          if (places.isNotEmpty || marks.isNotEmpty) throw const OwnerMismatch();
-          await (_db.delete(_db.meta)..where((m) => m.key.equals(cursorKey))).go(); // the old account's cursor
+          final climbs = await (_db.select(_db.climbs)..limit(1)).get();
+          final wishes = await (_db.select(_db.wishlist)..limit(1)).get();
+          if (places.isNotEmpty || marks.isNotEmpty || climbs.isNotEmpty || wishes.isNotEmpty) {
+            throw const OwnerMismatch();
+          }
+          await (_db.delete(_db.meta)..where((m) => m.key.isIn(_cursorKeys))).go(); // the old account's cursors
         }
         await _set(ownerKey, userId);
       });
@@ -91,21 +102,73 @@ class SyncService {
     await _repo.markSynced([for (final p in dirty) p.id], upTo);
   }
 
-  Future<void> _pull(String userId) async {
-    final stored = DateTime.tryParse(await _get(cursorKey) ?? '');
+  Future<void> _pushClimbs(String userId) async {
+    final dirty = await (_db.select(_db.climbs)..where((c) => c.dirty)).get();
+    if (dirty.isEmpty) return;
+    _checkSession(userId);
+    await _remote.upsertClimbs([
+      for (final c in dirty)
+        RemoteClimb(
+          id: c.id,
+          peakId: c.peakId,
+          year: c.year,
+          month: c.month,
+          day: c.day,
+          route: c.route,
+          partners: c.partners,
+          notes: c.notes,
+          createdAt: c.createdAt,
+          updatedAt: c.updatedAt,
+          deletedAt: c.deletedAt,
+        ),
+    ]);
+    // A row edited during the push has a newer updated_at: it stays dirty.
+    final upTo = _maxTime(dirty.map((c) => c.updatedAt));
+    await (_db.update(_db.climbs)
+          ..where((c) => c.id.isIn([for (final c in dirty) c.id]) & c.updatedAt.isSmallerOrEqualValue(upTo)))
+        .write(const ClimbsCompanion(dirty: Value(false)));
+  }
+
+  Future<void> _pushWishlist(String userId) async {
+    final dirty = await (_db.select(_db.wishlist)..where((w) => w.dirty)).get();
+    if (dirty.isEmpty) return;
+    _checkSession(userId);
+    await _remote.upsertWishlist([
+      for (final w in dirty)
+        RemoteWish(peakId: w.peakId, createdAt: w.createdAt, updatedAt: w.updatedAt, deletedAt: w.deletedAt),
+    ]);
+    final upTo = _maxTime(dirty.map((w) => w.updatedAt));
+    await (_db.update(_db.wishlist)
+          ..where((w) => w.peakId.isIn([for (final w in dirty) w.peakId]) & w.updatedAt.isSmallerOrEqualValue(upTo)))
+        .write(const WishlistCompanion(dirty: Value(false)));
+  }
+
+  /// Max time as UTC ms (the column form of [UtcMsConverter]).
+  static int _maxTime(Iterable<DateTime> ts) =>
+      ts.map((t) => t.toUtc().millisecondsSinceEpoch).reduce((a, b) => a > b ? a : b);
+
+  /// Pages of rows newer than the cursor at [key]; each page applied, then the cursor moves.
+  Future<void> _pull<R>(
+    String userId,
+    String key,
+    Future<List<R>> Function(DateTime? since, {int limit}) fetch,
+    DateTime? Function(R row) serverAt,
+    Future<void> Function(List<R> rows) apply,
+  ) async {
+    final stored = DateTime.tryParse(await _get(key) ?? '');
     var since = stored?.subtract(overlap);
     var max = stored;
     while (true) {
-      final page = await _remote.pullSince(since, limit: pageSize);
+      final page = await fetch(since, limit: pageSize);
       if (page.isEmpty) break;
       _checkSession(userId);
-      await _apply(page);
-      since = page.last.serverUpdatedAt;
+      await apply(page);
+      since = serverAt(page.last);
       for (final r in page) {
-        final s = r.serverUpdatedAt;
+        final s = serverAt(r);
         if (s != null && (max == null || s.isAfter(max))) max = s;
       }
-      if (max != null) await _set(cursorKey, max.toUtc().toIso8601String());
+      if (max != null) await _set(key, max.toUtc().toIso8601String());
       if (page.length < pageSize || since == null) break;
     }
   }
@@ -142,13 +205,78 @@ class SyncService {
         });
       });
 
-  /// Any place row not on the server yet (the sign-out warning).
-  Future<bool> hasUnsynced() async => (await _repo.dirtyRows()).isNotEmpty;
+  Future<void> _applyClimbs(List<RemoteClimb> rows) => _db.transaction(() async {
+        final local = {
+          for (final c in await (_db.select(_db.climbs)..where((c) => c.id.isIn([for (final r in rows) r.id]))).get())
+            c.id: c,
+        };
+        await _db.batch((b) {
+          for (final r in rows) {
+            final l = local[r.id];
+            if (l != null && l.dirty && l.updatedAt.isAfter(r.updatedAt)) continue;
+            if (l != null && !l.dirty && l.updatedAt == r.updatedAt && l.deletedAt == r.deletedAt) continue;
+            b.insert(
+              _db.climbs,
+              Climb(
+                id: r.id,
+                peakId: r.peakId,
+                year: r.year,
+                month: r.month,
+                day: r.day,
+                route: r.route,
+                partners: r.partners,
+                notes: r.notes,
+                createdAt: r.createdAt,
+                updatedAt: r.updatedAt,
+                deletedAt: r.deletedAt,
+                dirty: false,
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+          }
+        });
+      });
 
-  /// Sign-out: delete places, area marks, owner and cursor. guest_id and settings stay.
+  Future<void> _applyWishlist(List<RemoteWish> rows) => _db.transaction(() async {
+        final local = {
+          for (final w in await (_db.select(_db.wishlist)..where((w) => w.peakId.isIn([for (final r in rows) r.peakId])))
+              .get())
+            w.peakId: w,
+        };
+        await _db.batch((b) {
+          for (final r in rows) {
+            final l = local[r.peakId];
+            if (l != null && l.dirty && l.updatedAt.isAfter(r.updatedAt)) continue;
+            if (l != null && !l.dirty && l.updatedAt == r.updatedAt && l.deletedAt == r.deletedAt) continue;
+            b.insert(
+              _db.wishlist,
+              WishlistEntry(
+                peakId: r.peakId,
+                createdAt: r.createdAt,
+                updatedAt: r.updatedAt,
+                deletedAt: r.deletedAt,
+                dirty: false,
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+          }
+        });
+      });
+
+  /// Place, climb and wishlist rows not on the server yet, tombstones included (the sign-out warning).
+  Future<int> unsyncedCount() async =>
+      (await _repo.dirtyRows()).length +
+      (await (_db.select(_db.climbs)..where((c) => c.dirty)).get()).length +
+      (await (_db.select(_db.wishlist)..where((w) => w.dirty)).get()).length;
+
+  Future<bool> hasUnsynced() async => await unsyncedCount() > 0;
+
+  /// Sign-out: delete places, area marks, climbs, wishlist, owner and cursors. guest_id, settings and peaks stay.
   Future<void> clearLocal() => _db.transaction(() async {
         await _db.delete(_db.places).go();
         await _db.delete(_db.areaMarks).go();
-        await (_db.delete(_db.meta)..where((m) => m.key.isIn([ownerKey, cursorKey]))).go();
+        await _db.delete(_db.climbs).go();
+        await _db.delete(_db.wishlist).go();
+        await (_db.delete(_db.meta)..where((m) => m.key.isIn([ownerKey, ..._cursorKeys]))).go();
       });
 }

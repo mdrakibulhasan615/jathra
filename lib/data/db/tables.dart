@@ -68,3 +68,53 @@ class Meta extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+/// Static reference from assets/geo/peaks.vN.json (T-033). Not synced. Rows are never deleted.
+class Peaks extends Table {
+  TextColumn get id => text()(); // peak:<QID>
+  TextColumn get name => text()();
+  IntColumn get height => integer()();
+  IntColumn get prominence => integer().nullable()();
+  RealColumn get lat => real()();
+  RealColumn get lon => real()();
+  TextColumn get range => text().nullable()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Precomputed rank of a peak in one scope: `world`, `continent:<name>`, `country:<ISO3>`. Not synced.
+class PeakRanks extends Table {
+  TextColumn get peakId => text()();
+  TextColumn get scope => text()();
+  IntColumn get rank => integer()();
+  @override
+  Set<Column> get primaryKey => {peakId, scope};
+}
+
+class Climbs extends Table {
+  TextColumn get id => text()(); // uuid v4
+  TextColumn get peakId => text()();
+  IntColumn get year => integer()();
+  IntColumn get month => integer().nullable()();
+  IntColumn get day => integer().nullable()();
+  TextColumn get route => text().nullable()();
+  TextColumn get partners => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  IntColumn get createdAt => integer().map(const UtcMsConverter())();
+  IntColumn get updatedAt => integer().map(const UtcMsConverter())();
+  IntColumn get deletedAt => integer().map(const UtcMsConverter()).nullable()();
+  BoolColumn get dirty => boolean().withDefault(const Constant(true))();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('WishlistEntry')
+class Wishlist extends Table {
+  TextColumn get peakId => text()();
+  IntColumn get createdAt => integer().map(const UtcMsConverter())();
+  IntColumn get updatedAt => integer().map(const UtcMsConverter())();
+  IntColumn get deletedAt => integer().map(const UtcMsConverter()).nullable()();
+  BoolColumn get dirty => boolean().withDefault(const Constant(true))();
+  @override
+  Set<Column> get primaryKey => {peakId};
+}

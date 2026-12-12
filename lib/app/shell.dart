@@ -8,7 +8,7 @@ import 'map/map_tab_view.dart' show MapChrome;
 /// App shell (T-023, SPEC §1, §7, §8). One Stack under one [BackdropGroup]:
 /// 1. the map tab, always at the bottom and always live;
 /// 2. a dim layer (`Palette.bg` 65% off the map tab, 200 ms linear colour tween; 0 ms with reduce motion);
-/// 3. Stats and Settings in an [IndexedStack] (state kept, hidden on the map tab);
+/// 3. Mountains, Stats and Settings in an [IndexedStack] (state kept, hidden on the map tab);
 /// 4. the floating [BottomPill], 16 dp above the safe bottom.
 /// Off the map tab the map ignores touches and TalkBack (it is only a backdrop).
 /// No Opacity here: an offscreen layer gives every Glass above it a black backdrop.
@@ -16,12 +16,14 @@ class Shell extends StatefulWidget {
   const Shell({
     super.key,
     required this.mapTab,
+    required this.mountainsTab,
     required this.statsTab,
     required this.settingsTab,
     this.initialIndex = 0,
   });
 
   final Widget mapTab;
+  final Widget mountainsTab;
   final Widget statsTab;
   final Widget settingsTab;
   final int initialIndex;
@@ -85,7 +87,7 @@ class _ShellState extends State<Shell> {
                   offstage: onMap,
                   child: IndexedStack(
                     index: math.max(0, _index - 1),
-                    children: [widget.statsTab, widget.settingsTab],
+                    children: [widget.mountainsTab, widget.statsTab, widget.settingsTab],
                   ),
                 ),
               ),

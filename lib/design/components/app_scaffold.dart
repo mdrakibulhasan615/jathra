@@ -10,7 +10,11 @@ class AppScaffold extends StatelessWidget {
     required this.body,
     this.backLabel,
     this.background = Palette.bg,
+    this.scroll = true,
   });
+
+  /// False: the body gets the fixed free height and scrolls itself (long lists).
+  final bool scroll;
 
   final String title;
   final Widget body;
@@ -58,15 +62,25 @@ class AppScaffold extends StatelessWidget {
             : null,
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(pad),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: Gap.maxContent),
-              child: body,
-            ),
-          ),
-        ),
+        child: scroll
+            ? SingleChildScrollView(
+                padding: EdgeInsets.all(pad),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: Gap.maxContent),
+                    child: body,
+                  ),
+                ),
+              )
+            : Padding(
+                padding: EdgeInsets.fromLTRB(pad, 0, pad, pad),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: Gap.maxContent),
+                    child: body,
+                  ),
+                ),
+              ),
       ),
     );
   }

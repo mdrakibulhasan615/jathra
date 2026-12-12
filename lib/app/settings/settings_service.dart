@@ -1,5 +1,6 @@
 import '../../data/db/app_db.dart';
 import '../map/map_session.dart' show MapLook;
+import '../map/peak_filter.dart';
 
 /// App settings in the `meta` key/value table. No own table.
 class SettingsService {
@@ -37,4 +38,9 @@ class SettingsService {
   }
 
   Future<void> setMapLook(MapLook l) => _set('map_look', l.name);
+
+  /// Saved peak pin choice (T-039). Missing or unknown value = all.
+  Future<PeakFilter> get peakFilter async => PeakFilter.fromName(await _get('peak_filter'));
+
+  Future<void> setPeakFilter(PeakFilter f) => _set('peak_filter', f.name);
 }

@@ -42,6 +42,7 @@ void main() {
     await settle(t);
     final button = find.text('Share my map');
     expect(button, findsOneWidget);
+    await t.ensureVisible(button);
     await t.tap(button);
     await t.tap(button, warnIfMissed: false);
     await t.pump();

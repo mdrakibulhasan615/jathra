@@ -49,6 +49,15 @@ flutter:
     - assets/geo/country_centers.v1.json
     # T-021. Share image shapes: NE 50m simplified by scripts/build_world_simple.mjs.
     - assets/geo/world_simple.v1.json
+    # T-032. Peaks from Wikidata (CC0) by tool/geo/build_peaks.mjs.
+    - assets/geo/peaks.v1.json
+    # T-041. 3D hero models, made by tool/geo/bake_peak3d.py (assets/peaks3d/SOURCES.md).
+    - assets/peaks3d/Q60967.bin
+    - assets/peaks3d/Q60967.webp
+    - assets/peaks3d/Q60967.json
+    - assets/peaks3d/Q513.bin
+    - assets/peaks3d/Q513.webp
+    - assets/peaks3d/Q513.json
     # T-017. Natural Earth 50m countries (public domain). Source and sha256: assets/m0/SOURCES.md.
     - assets/m0/ne_50m_admin_0_countries.geojson
     - assets/m0/maplibre_style_dark.json

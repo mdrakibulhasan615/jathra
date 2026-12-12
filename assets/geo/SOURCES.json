@@ -77,5 +77,15 @@
     "sitesNotPlaced": [],
     "assetSha256": "a2eeb63485c99b53e25ff4073aab19bf90cecbf15488577a2de2d3e523e060e3",
     "credit": "Brunei rough areas: derived from GeoNames places (www.geonames.org), CC BY 4.0, cut to the Natural Earth country shape (public domain)."
+  },
+  "peaks.v1.json": {
+    "url": "https://query.wikidata.org/sparql",
+    "licence": "CC0 1.0 (Wikidata)",
+    "fetchDate": "2026-12-05",
+    "peakCount": 3324,
+    "heightConflicts": 79,
+    "fixes": "tool/geo/peaks_fixes.json",
+    "assetSha256": "21f4159d920fd674ab48bd1a28ba695cc410975ff9638e78415d8ffdea99c06b",
+    "credit": "Mountain data: Wikidata (wikidata.org), CC0"
   }
 }

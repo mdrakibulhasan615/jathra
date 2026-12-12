@@ -1,0 +1,1001 @@
+{
+  "countryIso": {
+    "XKS": "KOS"
+  },
+  "highPoints": {
+    "AUS": {
+      "qid": "Q178167",
+      "note": "main land: Mount Kosciuszko, not Mawson Peak (Heard Island). Developer decision D-007."
+    },
+    "NLD": {
+      "qid": "Q159860",
+      "note": "main land: Vaalserberg, not Mount Scenery (Saba). Developer decision D-007."
+    },
+    "COL": {
+      "qid": "Q578862",
+      "note": "Wikidata lists two 5775 m peaks; Pico Cristobal Colon is the usual listed high point (Wikipedia List of elevation extremes by country)."
+    },
+    "GMB": {
+      "qid": "Q130316616",
+      "note": "No P610 in Wikidata. Sare Firasu Hill 51 m (Gilbertson 2025, cited in Wikipedia List of elevation extremes by country)."
+    },
+    "MDV": {
+      "qid": "Q176749",
+      "note": "Two P610 values. Mount Villingili on Villingili island, 5.1 m (Wikipedia List of elevation extremes by country)."
+    },
+    "SEN": {
+      "qid": "Q130372737",
+      "note": "P610 item Nepin Cliff has no coordinates. Felo Barkere 638 m on the Guinea-Senegal border (Wikipedia List of elevation extremes by country, Peakbagger pid 11080)."
+    },
+    "SRB": {
+      "qid": "Q962856",
+      "note": "P610 is Velika Rudoka (in Kosovo); the app counts Kosovo apart, so Serbia without Kosovo: Midzor 2169 m (Wikipedia List of elevation extremes by country)."
+    },
+    "TZA": {
+      "qid": "Q7296",
+      "note": "P610 is Kibo (summit cone of Kilimanjaro); use the Kilimanjaro item so Seven Summits and high point share one peak."
+    }
+  },
+  "include": [],
+  "exclude": [
+    "Q15977974",
+    "Q2891898",
+    "Q30626229",
+    "Q31761315",
+    "Q31761700",
+    "Q31761781",
+    "Q31763752",
+    "Q31765411",
+    "Q31766594",
+    "Q31768636",
+    "Q31769026",
+    "Q31769171",
+    "Q31769182",
+    "Q31770322",
+    "Q31770939",
+    "Q31771500",
+    "Q31772432",
+    "Q31772515",
+    "Q31773433"
+  ],
+  "excludeClasses": [
+    "Q46831",
+    "Q486972",
+    "Q515",
+    "Q3957",
+    "Q15063586",
+    "Q107390",
+    "Q1248784",
+    "Q94993988",
+    "Q1151612",
+    "Q23442",
+    "Q35666",
+    "Q878077",
+    "Q33837",
+    "Q150784",
+    "Q7692360",
+    "Q12018180",
+    "Q1437459",
+    "Q4421924",
+    "Q429088"
+  ],
+  "peaks": {
+    "Q187138": {
+      "name": "Gasherbrum I",
+      "note": "Wikidata en label is 'Gasherbrum'; common name of the 8080 m peak."
+    },
+    "Q130372737": {
+      "countries": [
+        "GIN",
+        "SEN"
+      ],
+      "note": "Wikidata P17 has Guinea only; summit is on the border (Wikipedia, Peakbagger pid 11080)."
+    },
+    "Q3492099": {
+      "countries": [
+        "ARE",
+        "OMN"
+      ],
+      "note": "Wikidata P17 has Oman only; Jebel Jais is the UAE high point (summit area on the UAE-Oman border, Wikipedia)."
+    },
+    "Q159860": {
+      "countries": [
+        "BEL",
+        "DEU",
+        "NLD"
+      ],
+      "note": "Wikidata P17 Netherlands (Q55) has no P298 code, so NLD is lost; tripoint of BE, DE, NL."
+    },
+    "Q176749": {
+      "name": "Mount Villingili",
+      "note": "Item is Villingili island; its high point Mount Villingili (5.1 m) is the Maldives high point."
+    },
+    "Q1555064": {
+      "height": 2376,
+      "note": "Wikidata 2377 m; en.wikipedia list \"Mount Mulu\" 2376 m (myChecks)"
+    },
+    "Q12687362": {
+      "height": 2181,
+      "note": "Wikidata 2180 m; en.wikipedia list \"Mount Yong Belar\" 2181 m (myChecks)"
+    },
+    "Q6920099": {
+      "height": 2171,
+      "note": "Wikidata 2134 m; en.wikipedia list \"Mount Chamah\" 2171 m (myChecks)"
+    },
+    "Q6919642": {
+      "height": 2031,
+      "note": "Wikidata 2032 m; GeoNames (same upstream as the Wikidata item) 2031 m (myChecks)"
+    },
+    "Q31773495": {
+      "height": 2066,
+      "note": "Wikidata 2000 m; en.wikipedia list \"Mount Wakid\" 2066 m (myChecks)"
+    },
+    "Q31771601": {
+      "height": 1835,
+      "note": "Wikidata 1838 m; ms.wikipedia list \"Gunung Bintang Utara\" 1835 m (myChecks)"
+    },
+    "Q31769032": {
+      "height": 1771,
+      "note": "Wikidata 1773 m; en.wikipedia list \"Mount Kuar\" 1771 m (myChecks)"
+    },
+    "Q31763521": {
+      "height": 1710,
+      "note": "Wikidata 1750 m; GeoNames (same upstream as the Wikidata item) 1710 m (myChecks)"
+    },
+    "Q31762122": {
+      "height": 1720,
+      "note": "Wikidata 1745 m; ms.wikipedia list \"Gunung Besah\" 1720 m (myChecks)"
+    },
+    "Q8530405": {
+      "height": 1570,
+      "note": "Wikidata 1590 m; en.wikipedia article 1570 m (myChecks)"
+    },
+    "Q31762159": {
+      "height": 1576,
+      "note": "Wikidata 1577 m; ms.wikipedia list \"Gunung Ulu Jerneh\" 1576 m (myChecks)"
+    },
+    "Q31771604": {
+      "height": 1560,
+      "note": "Wikidata 1561 m; ms.wikipedia list \"Gunung Bintang Selatan\" 1560 m (myChecks)"
+    },
+    "Q31773052": {
+      "height": 1576,
+      "note": "Wikidata 1549 m; ms.wikipedia list \"Gunung Perdah\" 1576 m (myChecks)"
+    },
+    "Q31771614": {
+      "height": 1373,
+      "note": "Wikidata 1524 m; ms.wikipedia list \"Gunung Bintang False\" 1373 m (myChecks)"
+    },
+    "Q30622123": {
+      "height": 1685,
+      "note": "Wikidata 1501 m; GeoNames (same upstream as the Wikidata item) 1685 m (myChecks)"
+    },
+    "Q31770580": {
+      "height": 1480,
+      "note": "Wikidata 1479 m; GeoNames (same upstream as the Wikidata item) 1480 m (myChecks)"
+    },
+    "Q31762387": {
+      "height": 1469,
+      "note": "Wikidata 1470 m; ms.wikipedia list \"Gunung Bedung\" 1469 m (myChecks)"
+    },
+    "Q31770144": {
+      "height": 1341,
+      "note": "Wikidata 1454 m; ms.wikipedia list \"Gunung Inas\" 1341 m (myChecks)"
+    },
+    "Q31764336": {
+      "height": 1345,
+      "note": "Wikidata 1347 m; ms.wikipedia list \"Gunung Ulu Bakau\" 1345 m (myChecks)"
+    },
+    "Q31762130": {
+      "height": 1324,
+      "note": "Wikidata 1322 m; ms.wikipedia list \"Gunung Ulu Soh\" 1324 m (myChecks)"
+    },
+    "Q31761604": {
+      "height": 1266,
+      "note": "Wikidata 1271 m; ms.wikipedia list \"Gunung Panggang Paku\" 1266 m (myChecks)"
+    },
+    "Q31762339": {
+      "height": 1218,
+      "note": "Wikidata 1217 m; ms.wikipedia list \"Gunung Biong\" 1218 m (myChecks)"
+    },
+    "Q20452654": {
+      "height": 1191,
+      "note": "Wikidata 1190 m; ms.wikipedia list \"Gunung Irong\" 1191 m (myChecks)"
+    },
+    "Q31761464": {
+      "height": 1049,
+      "note": "Wikidata 1047 m; ms.wikipedia list \"Gunung Lerek\" 1049 m (myChecks)"
+    },
+    "Q215471": {
+      "countries": [
+        "LBN",
+        "SYR"
+      ],
+      "note": "Wikidata P17 gives no current country; summit on the Lebanon-Syria border (Wikipedia Mount Hermon). Syria high point."
+    }
+  },
+  "challenges": {
+    "8000": [
+      "Q513",
+      "Q43512",
+      "Q82019",
+      "Q168702",
+      "Q169986",
+      "Q170089",
+      "Q165440",
+      "Q170070",
+      "Q130736",
+      "Q16466024",
+      "Q187138",
+      "Q180996",
+      "Q186853",
+      "Q105124"
+    ],
+    "seven": {
+      "bass": [
+        "Q513",
+        "Q39739",
+        "Q130018",
+        "Q7296",
+        "Q43105",
+        "Q17189941",
+        "Q178167"
+      ],
+      "messner": [
+        "Q513",
+        "Q39739",
+        "Q130018",
+        "Q7296",
+        "Q43105",
+        "Q17189941",
+        "Q1045888"
+      ]
+    }
+  },
+  "myChecks": {
+    "Q1003282": {
+      "name": "Bukit Pagon",
+      "height": 1850,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q1099076": {
+      "name": "Mount Trus Madi",
+      "height": 2642,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q12687236": {
+      "name": "Gunung Bieh\r",
+      "height": 2073,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q12687320": {
+      "name": "Gunung Serudum",
+      "height": 1055,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05",
+      "note": "other sources: ms.wikipedia list \"Gunung Serudum\" 1041 m"
+    },
+    "Q12687362": {
+      "name": "Mount Yong Belar",
+      "height": 2181,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q1555064": {
+      "name": "Mount Mulu",
+      "height": 2376,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05",
+      "note": "other sources: ms.wikipedia list \"Gunung Mulu\" 2371 m"
+    },
+    "Q187315": {
+      "name": "Mount Tahan",
+      "height": 2187,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q1891093": {
+      "name": "Mount Tambuyukon",
+      "height": 2579,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q19646296": {
+      "name": "Mount Benum",
+      "height": 2107,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q20452654": {
+      "name": "Gunung Irong",
+      "height": 1191,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q30622123": {
+      "name": "Gunong Pagon Periok",
+      "height": 1685,
+      "source": "https://www.geonames.org/1752915",
+      "checked": "2026-12-05"
+    },
+    "Q31761300": {
+      "name": "Mount Apad Runan",
+      "height": 2103,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31761422": {
+      "name": "Gunung Palas",
+      "height": 1391,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31761429": {
+      "name": "Wray's Hill",
+      "height": 1020,
+      "source": "https://www.geonames.org/1732574",
+      "checked": "2026-12-05"
+    },
+    "Q31761464": {
+      "name": "Gunung Lerek",
+      "height": 1049,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31761604": {
+      "name": "Gunung Panggang Paku",
+      "height": 1266,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31761670": {
+      "name": "Bukit Yanyar",
+      "height": 1039,
+      "source": "https://www.geonames.org/1733120",
+      "checked": "2026-12-05"
+    },
+    "Q31762068": {
+      "name": "Mount Lawit",
+      "height": 1519,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762122": {
+      "name": "Gunung Besar",
+      "height": 1720,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762130": {
+      "name": "Gunung Hulu Soh",
+      "height": 1324,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762144": {
+      "name": "Gunung Baubak",
+      "height": 1199,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762159": {
+      "name": "Gunung Ulu Jerneh",
+      "height": 1576,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762339": {
+      "name": "Gunung Biong",
+      "height": 1218,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762359": {
+      "name": "Gunung Cingkai",
+      "height": 1397,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762387": {
+      "name": "Gunung Bedong",
+      "height": 1469,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762407": {
+      "name": "Gunung Rabong",
+      "height": 1538,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762523": {
+      "name": "Gunung Besar",
+      "height": 1036,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31762729": {
+      "name": "Gunung Laris",
+      "height": 1075,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31763521": {
+      "name": "Mount Api",
+      "height": 1710,
+      "source": "https://www.geonames.org/1737728",
+      "checked": "2026-12-05"
+    },
+    "Q31763882": {
+      "name": "Gunung Ulu Teras",
+      "height": 1549,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31764091": {
+      "name": "Bukit Hulu Lipis",
+      "height": 1292,
+      "source": "https://www.geonames.org/1738387",
+      "checked": "2026-12-05"
+    },
+    "Q31764172": {
+      "name": "Gunung Ulu Kinjor",
+      "height": 1232,
+      "source": "https://www.geonames.org/1738404",
+      "checked": "2026-12-05"
+    },
+    "Q31764336": {
+      "name": "Bukit Hulu Bakau",
+      "height": 1345,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31764725": {
+      "name": "Bukit Tikoh",
+      "height": 1008,
+      "source": "https://www.geonames.org/1739544",
+      "checked": "2026-12-05"
+    },
+    "Q31764859": {
+      "name": "Bukit Terang",
+      "height": 1265,
+      "source": "https://www.geonames.org/1740038",
+      "checked": "2026-12-05"
+    },
+    "Q31765259": {
+      "name": "Gunung Tanggung",
+      "height": 1286,
+      "source": "https://www.geonames.org/1741720",
+      "checked": "2026-12-05"
+    },
+    "Q31765798": {
+      "name": "Mount Shoid",
+      "height": 1947,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31765836": {
+      "name": "Mount Pankin",
+      "height": 1462,
+      "source": "https://www.geonames.org/1744138",
+      "checked": "2026-12-05"
+    },
+    "Q31766185": {
+      "name": "Gunung Semaong",
+      "height": 1255,
+      "source": "https://www.geonames.org/1745291",
+      "checked": "2026-12-05"
+    },
+    "Q31766479": {
+      "name": "Gunung Sanggul",
+      "height": 1673,
+      "source": "https://www.geonames.org/1746739",
+      "checked": "2026-12-05"
+    },
+    "Q31766517": {
+      "name": "Gunung Sambau",
+      "height": 1123,
+      "source": "https://www.geonames.org/1746864",
+      "checked": "2026-12-05"
+    },
+    "Q31766712": {
+      "name": "Gunung Romok",
+      "height": 1012,
+      "source": "https://www.geonames.org/1748326",
+      "checked": "2026-12-05"
+    },
+    "Q31766787": {
+      "name": "Bukit Retak",
+      "height": 1618,
+      "source": "https://www.geonames.org/1748519",
+      "checked": "2026-12-05"
+    },
+    "Q31766845": {
+      "name": "Gunung Remuk",
+      "height": 1039,
+      "source": "https://www.geonames.org/1748670",
+      "checked": "2026-12-05"
+    },
+    "Q31766864": {
+      "name": "Bukit Reman Jala",
+      "height": 1194,
+      "source": "https://www.geonames.org/1748701",
+      "checked": "2026-12-05"
+    },
+    "Q31766894": {
+      "name": "Gunung Rejam",
+      "height": 1480,
+      "source": "https://www.geonames.org/1748767",
+      "checked": "2026-12-05"
+    },
+    "Q31767277": {
+      "name": "Gunung Plata",
+      "height": 1463,
+      "source": "https://www.geonames.org/1749996",
+      "checked": "2026-12-05"
+    },
+    "Q31767331": {
+      "name": "Bukit Pikul",
+      "height": 1080,
+      "source": "https://www.geonames.org/1750241",
+      "checked": "2026-12-05"
+    },
+    "Q31767434": {
+      "name": "Bukit Perajah",
+      "height": 1015,
+      "source": "https://www.geonames.org/1750748",
+      "checked": "2026-12-05"
+    },
+    "Q31767488": {
+      "name": "Bukit Peninkin",
+      "height": 1129,
+      "source": "https://www.geonames.org/1750926",
+      "checked": "2026-12-05"
+    },
+    "Q31767677": {
+      "name": "Bukit Payong",
+      "height": 1080,
+      "source": "https://www.geonames.org/1751642",
+      "checked": "2026-12-05"
+    },
+    "Q31767928": {
+      "name": "Bukit Palas",
+      "height": 1817,
+      "source": "https://www.geonames.org/1752684",
+      "checked": "2026-12-05"
+    },
+    "Q31767943": {
+      "name": "Bukit Palas",
+      "height": 1123,
+      "source": "https://www.geonames.org/1752686",
+      "checked": "2026-12-05"
+    },
+    "Q31768141": {
+      "name": "Gunung Napunggok",
+      "height": 1511,
+      "source": "https://www.geonames.org/1753779",
+      "checked": "2026-12-05"
+    },
+    "Q31768176": {
+      "name": "Gunung Nam Nam",
+      "height": 1481,
+      "source": "https://www.geonames.org/1753937",
+      "checked": "2026-12-05"
+    },
+    "Q31768619": {
+      "name": "Gunung Luhoi",
+      "height": 1530,
+      "source": "https://www.geonames.org/1756747",
+      "checked": "2026-12-05"
+    },
+    "Q31768624": {
+      "name": "Bukit Luhey",
+      "height": 1537,
+      "source": "https://www.geonames.org/1756749",
+      "checked": "2026-12-05"
+    },
+    "Q31768641": {
+      "name": "Bukit Lopak",
+      "height": 1139,
+      "source": "https://www.geonames.org/1756954",
+      "checked": "2026-12-05"
+    },
+    "Q31768679": {
+      "name": "Gunung Lipat Sanggul",
+      "height": 1163,
+      "source": "https://www.geonames.org/1757199",
+      "checked": "2026-12-05"
+    },
+    "Q31768745": {
+      "name": "Bukit Lengkat",
+      "height": 1319,
+      "source": "https://www.geonames.org/1757758",
+      "checked": "2026-12-05"
+    },
+    "Q31768945": {
+      "name": "Gunung Kumbang",
+      "height": 1142,
+      "source": "https://www.geonames.org/1759201",
+      "checked": "2026-12-05"
+    },
+    "Q31769032": {
+      "name": "Gunung Kuar",
+      "height": 1771,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05",
+      "note": "other sources: ms.wikipedia list \"Gunung Kuar\" 1772 m"
+    },
+    "Q31769154": {
+      "name": "Gunung Kinip",
+      "height": 1704,
+      "source": "https://www.geonames.org/1759888",
+      "checked": "2026-12-05"
+    },
+    "Q31769162": {
+      "name": "Gunung Kinjang",
+      "height": 1451,
+      "source": "https://www.geonames.org/1759894",
+      "checked": "2026-12-05"
+    },
+    "Q31769321": {
+      "name": "Gunung Kerjul",
+      "height": 1484,
+      "source": "https://www.geonames.org/1760289",
+      "checked": "2026-12-05"
+    },
+    "Q31769584": {
+      "name": "Bukit Keledang Dusun",
+      "height": 1072,
+      "source": "https://www.geonames.org/1761212",
+      "checked": "2026-12-05"
+    },
+    "Q31769710": {
+      "name": "Gunung Kasai",
+      "height": 1223,
+      "source": "https://www.geonames.org/1761821",
+      "checked": "2026-12-05"
+    },
+    "Q31769861": {
+      "name": "Bukit Kachu",
+      "height": 1287,
+      "source": "https://www.geonames.org/1772042",
+      "checked": "2026-12-05"
+    },
+    "Q31769868": {
+      "name": "Gunung Kabut",
+      "height": 1137,
+      "source": "https://www.geonames.org/1772056",
+      "checked": "2026-12-05"
+    },
+    "Q31769898": {
+      "name": "Bukit Juit",
+      "height": 1103,
+      "source": "https://www.geonames.org/1772203",
+      "checked": "2026-12-05"
+    },
+    "Q31769981": {
+      "name": "Bukit Jinjang",
+      "height": 1203,
+      "source": "https://www.geonames.org/1772388",
+      "checked": "2026-12-05"
+    },
+    "Q31769996": {
+      "name": "Bukit Jerut",
+      "height": 1603,
+      "source": "https://www.geonames.org/1772441",
+      "checked": "2026-12-05"
+    },
+    "Q31770003": {
+      "name": "Bukit Jeriau",
+      "height": 1256,
+      "source": "https://www.geonames.org/1772510",
+      "checked": "2026-12-05"
+    },
+    "Q31770104": {
+      "name": "Bukit Jarumun",
+      "height": 1212,
+      "source": "https://www.geonames.org/1773037",
+      "checked": "2026-12-05"
+    },
+    "Q31770139": {
+      "name": "Bukit Irdom",
+      "height": 1104,
+      "source": "https://www.geonames.org/1773458",
+      "checked": "2026-12-05"
+    },
+    "Q31770144": {
+      "name": "Gunung Inas",
+      "height": 1341,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31770412": {
+      "name": "Bukit Getam",
+      "height": 1571,
+      "source": "https://www.geonames.org/1774461",
+      "checked": "2026-12-05"
+    },
+    "Q31770434": {
+      "name": "Bukit Geraloh",
+      "height": 1832,
+      "source": "https://www.geonames.org/1774598",
+      "checked": "2026-12-05"
+    },
+    "Q31770569": {
+      "name": "Bukit Gelemun",
+      "height": 1106,
+      "source": "https://www.geonames.org/1774822",
+      "checked": "2026-12-05"
+    },
+    "Q31770580": {
+      "name": "Gunung Gelemat",
+      "height": 1480,
+      "source": "https://www.geonames.org/1774823",
+      "checked": "2026-12-05"
+    },
+    "Q31770627": {
+      "name": "Gunung Gedong",
+      "height": 1234,
+      "source": "https://www.geonames.org/1774868",
+      "checked": "2026-12-05"
+    },
+    "Q31770680": {
+      "name": "Gunung Gandik",
+      "height": 1291,
+      "source": "https://www.geonames.org/1775067",
+      "checked": "2026-12-05"
+    },
+    "Q31770780": {
+      "name": "Bukit Enjin",
+      "height": 1298,
+      "source": "https://www.geonames.org/1775497",
+      "checked": "2026-12-05"
+    },
+    "Q31770948": {
+      "name": "Bukit Derimoi",
+      "height": 1064,
+      "source": "https://www.geonames.org/1776241",
+      "checked": "2026-12-05"
+    },
+    "Q31771106": {
+      "name": "Gunung Chondong （Ulu Kinta)",
+      "height": 1464,
+      "source": "https://www.geonames.org/1776832",
+      "checked": "2026-12-05"
+    },
+    "Q31771291": {
+      "name": "Gunung Chantek",
+      "height": 1803,
+      "source": "https://www.geonames.org/1777518",
+      "checked": "2026-12-05"
+    },
+    "Q31771366": {
+      "name": "Gunung Bunting",
+      "height": 1234,
+      "source": "https://www.geonames.org/1777890",
+      "checked": "2026-12-05"
+    },
+    "Q31771470": {
+      "name": "Gunung Bujok",
+      "height": 1548,
+      "source": "https://www.geonames.org/1778469",
+      "checked": "2026-12-05"
+    },
+    "Q31771569": {
+      "name": "Gunung Bongkok",
+      "height": 1344,
+      "source": "https://www.geonames.org/1778742",
+      "checked": "2026-12-05"
+    },
+    "Q31771601": {
+      "name": "Gunung Bintang Utara",
+      "height": 1835,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31771604": {
+      "name": "Gunung Bintang South",
+      "height": 1560,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31771614": {
+      "name": "Gunung Bintang False",
+      "height": 1373,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31771730": {
+      "name": "Gunung Berhala",
+      "height": 1542,
+      "source": "https://www.geonames.org/1779527",
+      "checked": "2026-12-05"
+    },
+    "Q31771756": {
+      "name": "Bukit Berapit 2",
+      "height": 1747,
+      "source": "https://www.geonames.org/1779627",
+      "checked": "2026-12-05"
+    },
+    "Q31771760": {
+      "name": "Bukit Berapit 1",
+      "height": 1845,
+      "source": "https://www.geonames.org/1779628",
+      "checked": "2026-12-05"
+    },
+    "Q31771934": {
+      "name": "Bukit Batu Putih",
+      "height": 1474,
+      "source": "https://www.geonames.org/1780649",
+      "checked": "2026-12-05"
+    },
+    "Q31772100": {
+      "name": "Gunung Batu Bujang",
+      "height": 1922,
+      "source": "https://www.geonames.org/1780865",
+      "checked": "2026-12-05"
+    },
+    "Q31772230": {
+      "name": "Gunung Banlak",
+      "height": 1412,
+      "source": "https://www.geonames.org/1781338",
+      "checked": "2026-12-05"
+    },
+    "Q31772358": {
+      "name": "Gunung Badong",
+      "height": 1326,
+      "source": "https://www.geonames.org/1782040",
+      "checked": "2026-12-05"
+    },
+    "Q31773052": {
+      "name": "Dayang Endah",
+      "height": 1576,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q31773319": {
+      "name": "Bukit Hulu Sempam",
+      "height": 1320,
+      "source": "https://www.geonames.org/7794719",
+      "checked": "2026-12-05"
+    },
+    "Q31773495": {
+      "name": "Mount Wakid",
+      "height": 2066,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q4253539": {
+      "name": "Larut Hill",
+      "height": 1250,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q4986875": {
+      "name": "Bukit Batu Buli",
+      "height": 2082,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05",
+      "note": "other sources: ms.wikipedia list \"Bukit Batu Buli\" 2092 m"
+    },
+    "Q4986877": {
+      "name": "Bukit Batu Lawi",
+      "height": 2046,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q60967": {
+      "name": "Mount Kinabalu",
+      "height": 4095,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q61082784": {
+      "name": "Mount Maria, Malaysia",
+      "height": 1067,
+      "source": "https://en.wikipedia.org/wiki/Mount_Maria_(Malaysia)",
+      "checked": "2026-12-05"
+    },
+    "Q633612": {
+      "name": "Mount Murud",
+      "height": 2423,
+      "source": "https://www.geonames.org/1905135",
+      "checked": "2026-12-05",
+      "note": "other sources: en.wikipedia list \"Mount Murud\" 2424 m; ms.wikipedia list \"Gunung Murud\" 2438 m"
+    },
+    "Q6919642": {
+      "name": "Mount Brinchang",
+      "height": 2031,
+      "source": "https://www.geonames.org/1734616",
+      "checked": "2026-12-05"
+    },
+    "Q6919688": {
+      "name": "Mount Benarat",
+      "height": 1585,
+      "source": "https://www.geonames.org/1737727",
+      "checked": "2026-12-05"
+    },
+    "Q6919733": {
+      "name": "Mount Bintang",
+      "height": 1862,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q6920099": {
+      "name": "Mount Chamah",
+      "height": 2171,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q6921501": {
+      "name": "Mount Jerai",
+      "height": 1217,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q6921705": {
+      "name": "Mount Korbu",
+      "height": 2183,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q6922461": {
+      "name": "Mount Nuang",
+      "height": 1493,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q7880753": {
+      "name": "Ulu Titi Basah",
+      "height": 1533,
+      "source": "https://ms.wikipedia.org/wiki/Senarai_gunung_di_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q8520849": {
+      "name": "Mount Ledang",
+      "height": 1276,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q8530295": {
+      "name": "Mount Lawit",
+      "height": 1767,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_in_Malaysia",
+      "checked": "2026-12-05"
+    },
+    "Q8530405": {
+      "name": "Mount Rumput",
+      "height": 1570,
+      "source": "https://en.wikipedia.org/wiki/Mount_Rumput",
+      "checked": "2026-12-05"
+    },
+    "Q8534904": {
+      "name": "Mount Dulit",
+      "height": 1311,
+      "source": "https://en.wikipedia.org/wiki/Mount_Dulit",
+      "checked": "2026-12-05"
+    }
+  },
+  "excludeNotes": {
+    "Q31769171": "Kinabalu summit plateau sub-peak; Wikidata height 4218 is above the main summit (4095.2, Wikipedia).",
+    "Q31768636": "Low's Peak is the Kinabalu summit itself (Q60967); duplicate item.",
+    "Q31766594": "Kinabalu summit plateau sub-peak; height 4096 above the main summit (4095.2, Wikipedia).",
+    "Q31769182": "Kinabalu summit plateau sub-peak, not a separate mountain.",
+    "Q31772515": "Kinabalu summit plateau sub-peak, not a separate mountain.",
+    "Q31761700": "Kinabalu summit plateau sub-peak, not a separate mountain.",
+    "Q15977974": "Duplicate of Gunung Rabong Q31762407 (same place, same height).",
+    "Q2891898": "MY >= 1000 m with no web source for the height (en/ms Wikipedia lists, GeoNames); Peakbagger blocked by Cloudflare.",
+    "Q31772432": "MY >= 1000 m with no web source for the height (en/ms Wikipedia lists, GeoNames); Peakbagger blocked by Cloudflare.",
+    "Q31763752": "MY >= 1000 m with no web source for the height (en/ms Wikipedia lists, GeoNames); Peakbagger blocked by Cloudflare.",
+    "Q31769026": "MY >= 1000 m with no web source for the height (en/ms Wikipedia lists, GeoNames); Peakbagger blocked by Cloudflare.",
+    "Q31771500": "MY >= 1000 m with no web source for the height (en/ms Wikipedia lists, GeoNames); Peakbagger blocked by Cloudflare.",
+    "Q31770939": "MY >= 1000 m with no web source for the height (en/ms Wikipedia lists, GeoNames); Peakbagger blocked by Cloudflare.",
+    "Q31765411": "MY >= 1000 m with no web source for the height (en/ms Wikipedia lists, GeoNames); Peakbagger blocked by Cloudflare.",
+    "Q31761781": "MY >= 1000 m with no web source for the height (en/ms Wikipedia lists, GeoNames); Peakbagger blocked by Cloudflare.",
+    "Q31770322": "MY >= 1000 m with no web source for the height (en/ms Wikipedia lists, GeoNames); Peakbagger blocked by Cloudflare.",
+    "Q30626229": "Mount Alab: Wikidata 2050 m, GeoNames 598 m; no reliable source, left out until checked."
+  }
+}

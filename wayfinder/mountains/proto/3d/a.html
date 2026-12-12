@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset=utf-8><title>D-012 A: terrain mesh, elevation ramp x hillshade</title><link rel=stylesheet href=page.css>
+<script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script src=data.js></script><script src=render.js></script></head><body>
+<div class=col><div class=hero id=h data-m=A><h1>Mount Kinabalu</h1><div class=cr></div></div><small>Phone hero 390x360. Drag to rotate.</small></div>
+<div class=col><div class=big id=g data-m=A><div class=cr></div></div><small>A: terrain mesh, elevation ramp x hillshade. Fixed 30 deg tilt, yaw-only drag. <span id=info></span></small></div>
+<script type=module>
+import * as THREE from 'three';
+const mount = KIN_MOUNT(THREE), m = KIN.meta;
+document.getElementById('info').textContent = `Scene ${m.scene} ${m.date}; grid ${m.grid}^2; ex=${new URLSearchParams(location.search).get('ex')||'1.0'}`;
+await mount(document.getElementById('h'), 'A', 390, 360);
+await mount(document.getElementById('g'), 'A', 820, 620);
+document.querySelectorAll('.cr').forEach(e => e.textContent = KIN_CREDIT(e.closest('[data-m]').dataset.m));
+document.body.dataset.ready = 1;
+</script></body></html>

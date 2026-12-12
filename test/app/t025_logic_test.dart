@@ -49,7 +49,7 @@ void main() {
   test('T-029: no map look adds the small-country dot layer', () {
     for (final f in ['country_layer', 'maplibre_probe', 'mapbox_probe']) {
       final src = File('lib/app/map/$f.dart').readAsStringSync();
-      expect(src, isNot(matches(RegExp(r'CircleStyleLayer|CircleLayer|countries-dot'))), reason: f);
+      expect(src, isNot(contains('countries-dot')), reason: f); // T-039: peak pins legitimately use circle layers
     }
   });
 

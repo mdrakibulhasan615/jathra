@@ -7,6 +7,8 @@ import '../../data/place_status.dart';
 import '../../data/stats.dart';
 import '../../data/world_shapes.dart';
 import '../../design/design.dart';
+import '../map/peak_layer.dart' show MapPeak;
+import '../map/peak_pin_style.dart';
 import '../map/status_colors.dart' show Status;
 import '../quick_pick/quick_pick_page.dart' show statusLabel;
 import '../stats/stats_tab_view.dart' show splitNumeral;
@@ -22,7 +24,11 @@ class ShareCard extends StatelessWidget {
     required this.text,
     this.shown = const {Status.been, Status.lived, Status.wishlist},
     this.centers = const {},
+    this.peaks = const [],
   });
+
+  /// Peak pins on the map image (T-039): already filtered by the share choice.
+  final List<MapPeak> peaks;
 
   /// Logical size. The capture scales it (1080 px wide = pixel ratio 3; 1080 x 1350).
   static const size = Size(360, 450);
@@ -73,7 +79,7 @@ class ShareCard extends StatelessWidget {
                   SizedBox(
                     width: size.width,
                     height: size.width * 140 / 360,
-                    child: CustomPaint(painter: WorldPainter(shapes: shapes, statuses: statuses, centers: centers)),
+                    child: CustomPaint(painter: WorldPainter(shapes: shapes, statuses: statuses, centers: centers, peaks: peaks)),
                   ),
                   const Spacer(),
                   Padding(
@@ -158,7 +164,13 @@ StatusStyle _style(PlaceStatus s) => StatusStyle.of(StatusKind.values.byName(s.n
 
 /// World map in the status colours. Shape units: 0.1 degrees; lat 84 to -56 fills the height.
 class WorldPainter extends CustomPainter {
-  WorldPainter({required this.shapes, required this.statuses, this.centers = const {}});
+  WorldPainter({required this.shapes, required this.statuses, this.centers = const {}, this.peaks = const []});
+
+  /// Peak pins, drawn after the dots. No clusters: at card size they are specks.
+  final List<MapPeak> peaks;
+
+  /// Card pins are the map pins at this scale (the world is 360 dp wide here).
+  static const pinScale = 0.45;
 
   final WorldShapes shapes;
   final Map<String, PlaceStatus> statuses;
@@ -233,9 +245,21 @@ class WorldPainter extends CustomPainter {
       canvas.drawCircle(c, _dotRadius + _dotRing, ring);
       canvas.drawCircle(c, _dotRadius, Paint()..color = color);
     }
+    _paintPeaks(canvas, sx, sy);
+  }
+
+  void _paintPeaks(Canvas canvas, double sx, double sy) {
+    // Plain first, climbed last: the climbed pins stay on top.
+    for (final kind in PinKind.values) {
+      final w = PeakPin.size(kind) * pinScale;
+      for (final p in peaks) {
+        if (p.kind != kind) continue;
+        PeakPin.paint(canvas, Offset((p.lon * 10 + 1800) * sx, (840 - p.lat * 10) * sy), w, kind, scale: pinScale);
+      }
+    }
   }
 
   @override
   bool shouldRepaint(WorldPainter old) =>
-      old.shapes != shapes || old.statuses != statuses || old.centers != centers;
+      old.shapes != shapes || old.statuses != statuses || old.centers != centers || old.peaks != peaks;
 }
